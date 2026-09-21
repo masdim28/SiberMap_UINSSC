@@ -43,14 +43,35 @@
 
                 </div>
 
-                <div class="flex gap-2">
+                {{-- TOMBOL AKSI EDIT & HAPUS GEDUNG --}}
+                <div class="flex flex-wrap gap-3">
 
                     <a
                         href="{{ route('buildings.edit', $building) }}"
-                        class="inline-flex items-center px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition"
+                        class="inline-flex items-center px-5 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition"
                     >
                         Edit Gedung
                     </a>
+
+                    <form
+                        action="{{ route('buildings.destroy', $building) }}"
+                        method="POST"
+                        onsubmit="return confirm(
+                            'Yakin ingin menghapus gedung ini? Semua lantai dan ruangan di dalam gedung ini juga akan terhapus.'
+                        )"
+                    >
+
+                        @csrf
+                        @method('DELETE')
+
+                        <button
+                            type="submit"
+                            class="inline-flex items-center px-5 py-3 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition"
+                        >
+                            Hapus Gedung
+                        </button>
+
+                    </form>
 
                 </div>
 
@@ -308,7 +329,8 @@
                                 </div>
 
 
-                                <div class="mt-4 flex gap-2">
+                                {{-- TOMBOL AKSI LANTAI --}}
+                                <div class="mt-4 flex flex-wrap gap-2">
 
                                     <a
                                         href="{{ route('floors.show', $floor) }}"
@@ -319,10 +341,27 @@
 
                                     <a
                                         href="{{ route('floors.edit', $floor) }}"
-                                        class="px-3 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-200"
+                                        class="inline-flex items-center rounded-lg bg-yellow-500 px-3 py-2 text-sm font-semibold text-white hover:bg-yellow-600"
                                     >
-                                        Edit
+                                        Edit Lantai
                                     </a>
+
+                                    <form
+                                        action="{{ route('floors.destroy', $floor) }}"
+                                        method="POST"
+                                        class="inline"
+                                        onsubmit="return confirm('Yakin ingin menghapus lantai ini? Semua ruangan, foto, dan panorama di lantai ini juga akan dihapus dan tidak dapat dikembalikan.')"
+                                    >
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button
+                                            type="submit"
+                                            class="inline-flex items-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700"
+                                        >
+                                            Hapus Lantai
+                                        </button>
+                                    </form>
 
                                 </div>
 

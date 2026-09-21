@@ -60,6 +60,45 @@ Route::middleware(['auth', 'admin'])
             'floors',
             \App\Http\Controllers\Admin\FloorController::class
         );
+
+        Route::resource(
+    'rooms',
+    \App\Http\Controllers\Admin\RoomController::class
+);
+
+Route::get(
+    '/rooms/{room}/images/create',
+    [\App\Http\Controllers\Admin\RoomImageController::class, 'create']
+)->name('rooms.images.create');
+
+Route::post(
+    '/rooms/{room}/images',
+    [\App\Http\Controllers\Admin\RoomImageController::class, 'store']
+)->name('rooms.images.store');
+
+Route::delete(
+    '/room-images/{roomImage}',
+    [\App\Http\Controllers\Admin\RoomImageController::class, 'destroy']
+)->name('rooms.images.destroy');
+
+Route::get(
+    '/rooms/{room}/panoramas/create',
+    [\App\Http\Controllers\Admin\RoomPanoramaController::class, 'create']
+)->name('rooms.panoramas.create');
+
+Route::post(
+    '/rooms/{room}/panoramas',
+    [\App\Http\Controllers\Admin\RoomPanoramaController::class, 'store']
+)->name('rooms.panoramas.store');
+
+Route::delete(
+    '/room-panoramas/{roomPanorama}',
+    [\App\Http\Controllers\Admin\RoomPanoramaController::class, 'destroy']
+)->name('rooms.panoramas.destroy');
+Route::post(
+    '/floors/{floor}/rooms/positions',
+    [\App\Http\Controllers\Admin\RoomController::class, 'savePositions']
+)->name('floors.rooms.positions');
     });
 
 /*

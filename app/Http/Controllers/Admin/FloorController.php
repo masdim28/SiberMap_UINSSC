@@ -95,13 +95,68 @@ class FloorController extends Controller
     }
 
     public function destroy(Floor $floor)
-    {
-        $buildingId = $floor->building_id;
+{
+    $buildingId = $floor->building_id;
 
-        $floor->delete();
+    // Load semua ruangan beserta media
+    $floor->load([
+        'rooms.images',
+        'rooms.panoramas',
+    ]);
 
-        return redirect()
-            ->route('buildings.show', $buildingId)
-            ->with('success', 'Lantai berhasil dihapus.');
+    // =========================================
+    // Hapus semua media dari setiap ruangan
+    // =========================================
+    foreach ($floor->rooms as $room) {
+
+        // -------------------------
+        // Foto ruangan
+        // -------------------------
+        foreach ($room->images as $image) {
+
+            if ($image->image) {
+
+                $imagePath = storage_path(
+                    'app/public/' . $image->image
+                );
+
+                if (file_exists($imagePath)) {
+                    unlink($imagePath);
+                }
+            }
+        }
+
+        // -------------------------
+        // Panorama ruangan
+        // -------------------------
+        foreach ($room->panoramas as $panorama) {
+
+            if ($panorama->panorama) {
+
+                $panoramaPath = storage_path(
+                    'app/public/' . $panorama->panorama
+                );
+
+                if (file_exists($panoramaPath)) {
+                    unlink($panoramaPath);
+                }
+            }
+        }
     }
+
+    // =========================================
+    // Hapus lantai
+    // =========================================
+    // Database menggunakan cascadeOnDelete(),
+    // sehingga semua room, image dan panorama
+    // yang terkait akan ikut terhapus dari database.
+    $floor->delete();
+
+    return redirect()
+        ->route('buildings.show', $buildingId)
+        ->with(
+            'success',
+            'Lantai dan seluruh data ruangan di dalamnya berhasil dihapus.'
+        );
+}
 }

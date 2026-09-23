@@ -100,7 +100,15 @@ Route::post(
     [\App\Http\Controllers\Admin\RoomController::class, 'savePositions']
 )->name('floors.rooms.positions');
     });
+Route::delete(
+    '/floors/{floor}/panorama',
+    [\App\Http\Controllers\Admin\FloorController::class, 'deletePanorama']
+)->name('floors.panorama.destroy');
 
+Route::delete(
+    '/buildings/{building}/panorama',
+    [\App\Http\Controllers\Admin\BuildingController::class, 'deletePanorama']
+)->name('buildings.panorama.destroy');
 /*
 |--------------------------------------------------------------------------
 | Breeze Routes

@@ -398,97 +398,87 @@ class BuildingController extends Controller
      * Hapus gedung.
      */
     public function destroy(Building $building)
-{
-    $locationId = $building->location_id;
+    {
+        $locationId = $building->location_id;
 
-    // Load semua data yang akan ikut terhapus
-    $building->load([
-        'floors.rooms.images',
-        'floors.rooms.panoramas',
-    ]);
+        // Load semua data yang akan ikut terhapus
+        $building->load([
+            'floors.rooms.images',
+            'floors.rooms.panoramas',
+        ]);
 
-    // =========================================
-    // 1. Hapus foto gedung
-    // =========================================
-    if ($building->image) {
-        $imagePath = storage_path('app/public/' . $building->image);
+        // =========================================
+        // 1. Hapus foto gedung
+        // =========================================
+        if ($building->image) {
+            $imagePath = storage_path('app/public/' . $building->image);
 
-        if (file_exists($imagePath)) {
-            unlink($imagePath);
+            if (file_exists($imagePath)) {
+                unlink($imagePath);
+            }
         }
-    }
 
-    // =========================================
-    // 2. Hapus panorama gedung
-    // =========================================
-    if ($building->panorama) {
-        $panoramaPath = storage_path('app/public/' . $building->panorama);
+        // =========================================
+        // 2. Hapus panorama gedung
+        // =========================================
+        if ($building->panorama) {
+            $panoramaPath = storage_path('app/public/' . $building->panorama);
 
-        if (file_exists($panoramaPath)) {
-            unlink($panoramaPath);
+            if (file_exists($panoramaPath)) {
+                unlink($panoramaPath);
+            }
         }
-    }
 
-    // =========================================
-    // 3. Hapus semua media ruangan
-    // =========================================
-    foreach ($building->floors as $floor) {
+        // =========================================
+        // 3. Hapus semua media ruangan
+        // =========================================
+        foreach ($building->floors as $floor) {
 
-        foreach ($floor->rooms as $room) {
+            foreach ($floor->rooms as $room) {
 
-            // -------------------------
-            // Foto ruangan
-            // -------------------------
-            foreach ($room->images as $image) {
+                // -------------------------
+                // Foto ruangan
+                // -------------------------
+                foreach ($room->images as $image) {
 
-                if ($image->image) {
-                    $imagePath = storage_path(
-                        'app/public/' . $image->image
-                    );
+                    if ($image->image) {
+                        $imagePath = storage_path(
+                            'app/public/' . $image->image
+                        );
 
-                    if (file_exists($imagePath)) {
-                        unlink($imagePath);
+                        if (file_exists($imagePath)) {
+                            unlink($imagePath);
+                        }
+                    }
+                }
+
+                // -------------------------
+                // Panorama ruangan
+                // -------------------------
+                foreach ($room->panoramas as $panorama) {
+
+                    if ($panorama->panorama) {
+                        $panoramaPath = storage_path(
+                            'app/public/' . $panorama->panorama
+                        );
+
+                        if (file_exists($panoramaPath)) {
+                            unlink($panoramaPath);
+                        }
                     }
                 }
             }
-
-            // -------------------------
-            // Panorama ruangan
-            // -------------------------
-            foreach ($room->panoramas as $panorama) {
-
-                if ($panorama->panorama) {
-                    $panoramaPath = storage_path(
-                        'app/public/' . $panorama->panorama
-                    );
-
-                    if (file_exists($panoramaPath)) {
-                        unlink($panoramaPath);
-                    }
-                }
-            }
         }
+
+        // =========================================
+        // 4. Hapus data gedung
+        // =========================================
+        $building->delete();
+
+        return redirect()
+            ->route('locations.show', $locationId)
+            ->with('success', 'Gedung dan seluruh data di dalamnya berhasil dihapus.');
     }
-
-    // =========================================
-    // 4. Hapus data gedung
-    // =========================================
-    // Karena database menggunakan cascadeOnDelete(),
-    // maka:
-    //
-    // Gedung
-    //   └── Lantai
-    //       └── Ruangan
-    //           ├── Foto
-    //           └── Panorama
-    //
-    // akan ikut terhapus dari database.
-    $building->delete();
-
-    return redirect()
-        ->route('locations.show', $locationId)
-        ->with('success', 'Gedung dan seluruh data di dalamnya berhasil dihapus.');
-}
 
     /**
      * Menyimpan posisi gedung pada denah kampus.
@@ -586,5 +576,31 @@ class BuildingController extends Controller
                 'Posisi denah gedung berhasil disimpan.',
 
         ]);
+    }
+
+    /**
+     * Hapus panorama gedung.
+     */
+    public function deletePanorama(Building $building)
+    {
+        if ($building->panorama) {
+
+            $panoramaPath = storage_path(
+                'app/public/' . $building->panorama
+            );
+
+            if (file_exists($panoramaPath)) {
+                unlink($panoramaPath);
+            }
+        }
+
+        $building->update([
+            'panorama' => null,
+        ]);
+
+        return back()->with(
+            'success',
+            'Panorama 360° gedung berhasil dihapus.'
+        );
     }
 }

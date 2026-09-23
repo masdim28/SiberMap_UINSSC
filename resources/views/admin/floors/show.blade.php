@@ -2,7 +2,6 @@
 <html lang="id">
 
 <head>
-
     <meta charset="UTF-8">
 
     <meta
@@ -20,6 +19,16 @@
     </title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <!-- Pannellum CDN -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"
+    >
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"
+    ></script>
 
     <style>
 
@@ -213,7 +222,6 @@
         }
 
     </style>
-
 </head>
 
 
@@ -364,6 +372,99 @@
 
             </div>
 
+        </div>
+
+
+
+        {{-- Panorama 360° Lantai --}}
+        <div class="mb-8 rounded-xl bg-white p-6 shadow-sm">
+
+            <div class="mb-4 flex items-center justify-between">
+
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">
+                        Panorama 360° Lantai
+                    </h3>
+
+                    <p class="mt-1 text-sm text-gray-500">
+                        Panorama dari titik pandang utama lantai ini.
+                    </p>
+                </div>
+
+                @if ($floor->panorama)
+                    <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                        Tersedia
+                    </span>
+                @else
+                    <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">
+                        Belum tersedia
+                    </span>
+                @endif
+
+            </div>
+
+
+            @if ($floor->panorama)
+
+                <div
+                    id="floor-panorama-viewer"
+                    class="overflow-hidden rounded-xl bg-gray-900"
+                    style="width: 100%; height: 500px;"
+                ></div>
+
+                <div class="mt-3 text-center text-sm text-gray-500">
+                    Geser gambar untuk melihat sekeliling · Gunakan scroll untuk zoom
+                </div>
+
+            @else
+
+                <div class="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-10 text-center">
+
+                    <div class="text-4xl mb-3">
+                        📷
+                    </div>
+
+                    <p class="font-medium text-gray-700">
+                        Panorama 360° belum tersedia
+                    </p>
+
+                    <p class="mt-1 text-sm text-gray-500">
+                        Tambahkan panorama melalui Edit Lantai.
+                    </p>
+
+                    <a
+                        href="{{ route('floors.edit', $floor) }}"
+                        class="mt-4 inline-flex items-center rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
+                    >
+                        Tambah Panorama
+                    </a>
+
+                </div>
+
+            @endif
+@if ($floor->panorama)
+
+    <div class="mt-4 flex justify-end">
+
+        <form
+            action="{{ route('floors.panorama.destroy', $floor) }}"
+            method="POST"
+            onsubmit="return confirm('Yakin ingin menghapus panorama 360° lantai ini?')"
+        >
+            @csrf
+            @method('DELETE')
+
+            <button
+                type="submit"
+                class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+            >
+                Hapus Panorama
+            </button>
+        </form>
+
+    </div>
+
+@endif
         </div>
 
 
@@ -572,7 +673,7 @@
                                 </div>
 
 
-                                <div class="mt-4 pt-4 border-t border-gray-100 flex gap-2">
+                                <div class="mt-4 pt-4 border-t border-gray-100 flex items-center gap-2">
 
 
                                     <a
@@ -585,30 +686,27 @@
 
                                     <a
                                         href="{{ route('rooms.edit', $room) }}"
-                                        class="px-3 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-200"
+                                        class="inline-flex items-center rounded-lg bg-yellow-500 px-3 py-2 text-sm font-semibold text-white hover:bg-yellow-600"
                                     >
-                                        Edit
+                                        Edit Ruangan
                                     </a>
 
 
                                     <form
                                         action="{{ route('rooms.destroy', $room) }}"
                                         method="POST"
-                                        onsubmit="return confirm('Hapus ruangan {{ $room->room_number }}?')"
+                                        class="inline"
+                                        onsubmit="return confirm('Yakin ingin menghapus ruangan ini? Foto dan panorama ruangan juga akan dihapus.')"
                                     >
-
                                         @csrf
-
                                         @method('DELETE')
-
 
                                         <button
                                             type="submit"
-                                            class="px-3 py-2 bg-red-50 text-red-600 rounded-lg text-sm font-semibold hover:bg-red-100"
+                                            class="inline-flex items-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700"
                                         >
                                             Hapus
                                         </button>
-
                                     </form>
 
 
@@ -662,6 +760,19 @@
 
 
     {{-- JAVASCRIPT --}}
+    @if ($floor->panorama)
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                pannellum.viewer('floor-panorama-viewer', {
+                    "type": "equirectangular",
+                    "panorama": "{{ asset('storage/' . $floor->panorama) }}",
+                    "autoLoad": true,
+                    "compass": false
+                });
+            });
+        </script>
+    @endif
+
     <script>
 
         const CANVAS_WIDTH = 1000;
@@ -1311,7 +1422,41 @@
         );
 
     </script>
+@if ($floor->panorama)
 
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    pannellum.viewer('floor-panorama-viewer', {
+
+        type: 'equirectangular',
+
+        panorama: @json(
+            asset('storage/' . $floor->panorama)
+        ),
+
+        autoLoad: true,
+
+        showControls: true,
+
+        compass: true,
+
+        mouseZoom: true,
+
+        draggable: true,
+
+        hfov: 100,
+
+        pitch: 0,
+
+        yaw: 0
+
+    });
+
+});
+</script>
+
+@endif
 </body>
 
 </html>

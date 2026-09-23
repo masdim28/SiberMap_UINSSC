@@ -13,6 +13,15 @@
     </title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"
+    >
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"
+    ></script>
 </head>
 
 <body class="bg-gray-100 min-h-screen">
@@ -211,33 +220,144 @@
         </div>
 
 
-        {{-- PANORAMA GEDUNG --}}
-        @if($building->panorama)
+        {{-- Foto Gedung --}}
+        <div class="mb-8 rounded-xl bg-white p-6 shadow-sm">
 
-            <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+            <h3 class="mb-4 text-lg font-semibold text-gray-800">
+                Foto Gedung
+            </h3>
 
-                <h2 class="text-lg font-bold text-gray-800 mb-4">
-                    Panorama Gedung
-                </h2>
+            @if ($building->image)
 
-                <div class="rounded-lg overflow-hidden bg-gray-900">
+                <div class="overflow-hidden rounded-xl bg-gray-100">
 
                     <img
-                        src="{{ asset('storage/' . $building->panorama) }}"
-                        alt="Panorama {{ $building->name }}"
-                        class="w-full max-h-[500px] object-contain"
+                        src="{{ asset('storage/' . $building->image) }}"
+                        alt="Foto {{ $building->name }}"
+                        class="max-h-[500px] w-full object-contain"
                     >
 
                 </div>
 
-                <p class="text-sm text-gray-500 mt-3">
-                    Panorama 360 gedung tersimpan dan siap digunakan
-                    untuk tampilan interaktif.
+                <p class="mt-3 text-sm text-gray-500">
+                    Foto tampak depan {{ $building->name }}.
                 </p>
+
+            @else
+
+                <div class="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-10 text-center">
+
+                    <div class="mb-3 text-4xl">
+                        📷
+                    </div>
+
+                    <p class="font-medium text-gray-700">
+                        Foto gedung belum tersedia
+                    </p>
+
+                    <a
+                        href="{{ route('buildings.edit', $building) }}"
+                        class="mt-4 inline-flex rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
+                    >
+                        Tambah Foto
+                    </a>
+
+                </div>
+
+            @endif
+
+        </div>
+
+
+        {{-- Panorama 360° Gedung --}}
+        <div class="mb-8 rounded-xl bg-white p-6 shadow-sm">
+
+            <div class="mb-4 flex items-center justify-between">
+
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">
+                        Panorama 360° Gedung
+                    </h3>
+
+                    <p class="mt-1 text-sm text-gray-500">
+                        Panorama dari area depan atau sekitar gedung.
+                    </p>
+                </div>
+
+                @if ($building->panorama)
+                    <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                        Tersedia
+                    </span>
+                @else
+                    <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">
+                        Belum tersedia
+                    </span>
+                @endif
 
             </div>
 
-        @endif
+
+            @if ($building->panorama)
+
+                <div
+                    id="building-panorama-viewer"
+                    class="overflow-hidden rounded-xl bg-gray-900"
+                    style="width: 100%; height: 500px;"
+                ></div>
+
+                <div class="mt-3 text-center text-sm text-gray-500">
+                    Geser panorama untuk melihat area sekitar gedung · Scroll untuk zoom
+                </div>
+
+                <div class="mt-4 flex justify-end">
+
+                    <form
+                        action="{{ route('buildings.panorama.destroy', $building) }}"
+                        method="POST"
+                        onsubmit="return confirm('Yakin ingin menghapus panorama 360° gedung ini?')"
+                    >
+                        @csrf
+                        @method('DELETE')
+
+                        <button
+                            type="submit"
+                            class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+                        >
+                            Hapus Panorama
+                        </button>
+
+                    </form>
+
+                </div>
+
+            @else
+
+                <div class="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-10 text-center">
+
+                    <div class="mb-3 text-4xl">
+                        🌐
+                    </div>
+
+                    <p class="font-medium text-gray-700">
+                        Panorama 360° belum tersedia
+                    </p>
+
+                    <p class="mt-1 text-sm text-gray-500">
+                        Upload panorama melalui Edit Gedung.
+                    </p>
+
+                    <a
+                        href="{{ route('buildings.edit', $building) }}"
+                        class="mt-4 inline-flex rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
+                    >
+                        Tambah Panorama
+                    </a>
+
+                </div>
+
+            @endif
+
+        </div>
 
 
         {{-- DAFTAR LANTAI --}}
@@ -405,6 +525,42 @@
         </div>
 
     </main>
+
+    @if ($building->panorama)
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        pannellum.viewer('building-panorama-viewer', {
+
+            type: 'equirectangular',
+
+            panorama: @json(
+                asset('storage/' . $building->panorama)
+            ),
+
+            autoLoad: true,
+
+            showControls: true,
+
+            compass: true,
+
+            mouseZoom: true,
+
+            draggable: true,
+
+            hfov: 100,
+
+            pitch: 0,
+
+            yaw: 0
+
+        });
+
+    });
+    </script>
+
+    @endif
 
 </body>
 </html>

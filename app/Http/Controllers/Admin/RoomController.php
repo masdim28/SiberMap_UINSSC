@@ -26,7 +26,6 @@ class RoomController extends Controller
         );
     }
 
-
     /**
      * Form tambah ruangan.
      */
@@ -56,7 +55,6 @@ class RoomController extends Controller
         );
     }
 
-
     /**
      * Menyimpan ruangan baru.
      */
@@ -67,103 +65,63 @@ class RoomController extends Controller
                 'required',
                 'exists:floors,id',
             ],
-
             'room_number' => [
                 'required',
                 'string',
                 'max:100',
             ],
-
             'name' => [
                 'nullable',
                 'string',
                 'max:255',
             ],
-
             'description' => [
                 'nullable',
                 'string',
             ],
-
             'capacity' => [
                 'nullable',
                 'integer',
                 'min:0',
                 'max:100000',
             ],
-
             'facilities' => [
                 'nullable',
                 'string',
             ],
-
             'position_x' => [
                 'nullable',
                 'numeric',
                 'min:0',
             ],
-
             'position_y' => [
                 'nullable',
                 'numeric',
                 'min:0',
             ],
-
             'width' => [
                 'nullable',
                 'numeric',
                 'min:50',
             ],
-
             'height' => [
                 'nullable',
                 'numeric',
                 'min:50',
             ],
-
             'status' => [
                 'nullable',
                 'boolean',
             ],
         ]);
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Nilai default denah
-        |--------------------------------------------------------------------------
-        */
-
-        $validated['position_x'] =
-            $validated['position_x'] ?? 50;
-
-        $validated['position_y'] =
-            $validated['position_y'] ?? 50;
-
-        $validated['width'] =
-            $validated['width'] ?? 120;
-
-        $validated['height'] =
-            $validated['height'] ?? 80;
-
-        $validated['status'] =
-            $request->boolean('status', true);
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Simpan ruangan
-        |--------------------------------------------------------------------------
-        */
+        $validated['position_x'] = $validated['position_x'] ?? 50;
+        $validated['position_y'] = $validated['position_y'] ?? 50;
+        $validated['width'] = $validated['width'] ?? 120;
+        $validated['height'] = $validated['height'] ?? 80;
+        $validated['status'] = $request->boolean('status', true);
 
         $room = Room::create($validated);
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Kembali ke halaman denah lantai
-        |--------------------------------------------------------------------------
-        */
 
         return redirect()
             ->route(
@@ -175,7 +133,6 @@ class RoomController extends Controller
                 'Ruangan berhasil ditambahkan.'
             );
     }
-
 
     /**
      * Detail ruangan.
@@ -194,169 +151,105 @@ class RoomController extends Controller
         );
     }
 
-
     /**
      * Form edit ruangan.
      */
     public function edit(Room $room)
     {
-        $floors = Floor::with([
-            'building.location'
-        ])
-        ->orderBy('building_id')
-        ->orderBy('floor_number')
-        ->get();
+        $room->load('floor.building.location');
 
-        return view(
-            'admin.rooms.edit',
-            compact(
-                'room',
-                'floors'
-            )
-        );
+        return view('admin.rooms.edit', compact('room'));
     }
-
 
     /**
      * Update ruangan.
      */
-    public function update(
-        Request $request,
-        Room $room
-    ) {
+    public function update(Request $request, Room $room)
+    {
         $validated = $request->validate([
-            'floor_id' => [
-                'required',
-                'exists:floors,id',
-            ],
-
-            'room_number' => [
-                'required',
-                'string',
-                'max:100',
-            ],
-
-            'name' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'description' => [
-                'nullable',
-                'string',
-            ],
-
-            'capacity' => [
-                'nullable',
-                'integer',
-                'min:0',
-                'max:100000',
-            ],
-
-            'facilities' => [
-                'nullable',
-                'string',
-            ],
-
-            'position_x' => [
-                'nullable',
-                'numeric',
-                'min:0',
-            ],
-
-            'position_y' => [
-                'nullable',
-                'numeric',
-                'min:0',
-            ],
-
-            'width' => [
-                'nullable',
-                'numeric',
-                'min:50',
-            ],
-
-            'height' => [
-                'nullable',
-                'numeric',
-                'min:50',
-            ],
-
-            'status' => [
-                'nullable',
-                'boolean',
-            ],
+            'room_number' => 'required|string|max:100',
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'capacity' => 'nullable|integer|min:0|max:100000',
+            'facilities' => 'nullable|string',
+            'status' => 'nullable|boolean',
         ]);
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Pertahankan posisi lama jika tidak dikirim
-        |--------------------------------------------------------------------------
-        */
-
-        $validated['position_x'] =
-            $validated['position_x']
-            ?? $room->position_x;
-
-        $validated['position_y'] =
-            $validated['position_y']
-            ?? $room->position_y;
-
-        $validated['width'] =
-            $validated['width']
-            ?? $room->width;
-
-        $validated['height'] =
-            $validated['height']
-            ?? $room->height;
-
-        $validated['status'] =
-            $request->boolean('status', true);
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Update
-        |--------------------------------------------------------------------------
-        */
+        $validated['status'] = $request->boolean('status');
 
         $room->update($validated);
 
-
         return redirect()
-            ->route(
-                'floors.show',
-                $room->floor_id
-            )
-            ->with(
-                'success',
-                'Ruangan berhasil diperbarui.'
-            );
+            ->route('rooms.show', $room)
+            ->with('success', 'Ruangan berhasil diperbarui.');
     }
-
 
     /**
      * Hapus ruangan.
      */
     public function destroy(Room $room)
-    {
-        $floorId = $room->floor_id;
+{
+    $floorId = $room->floor_id;
 
-        $room->delete();
+    // Ambil semua foto dan panorama ruangan
+    $room->load([
+        'images',
+        'panoramas',
+    ]);
 
-        return redirect()
-            ->route(
-                'floors.show',
-                $floorId
-            )
-            ->with(
-                'success',
-                'Ruangan berhasil dihapus.'
+    // =========================================
+    // Hapus semua foto ruangan dari storage
+    // =========================================
+    foreach ($room->images as $image) {
+
+        if ($image->image) {
+
+            $imagePath = storage_path(
+                'app/public/' . $image->image
             );
+
+            if (file_exists($imagePath)) {
+                unlink($imagePath);
+            }
+        }
     }
 
+    // =========================================
+    // Hapus semua panorama ruangan dari storage
+    // =========================================
+    foreach ($room->panoramas as $panorama) {
+
+        if ($panorama->panorama) {
+
+            $panoramaPath = storage_path(
+                'app/public/' . $panorama->panorama
+            );
+
+            if (file_exists($panoramaPath)) {
+                unlink($panoramaPath);
+            }
+        }
+    }
+
+    // =========================================
+    // Hapus data ruangan
+    // =========================================
+    // Karena foreign key room_id menggunakan
+    // cascadeOnDelete(), data:
+    //
+    // room_images
+    // room_panoramas
+    //
+    // akan ikut terhapus dari database.
+    $room->delete();
+
+    return redirect()
+        ->route('floors.show', $floorId)
+        ->with(
+            'success',
+            'Ruangan dan seluruh media di dalamnya berhasil dihapus.'
+        );
+}
 
     /**
      * Menyimpan posisi dan ukuran seluruh ruangan
@@ -371,31 +264,26 @@ class RoomController extends Controller
                 'required',
                 'array',
             ],
-
             'rooms.*.id' => [
                 'required',
                 'integer',
                 'exists:rooms,id',
             ],
-
             'rooms.*.position_x' => [
                 'required',
                 'numeric',
                 'min:0',
             ],
-
             'rooms.*.position_y' => [
                 'required',
                 'numeric',
                 'min:0',
             ],
-
             'rooms.*.width' => [
                 'required',
                 'numeric',
                 'min:50',
             ],
-
             'rooms.*.height' => [
                 'required',
                 'numeric',
@@ -403,15 +291,7 @@ class RoomController extends Controller
             ],
         ]);
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Pastikan room memang milik floor yang sedang dibuka
-        |--------------------------------------------------------------------------
-        */
-
         foreach ($validated['rooms'] as $data) {
-
             $room = Room::where('id', $data['id'])
                 ->where('floor_id', $floor->id)
                 ->first();
@@ -420,7 +300,6 @@ class RoomController extends Controller
                 continue;
             }
 
-
             $room->update([
                 'position_x' => $data['position_x'],
                 'position_y' => $data['position_y'],
@@ -428,7 +307,6 @@ class RoomController extends Controller
                 'height' => $data['height'],
             ]);
         }
-
 
         return response()->json([
             'success' => true,

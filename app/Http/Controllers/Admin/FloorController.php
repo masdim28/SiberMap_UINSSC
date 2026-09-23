@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Building;
 use App\Models\Floor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class FloorController extends Controller
 {
@@ -85,7 +86,30 @@ class FloorController extends Controller
             'building_id' => 'required|exists:buildings,id',
             'floor_number' => 'required|integer|min:1|max:100',
             'name' => 'required|string|max:255',
+            'panorama' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
         ]);
+
+        // =========================================
+        // Upload panorama baru
+        // =========================================
+        if ($request->hasFile('panorama')) {
+
+            // Hapus panorama lama
+            if ($floor->panorama) {
+                $oldPath = storage_path(
+                    'app/public/' . $floor->panorama
+                );
+
+                if (file_exists($oldPath)) {
+                    unlink($oldPath);
+                }
+            }
+
+            // Simpan panorama baru
+            $validated['panorama'] = $request
+                ->file('panorama')
+                ->store('floors/panoramas', 'public');
+        }
 
         $floor->update($validated);
 
@@ -95,68 +119,91 @@ class FloorController extends Controller
     }
 
     public function destroy(Floor $floor)
-{
-    $buildingId = $floor->building_id;
+    {
+        $buildingId = $floor->building_id;
 
-    // Load semua ruangan beserta media
-    $floor->load([
-        'rooms.images',
-        'rooms.panoramas',
-    ]);
+        // Load semua ruangan beserta media
+        $floor->load([
+            'rooms.images',
+            'rooms.panoramas',
+        ]);
 
-    // =========================================
-    // Hapus semua media dari setiap ruangan
-    // =========================================
-    foreach ($floor->rooms as $room) {
+        // =========================================
+        // Hapus semua media dari setiap ruangan
+        // =========================================
+        foreach ($floor->rooms as $room) {
 
-        // -------------------------
-        // Foto ruangan
-        // -------------------------
-        foreach ($room->images as $image) {
+            // -------------------------
+            // Foto ruangan
+            // -------------------------
+            foreach ($room->images as $image) {
 
-            if ($image->image) {
+                if ($image->image) {
 
-                $imagePath = storage_path(
-                    'app/public/' . $image->image
-                );
+                    $imagePath = storage_path(
+                        'app/public/' . $image->image
+                    );
 
-                if (file_exists($imagePath)) {
-                    unlink($imagePath);
+                    if (file_exists($imagePath)) {
+                        unlink($imagePath);
+                    }
+                }
+            }
+
+            // -------------------------
+            // Panorama ruangan
+            // -------------------------
+            foreach ($room->panoramas as $panorama) {
+
+                if ($panorama->panorama) {
+
+                    $panoramaPath = storage_path(
+                        'app/public/' . $panorama->panorama
+                    );
+
+                    if (file_exists($panoramaPath)) {
+                        unlink($panoramaPath);
+                    }
                 }
             }
         }
 
-        // -------------------------
-        // Panorama ruangan
-        // -------------------------
-        foreach ($room->panoramas as $panorama) {
+        // =========================================
+        // Hapus lantai
+        // =========================================
+        // Database menggunakan cascadeOnDelete(),
+        // sehingga semua room, image dan panorama
+        // yang terkait akan ikut terhapus dari database.
+        $floor->delete();
 
-            if ($panorama->panorama) {
-
-                $panoramaPath = storage_path(
-                    'app/public/' . $panorama->panorama
-                );
-
-                if (file_exists($panoramaPath)) {
-                    unlink($panoramaPath);
-                }
-            }
-        }
+        return redirect()
+            ->route('buildings.show', $buildingId)
+            ->with(
+                'success',
+                'Lantai dan seluruh data ruangan di dalamnya berhasil dihapus.'
+            );
     }
 
-    // =========================================
-    // Hapus lantai
-    // =========================================
-    // Database menggunakan cascadeOnDelete(),
-    // sehingga semua room, image dan panorama
-    // yang terkait akan ikut terhapus dari database.
-    $floor->delete();
+    public function deletePanorama(Floor $floor)
+    {
+        if ($floor->panorama) {
 
-    return redirect()
-        ->route('buildings.show', $buildingId)
-        ->with(
+            $panoramaPath = storage_path(
+                'app/public/' . $floor->panorama
+            );
+
+            if (file_exists($panoramaPath)) {
+                unlink($panoramaPath);
+            }
+        }
+
+        $floor->update([
+            'panorama' => null,
+        ]);
+
+        return back()->with(
             'success',
-            'Lantai dan seluruh data ruangan di dalamnya berhasil dihapus.'
+            'Panorama 360° lantai berhasil dihapus.'
         );
-}
+    }
 }

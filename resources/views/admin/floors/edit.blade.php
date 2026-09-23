@@ -55,7 +55,8 @@
                 <form
                     action="{{ route('floors.update', $floor) }}"
                     method="POST"
-                >
+                    enctype="multipart/form-data"
+                    >
                     @csrf
                     @method('PUT')
 
@@ -147,6 +148,67 @@
                                 {{ $message }}
                             </p>
                         @enderror
+                    </div>
+
+                    {{-- Panorama 360° Lantai --}}
+                    <div class="mb-6">
+
+                        <label
+                            for="panorama"
+                            class="mb-2 block text-sm font-medium text-gray-700"
+                        >
+                            Panorama 360° Lantai
+                        </label>
+
+                        @if ($floor->panorama)
+                            <div class="mb-4 rounded-xl border border-gray-200 bg-gray-50 p-4">
+
+                                <p class="mb-3 text-sm font-medium text-gray-700">
+                                    Panorama saat ini
+                                </p>
+
+                                <div class="overflow-hidden rounded-lg bg-gray-900">
+                                    <img
+                                        src="{{ asset('storage/' . $floor->panorama) }}"
+                                        alt="Panorama {{ $floor->name }}"
+                                        class="h-64 w-full object-contain"
+                                    >
+                                </div>
+
+                                <p class="mt-2 text-xs text-gray-500">
+                                    Upload panorama baru jika ingin mengganti panorama ini.
+                                </p>
+
+                            </div>
+                        @else
+                            <div class="mb-4 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-5 text-center">
+
+                                <p class="text-sm text-gray-500">
+                                    Belum ada panorama 360° untuk lantai ini.
+                                </p>
+
+                            </div>
+                        @endif
+
+
+                        <input
+                            type="file"
+                            id="panorama"
+                            name="panorama"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            class="block w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-700 file:mr-4 file:rounded-lg file:border-0 file:bg-green-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-green-700"
+                        >
+
+                        <p class="mt-2 text-xs text-gray-500">
+                            Format: JPG, JPEG, PNG, atau WEBP. Maksimal 20 MB.
+                        </p>
+
+                        @error('panorama')
+                            <p class="mt-1 text-sm text-red-600">
+                                {{ $message }}
+                            </p>
+                        @enderror
+
                     </div>
 
                     {{-- Tombol --}}

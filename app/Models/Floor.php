@@ -13,6 +13,7 @@ class Floor extends Model
         'building_id',
         'floor_number',
         'name',
+        'panorama',
     ];
 
     protected $casts = [

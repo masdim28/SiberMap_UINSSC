@@ -59,14 +59,31 @@
 
             </div>
 
-            <div class="flex gap-3">
+            <div class="flex items-center gap-3">
 
                 <a
                     href="{{ route('rooms.edit', $room) }}"
-                    class="px-5 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700"
+                    class="px-5 py-2.5 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700"
                 >
                     Edit Ruangan
                 </a>
+
+                <form
+                    action="{{ route('rooms.destroy', $room) }}"
+                    method="POST"
+                    class="inline"
+                    onsubmit="return confirm('Yakin ingin menghapus ruangan ini? Semua foto dan panorama ruangan juga akan dihapus dan tidak dapat dikembalikan.')"
+                >
+                    @csrf
+                    @method('DELETE')
+
+                    <button
+                        type="submit"
+                        class="inline-flex items-center rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+                    >
+                        Hapus Ruangan
+                    </button>
+                </form>
 
             </div>
 
@@ -327,41 +344,13 @@
         {{-- FOTO --}}
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
 
-            <div class="flex items-center justify-between mb-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
 
                 <div>
 
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
-
-    <div>
-
-        <h2 class="text-xl font-bold text-gray-800">
-            Foto Ruangan
-        </h2>
-
-        <p class="text-sm text-gray-500 mt-1">
-            Foto tampak depan atau pintu ruangan.
-        </p>
-
-    </div>
-
-
-    <div class="flex items-center gap-3">
-
-        <span class="text-sm text-gray-400">
-            {{ $room->images->count() }} foto
-        </span>
-
-        <a
-            href="{{ route('rooms.images.create', $room) }}"
-            class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700"
-        >
-            + Tambah Foto
-        </a>
-
-    </div>
-
-</div>
+                    <h2 class="text-xl font-bold text-gray-800">
+                        Foto Ruangan
+                    </h2>
 
                     <p class="text-sm text-gray-500 mt-1">
                         Foto tampak depan atau pintu ruangan.
@@ -369,9 +358,21 @@
 
                 </div>
 
-                <span class="text-sm text-gray-400">
-                    {{ $room->images->count() }} foto
-                </span>
+
+                <div class="flex items-center gap-3">
+
+                    <span class="text-sm text-gray-400">
+                        {{ $room->images->count() }} foto
+                    </span>
+
+                    <a
+                        href="{{ route('rooms.images.create', $room) }}"
+                        class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700"
+                    >
+                        + Tambah Foto
+                    </a>
+
+                </div>
 
             </div>
 
@@ -382,50 +383,50 @@
 
                     @foreach($room->images as $image)
 
-    <div class="border border-gray-200 rounded-xl overflow-hidden">
+                        <div class="border border-gray-200 rounded-xl overflow-hidden">
 
-        <img
-            src="{{ asset('storage/' . $image->image) }}"
-            alt="{{ $image->caption ?: $room->room_number }}"
-            class="w-full h-52 object-cover"
-        >
-
-
-        <div class="p-3">
-
-            @if($image->caption)
-
-                <p class="text-sm text-gray-700 mb-3">
-                    {{ $image->caption }}
-                </p>
-
-            @endif
+                            <img
+                                src="{{ asset('storage/' . $image->image) }}"
+                                alt="{{ $image->caption ?: $room->room_number }}"
+                                class="w-full h-52 object-cover"
+                            >
 
 
-            <form
-                action="{{ route('rooms.images.destroy', $image) }}"
-                method="POST"
-                onsubmit="return confirm('Hapus foto ini?')"
-            >
+                            <div class="p-3">
 
-                @csrf
+                                @if($image->caption)
 
-                @method('DELETE')
+                                    <p class="text-sm text-gray-700 mb-3">
+                                        {{ $image->caption }}
+                                    </p>
 
-                <button
-                    type="submit"
-                    class="text-sm text-red-600 hover:text-red-800 font-semibold"
-                >
-                    Hapus Foto
-                </button>
+                                @endif
 
-            </form>
 
-        </div>
+                                <form
+                                    action="{{ route('rooms.images.destroy', $image) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Hapus foto ini?')"
+                                >
 
-    </div>
+                                    @csrf
 
-@endforeach
+                                    @method('DELETE')
+
+                                    <button
+                                        type="submit"
+                                        class="text-sm text-red-600 hover:text-red-800 font-semibold"
+                                    >
+                                        Hapus Foto
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    @endforeach
 
                 </div>
 
@@ -452,166 +453,168 @@
         </div>
 
 
-{{-- PANORAMA --}}
-<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        {{-- PANORAMA --}}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
 
-    {{-- HEADER --}}
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+            {{-- HEADER --}}
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
 
-        <div>
-            <h2 class="text-xl font-bold text-gray-800">
-                Panorama 360°
-            </h2>
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">
+                        Panorama 360°
+                    </h2>
 
-            <p class="text-sm text-gray-500 mt-1">
-                Panorama interaktif ruangan.
-            </p>
-        </div>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Panorama interaktif ruangan.
+                    </p>
+                </div>
 
-        <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3">
 
-            <span class="text-sm text-gray-400">
-                {{ $room->panoramas->count() }} panorama
-            </span>
+                    <span class="text-sm text-gray-400">
+                        {{ $room->panoramas->count() }} panorama
+                    </span>
 
-            <a
-                href="{{ route('rooms.panoramas.create', $room) }}"
-                class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700"
-            >
-                + Tambah Panorama
-            </a>
+                    <a
+                        href="{{ route('rooms.panoramas.create', $room) }}"
+                        class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700"
+                    >
+                        + Tambah Panorama
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            {{-- LIST PANORAMA --}}
+            @if($room->panoramas->count())
+
+                <div class="space-y-6">
+
+                    @foreach($room->panoramas as $panorama)
+
+                        <div class="border border-gray-200 rounded-xl overflow-hidden">
+
+                            {{-- JUDUL --}}
+                            <div class="p-5 pb-3">
+
+                                <h3 class="font-semibold text-gray-800">
+                                    {{ $panorama->title ?: 'Panorama Ruangan' }}
+                                </h3>
+
+                                @if($panorama->description)
+
+                                    <p class="text-sm text-gray-500 mt-1">
+                                        {{ $panorama->description }}
+                                    </p>
+
+                                @endif
+
+                            </div>
+
+
+                            {{-- VIEWER 360 --}}
+                            <div
+                                id="panorama-viewer-{{ $panorama->id }}"
+                                style="
+                                    width: 100%;
+                                    height: 500px;
+                                    background: #111827;
+                                "
+                            >
+                            </div>
+
+
+                            {{-- FOOTER --}}
+                            <div class="p-4 flex items-center justify-between">
+
+                                <p class="text-sm text-gray-500">
+                                    🖱️ Geser gambar untuk melihat panorama 360°.
+                                </p>
+
+                                <form
+                                    action="{{ route('rooms.panoramas.destroy', $panorama) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Hapus panorama ini?')"
+                                >
+
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button
+                                        type="submit"
+                                        class="text-sm text-red-600 hover:text-red-800 font-semibold"
+                                    >
+                                        Hapus Panorama
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    @endforeach
+
+                </div>
+
+            @else
+
+                <div class="border-2 border-dashed border-gray-300 rounded-xl p-10 text-center">
+
+                    <div class="text-4xl mb-3">
+                        🌐
+                    </div>
+
+                    <p class="font-semibold text-gray-700">
+                        Belum ada panorama 360°
+                    </p>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        Tambahkan foto panorama 360° ruangan.
+                    </p>
+
+                </div>
+
+            @endif
 
         </div>
 
     </div>
 
-
-    {{-- LIST PANORAMA --}}
-    @if($room->panoramas->count())
-
-        <div class="space-y-6">
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
 
             @foreach($room->panoramas as $panorama)
 
-                <div class="border border-gray-200 rounded-xl overflow-hidden">
+                const viewer{{ $panorama->id }} = pannellum.viewer(
+                    'panorama-viewer-{{ $panorama->id }}',
+                    {
+                        type: 'equirectangular',
 
-                    {{-- JUDUL --}}
-                    <div class="p-5 pb-3">
+                        panorama: @json(
+                            asset('storage/' . $panorama->panorama)
+                        ),
 
-                        <h3 class="font-semibold text-gray-800">
-                            {{ $panorama->title ?: 'Panorama Ruangan' }}
-                        </h3>
+                        autoLoad: true,
 
-                        @if($panorama->description)
+                        showControls: true,
 
-                            <p class="text-sm text-gray-500 mt-1">
-                                {{ $panorama->description }}
-                            </p>
+                        compass: true,
 
-                        @endif
+                        mouseZoom: true,
 
-                    </div>
+                        draggable: true,
 
-
-                    {{-- VIEWER 360 --}}
-                    <div
-                        id="panorama-viewer-{{ $panorama->id }}"
-                        style="
-                            width: 100%;
-                            height: 500px;
-                            background: #111827;
-                        "
-                    >
-                    </div>
-
-
-                    {{-- FOOTER --}}
-                    <div class="p-4 flex items-center justify-between">
-
-                        <p class="text-sm text-gray-500">
-                            🖱️ Geser gambar untuk melihat panorama 360°.
-                        </p>
-
-                        <form
-                            action="{{ route('rooms.panoramas.destroy', $panorama) }}"
-                            method="POST"
-                            onsubmit="return confirm('Hapus panorama ini?')"
-                        >
-
-                            @csrf
-                            @method('DELETE')
-
-                            <button
-                                type="submit"
-                                class="text-sm text-red-600 hover:text-red-800 font-semibold"
-                            >
-                                Hapus Panorama
-                            </button>
-
-                        </form>
-
-                    </div>
-
-                </div>
+                        hfov: 100
+                    }
+                );
 
             @endforeach
 
-        </div>
-
-    @else
-
-        <div class="border-2 border-dashed border-gray-300 rounded-xl p-10 text-center">
-
-            <div class="text-4xl mb-3">
-                🌐
-            </div>
-
-            <p class="font-semibold text-gray-700">
-                Belum ada panorama 360°
-            </p>
-
-            <p class="text-sm text-gray-500 mt-1">
-                Tambahkan foto panorama 360° ruangan.
-            </p>
-
-        </div>
-
-    @endif
-
-</div>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-
-        @foreach($room->panoramas as $panorama)
-
-            const viewer{{ $panorama->id }} = pannellum.viewer(
-                'panorama-viewer-{{ $panorama->id }}',
-                {
-                    type: 'equirectangular',
-
-                    panorama: @json(
-                        asset('storage/' . $panorama->panorama)
-                    ),
-
-                    autoLoad: true,
-
-                    showControls: true,
-
-                    compass: true,
-
-                    mouseZoom: true,
-
-                    draggable: true,
-
-                    hfov: 100
-                }
-            );
-
-        @endforeach
-
-    });
-</script>
-
+        });
+    </script>
 
 </body>
 </html>

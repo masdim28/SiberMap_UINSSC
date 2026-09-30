@@ -13,16 +13,27 @@ class BuildingController extends Controller
     /**
      * Menampilkan daftar gedung.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $buildings = Building::with('location')
-            ->latest()
-            ->get();
+        $search = $request->input('search', '');
 
-        return view(
-            'admin.buildings.index',
-            compact('buildings')
-        );
+        // Ambil semua lokasi beserta gedung-gedungnya (dengan filter pencarian)
+        $locations = Location::with(['buildings' => function ($query) use ($search) {
+            if ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('code', 'like', "%{$search}%")
+                      ->orWhere('description', 'like', "%{$search}%");
+                });
+            }
+            $query->orderBy('name');
+        }])
+        ->orderBy('name')
+        ->get();
+
+        $totalBuildings = Building::count();
+
+        return view('admin.buildings.index', compact('locations', 'search', 'totalBuildings'));
     }
 
 

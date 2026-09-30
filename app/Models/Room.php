@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Room extends Model
 {
@@ -32,18 +34,29 @@ class Room extends Model
         'status' => 'boolean',
     ];
 
-    public function floor()
-{
-    return $this->belongsTo(Floor::class);
-}
+    public function floor(): BelongsTo
+    {
+        return $this->belongsTo(Floor::class);
+    }
 
-public function images()
-{
-    return $this->hasMany(RoomImage::class);
-}
+    public function images(): HasMany
+    {
+        return $this->hasMany(RoomImage::class);
+    }
 
-public function panoramas()
-{
-    return $this->hasMany(RoomPanorama::class);
-}
+    public function roomImages(): HasMany
+    {
+        return $this->hasMany(RoomImage::class);
+    }
+
+    // --- TAMBAHKAN RELASI INI ---
+    public function panoramas(): HasMany
+    {
+        return $this->hasMany(RoomPanorama::class);
+    }
+
+    public function roomPanoramas(): HasMany
+    {
+        return $this->hasMany(RoomPanorama::class);
+    }
 }

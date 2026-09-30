@@ -14,16 +14,13 @@ class RoomController extends Controller
      */
     public function index()
     {
-        $rooms = Room::with([
-            'floor.building.location'
-        ])
-        ->latest()
-        ->get();
+        $firstFloor = Floor::first();
 
-        return view(
-            'admin.rooms.index',
-            compact('rooms')
-        );
+        if ($firstFloor) {
+            return redirect()->route('floors.show', $firstFloor);
+        }
+
+        return redirect()->route('locations.index');
     }
 
     /**

@@ -12,11 +12,13 @@ class FloorController extends Controller
 {
     public function index()
     {
-        $floors = Floor::with('building.location')
-            ->latest()
-            ->get();
+        $firstBuilding = Building::first();
 
-        return view('admin.floors.index', compact('floors'));
+        if ($firstBuilding) {
+            return redirect()->route('buildings.show', $firstBuilding);
+        }
+
+        return redirect()->route('locations.index');
     }
 
     public function create(Request $request)

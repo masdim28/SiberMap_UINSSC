@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Building extends Model
 {
@@ -35,13 +37,18 @@ class Building extends Model
         'status' => 'boolean',
     ];
 
-    public function location()
+    public function location(): BelongsTo
     {
         return $this->belongsTo(Location::class);
     }
 
-    public function floors()
+    public function floors(): HasMany
     {
         return $this->hasMany(Floor::class);
+    }
+
+    public function navigationPoints(): HasMany
+    {
+        return $this->hasMany(NavigationPoint::class);
     }
 }

@@ -52,14 +52,17 @@ class LocationController extends Controller
     /**
      * Menampilkan detail lokasi kampus.
      */
-   public function show(Location $location)
-{
-    $location->load([
-        'buildings.floors.rooms'
-    ]);
+    public function show(Location $location)
+    {
+        $location->load([
+            'buildings.floors.rooms',
+            'navigationPoints.building',
+            'navigationPaths.fromPoint',
+            'navigationPaths.toPoint',
+        ]);
 
-    return view('admin.locations.show', compact('location'));
-}
+        return view('admin.locations.show', compact('location'));
+    }
 
     /**
      * Menampilkan form edit lokasi kampus.

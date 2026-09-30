@@ -2,22 +2,11 @@
 <html lang="id">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <meta
-        name="csrf-token"
-        content="{{ csrf_token() }}"
-    >
-
-    <title>
-        Edit Lokasi - {{ $location->name }} - SiberMap UINSSC
-    </title>
+    <title>Edit Lokasi - {{ $location->name }} - SiberMap UINSSC</title>
 
     @vite([
         'resources/css/app.css',
@@ -25,434 +14,281 @@
     ])
 
     {{-- LEAFLET --}}
-    <link
-        rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    >
-
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 
+<body class="bg-[#F4F6F4] text-gray-800 antialiased font-sans" x-data="{ sidebarOpen: false }">
 
-<body class="bg-gray-100 min-h-screen">
+    <div class="min-h-screen flex relative overflow-x-hidden">
 
-    <div class="max-w-6xl mx-auto px-6 py-8">
+        {{-- SIDEBAR --}}
+        @include('admin.partials.sidebar', ['active' => 'locations'])
 
-        {{-- HEADER --}}
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+        <div class="flex-1 flex flex-col min-w-0">
 
-            <div>
+            <!-- Header (Sage Green Theme) -->
+            <header class="bg-[#84A98C] text-white shadow-sm sticky top-0 z-30">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4">
+                    <div class="flex items-center justify-between gap-2 sm:gap-4">
 
-                <a
-                    href="{{ route('locations.show', $location) }}"
-                    class="text-sm text-indigo-600 hover:text-indigo-800"
-                >
-                    ← Kembali ke Detail Lokasi
-                </a>
+                        <!-- Sisi Kiri: Menu & Judul -->
+                        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                            <!-- Tombol Buka Menu Mobile -->
+                            <button id="sidebar-open-btn"
+                                    @click="sidebarOpen = true"
+                                    type="button"
+                                    class="md:hidden shrink-0 inline-flex items-center justify-center p-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition border border-white/20 focus:outline-none"
+                                    aria-label="Buka Menu"
+                                    title="Buka Menu Navigasi">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                                </svg>
+                            </button>
 
-                <h1 class="text-3xl font-bold text-gray-800 mt-2">
-                    Edit Lokasi Kampus
-                </h1>
+                            <div class="truncate">
+                                <h1 class="text-base sm:text-2xl font-bold tracking-tight text-white leading-tight truncate">
+                                    Edit {{ $location->name }}
+                                </h1>
+                                <p class="text-[11px] sm:text-xs text-[#E9F5EC] mt-0.5 truncate hidden sm:block">
+                                    Perbarui titik koordinat dan informasi lokasi kampus
+                                </p>
+                            </div>
+                        </div>
 
-                <p class="text-gray-500 mt-1">
-                    Ubah informasi lokasi kampus.
-                </p>
+                        <!-- Sisi Kanan: Tombol Kembali -->
+                        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                            <a href="{{ route('locations.show', $location) }}"
+                               class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#52796F] text-white rounded-xl text-xs font-semibold hover:bg-[#3E4E43] transition border border-white/10 shadow-xs"
+                               title="Kembali ke Detail Lokasi">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                                </svg>
+                                <span>Kembali</span>
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 w-full flex-1">
+
+                {{-- ERROR VALIDASI --}}
+                @if($errors->any())
+                    <div class="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 sm:p-5 mb-6 text-xs sm:text-sm">
+                        <p class="font-bold mb-2 flex items-center gap-2">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>Terdapat kesalahan pada pengisian form:</span>
+                        </p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                {{-- FORM --}}
+                <form action="{{ route('locations.update', $location) }}" method="POST">
+                    @csrf
+                    @method('PUT')
+
+                    {{-- INFORMASI DASAR --}}
+                    <div class="bg-white rounded-2xl shadow-xs border border-gray-200/70 p-5 sm:p-6 mb-6">
+                        <h2 class="text-base sm:text-lg font-bold text-[#2D3B32] mb-4">
+                            Informasi Lokasi
+                        </h2>
+
+                        <div class="space-y-4">
+                            {{-- NAMA --}}
+                            <div>
+                                <label for="name" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                                    Nama Lokasi Kampus <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text"
+                                       id="name"
+                                       name="name"
+                                       value="{{ old('name', $location->name) }}"
+                                       required
+                                       class="w-full text-xs sm:text-sm rounded-xl border-gray-300 focus:border-[#84A98C] focus:ring-[#84A98C] transition"
+                                       placeholder="Contoh: Kampus Utama UINSSC">
+                            </div>
+
+                            {{-- DESKRIPSI --}}
+                            <div>
+                                <label for="description" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                                    Deskripsi Lokasi
+                                </label>
+                                <textarea id="description"
+                                          name="description"
+                                          rows="3"
+                                          class="w-full text-xs sm:text-sm rounded-xl border-gray-300 focus:border-[#84A98C] focus:ring-[#84A98C] transition"
+                                          placeholder="Masukkan deskripsi ringkas lokasi kampus...">{{ old('description', $location->description) }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- PETA --}}
+                    <div class="bg-white rounded-2xl shadow-xs border border-gray-200/70 p-5 sm:p-6 mb-6">
+                        <h2 class="text-base sm:text-lg font-bold text-[#2D3B32] mb-1">
+                            Titik Lokasi Kampus
+                        </h2>
+                        <p class="text-xs text-gray-500 mb-4">
+                            Klik pada peta untuk menggeser penanda titik lokasi kampus.
+                        </p>
+
+                        <div id="map" class="w-full rounded-xl border border-gray-200 z-10" style="height: 380px;"></div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                            {{-- LATITUDE --}}
+                            <div>
+                                <label for="latitude" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                                    Latitude
+                                </label>
+                                <input type="number"
+                                       step="any"
+                                       id="latitude"
+                                       name="latitude"
+                                       value="{{ old('latitude', $location->latitude) }}"
+                                       required
+                                       class="w-full text-xs font-mono rounded-xl border-gray-200 bg-gray-50 text-gray-700 focus:border-[#84A98C] focus:ring-[#84A98C]">
+                            </div>
+
+                            {{-- LONGITUDE --}}
+                            <div>
+                                <label for="longitude" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                                    Longitude
+                                </label>
+                                <input type="number"
+                                       step="any"
+                                       id="longitude"
+                                       name="longitude"
+                                       value="{{ old('longitude', $location->longitude) }}"
+                                       required
+                                       class="w-full text-xs font-mono rounded-xl border-gray-200 bg-gray-50 text-gray-700 focus:border-[#84A98C] focus:ring-[#84A98C]">
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- RADIUS --}}
+                    <div class="bg-white rounded-2xl shadow-xs border border-gray-200/70 p-5 sm:p-6 mb-6">
+                        <h2 class="text-base sm:text-lg font-bold text-[#2D3B32] mb-4">
+                            Radius Wilayah Kampus
+                        </h2>
+
+                        <div class="max-w-md">
+                            <label for="radius" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                                Radius Wilayah (Meter) <span class="text-red-500">*</span>
+                            </label>
+                            <input type="number"
+                                   id="radius"
+                                   name="radius"
+                                   min="1"
+                                   value="{{ old('radius', $location->radius) }}"
+                                   required
+                                   class="w-full text-xs sm:text-sm rounded-xl border-gray-300 focus:border-[#84A98C] focus:ring-[#84A98C] transition">
+
+                            <p class="text-[11px] text-gray-500 mt-2 leading-relaxed">
+                                Radius ini digunakan untuk mendeteksi geofencing lokasi pengguna berada di dalam area kampus.
+                            </p>
+                        </div>
+                    </div>
+
+                    {{-- STATUS --}}
+                    <div class="bg-white rounded-2xl shadow-xs border border-gray-200/70 p-5 sm:p-6 mb-6">
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input type="checkbox"
+                                   name="status"
+                                   value="1"
+                                   {{ old('status', $location->status) ? 'checked' : '' }}
+                                   class="rounded-md border-gray-300 text-[#84A98C] focus:ring-[#84A98C] w-4 h-4">
+                            <span class="text-xs sm:text-sm font-semibold text-[#2D3B32]">
+                                Set sebagai Lokasi Kampus Aktif
+                            </span>
+                        </label>
+                    </div>
+
+                    {{-- TOMBOL AKSI --}}
+                    <div class="flex items-center justify-end gap-2.5">
+                        <a href="{{ route('locations.show', $location) }}"
+                           class="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-xl text-xs font-semibold hover:bg-gray-200 transition">
+                            Batal
+                        </a>
+
+                        <button type="submit"
+                                class="px-5 py-2.5 bg-[#84A98C] text-white rounded-xl text-xs font-semibold hover:bg-[#52796F] transition shadow-xs">
+                            Simpan Perubahan
+                        </button>
+                    </div>
+
+                </form>
 
             </div>
-
-            <a
-                href="{{ route('admin.dashboard') }}"
-                class="inline-flex items-center px-4 py-3 bg-gray-200 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-300"
-            >
-                Dashboard
-            </a>
 
         </div>
 
-
-        {{-- ERROR VALIDASI --}}
-        @if($errors->any())
-
-            <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-5 mb-6">
-
-                <p class="font-bold mb-2">
-                    Terdapat kesalahan:
-                </p>
-
-                <ul class="list-disc pl-5 space-y-1">
-
-                    @foreach($errors->all() as $error)
-
-                        <li>
-                            {{ $error }}
-                        </li>
-
-                    @endforeach
-
-                </ul>
-
-            </div>
-
-        @endif
-
-
-        {{-- FORM --}}
-        <form
-            action="{{ route('locations.update', $location) }}"
-            method="POST"
-        >
-
-            @csrf
-
-            @method('PUT')
-
-
-            {{-- INFORMASI DASAR --}}
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-
-                <h2 class="text-xl font-bold text-gray-800 mb-5">
-                    Informasi Lokasi
-                </h2>
-
-
-                <div class="space-y-5">
-
-                    {{-- NAMA --}}
-                    <div>
-
-                        <label
-                            for="name"
-                            class="block text-sm font-semibold text-gray-700 mb-2"
-                        >
-                            Nama Lokasi Kampus
-                        </label>
-
-                        <input
-                            type="text"
-                            id="name"
-                            name="name"
-                            value="{{ old('name', $location->name) }}"
-                            required
-                            class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
-                        >
-
-                    </div>
-
-
-                    {{-- DESKRIPSI --}}
-                    <div>
-
-                        <label
-                            for="description"
-                            class="block text-sm font-semibold text-gray-700 mb-2"
-                        >
-                            Deskripsi
-                        </label>
-
-                        <textarea
-                            id="description"
-                            name="description"
-                            rows="4"
-                            class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
-                        >{{ old('description', $location->description) }}</textarea>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            {{-- PETA --}}
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-
-                <h2 class="text-xl font-bold text-gray-800 mb-2">
-                    Titik Lokasi Kampus
-                </h2>
-
-                <p class="text-sm text-gray-500 mb-5">
-                    Klik pada peta untuk mengubah titik lokasi kampus.
-                </p>
-
-
-                <div
-                    id="map"
-                    class="w-full rounded-xl border border-gray-300"
-                    style="height: 450px;"
-                ></div>
-
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
-
-                    {{-- LATITUDE --}}
-                    <div>
-
-                        <label
-                            for="latitude"
-                            class="block text-sm font-semibold text-gray-700 mb-2"
-                        >
-                            Latitude
-                        </label>
-
-                        <input
-                            type="number"
-                            step="any"
-                            id="latitude"
-                            name="latitude"
-                            value="{{ old('latitude', $location->latitude) }}"
-                            required
-                            class="w-full rounded-lg border-gray-300 bg-gray-50"
-                        >
-
-                    </div>
-
-
-                    {{-- LONGITUDE --}}
-                    <div>
-
-                        <label
-                            for="longitude"
-                            class="block text-sm font-semibold text-gray-700 mb-2"
-                        >
-                            Longitude
-                        </label>
-
-                        <input
-                            type="number"
-                            step="any"
-                            id="longitude"
-                            name="longitude"
-                            value="{{ old('longitude', $location->longitude) }}"
-                            required
-                            class="w-full rounded-lg border-gray-300 bg-gray-50"
-                        >
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            {{-- RADIUS --}}
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-
-                <h2 class="text-xl font-bold text-gray-800 mb-5">
-                    Radius Wilayah Kampus
-                </h2>
-
-                <div class="max-w-md">
-
-                    <label
-                        for="radius"
-                        class="block text-sm font-semibold text-gray-700 mb-2"
-                    >
-                        Radius (meter)
-                    </label>
-
-                    <input
-                        type="number"
-                        id="radius"
-                        name="radius"
-                        min="1"
-                        value="{{ old('radius', $location->radius) }}"
-                        required
-                        class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
-                    >
-
-                    <p class="text-sm text-gray-500 mt-2">
-                        Radius digunakan untuk menentukan apakah user berada di wilayah kampus.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            {{-- STATUS --}}
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-
-                <label class="flex items-center gap-3">
-
-                    <input
-                        type="checkbox"
-                        name="status"
-                        value="1"
-                        {{ old('status', $location->status) ? 'checked' : '' }}
-                        class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                    >
-
-                    <span class="text-sm font-semibold text-gray-700">
-                        Lokasi kampus aktif
-                    </span>
-
-                </label>
-
-            </div>
-
-
-            {{-- BUTTON --}}
-            <div class="flex flex-col sm:flex-row justify-end gap-3">
-
-                <a
-                    href="{{ route('locations.show', $location) }}"
-                    class="px-5 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold text-center hover:bg-gray-300"
-                >
-                    Batal
-                </a>
-
-                <button
-                    type="submit"
-                    class="px-6 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700"
-                >
-                    Simpan Perubahan
-                </button>
-
-            </div>
-
-        </form>
-
     </div>
 
-
-    {{-- LEAFLET --}}
+    {{-- LEAFLET SCRIPT --}}
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-
     <script>
-
         const latitudeInput = document.getElementById('latitude');
         const longitudeInput = document.getElementById('longitude');
         const radiusInput = document.getElementById('radius');
 
+        const initialLatitude = parseFloat(latitudeInput.value) || -6.7320;
+        const initialLongitude = parseFloat(longitudeInput.value) || 108.5523;
+        const initialRadius = parseInt(radiusInput.value) || 300;
 
-        const initialLatitude =
-            parseFloat(latitudeInput.value) || -6.7320;
+        const map = L.map('map').setView([initialLatitude, initialLongitude], 17);
 
-        const initialLongitude =
-            parseFloat(longitudeInput.value) || 108.5523;
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
 
-        const initialRadius =
-            parseInt(radiusInput.value) || 300;
+        let marker = L.marker([initialLatitude, initialLongitude]).addTo(map);
 
+        let circle = L.circle([initialLatitude, initialLongitude], {
+            radius: initialRadius,
+            color: '#52796F',
+            fillColor: '#84A98C',
+            fillOpacity: 0.25
+        }).addTo(map);
 
-        const map = L.map('map').setView(
-            [
-                initialLatitude,
-                initialLongitude
-            ],
-            17
-        );
-
-
-        L.tileLayer(
-            'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-            {
-                attribution:
-                    '&copy; OpenStreetMap contributors'
-            }
-        ).addTo(map);
-
-
-        let marker = L.marker([
-            initialLatitude,
-            initialLongitude
-        ]).addTo(map);
-
-
-        let circle = L.circle(
-            [
-                initialLatitude,
-                initialLongitude
-            ],
-            {
-                radius: initialRadius,
-                color: '#4f46e5',
-                fillColor: '#6366f1',
-                fillOpacity: 0.15
-            }
-        ).addTo(map);
-
-
-        function updateLocation(lat, lng)
-        {
+        function updateLocation(lat, lng) {
             latitudeInput.value = lat.toFixed(7);
             longitudeInput.value = lng.toFixed(7);
 
-            marker.setLatLng([
-                lat,
-                lng
-            ]);
-
-            circle.setLatLng([
-                lat,
-                lng
-            ]);
+            marker.setLatLng([lat, lng]);
+            circle.setLatLng([lat, lng]);
         }
 
-
-        map.on('click', function(e)
-        {
-            updateLocation(
-                e.latlng.lat,
-                e.latlng.lng
-            );
+        map.on('click', function(e) {
+            updateLocation(e.latlng.lat, e.latlng.lng);
         });
 
+        latitudeInput.addEventListener('change', updateFromInput);
+        longitudeInput.addEventListener('change', updateFromInput);
 
-        latitudeInput.addEventListener(
-            'change',
-            updateFromInput
-        );
+        radiusInput.addEventListener('input', function() {
+            const radius = parseInt(this.value) || 0;
+            circle.setRadius(radius);
+        });
 
-        longitudeInput.addEventListener(
-            'change',
-            updateFromInput
-        );
+        function updateFromInput() {
+            const lat = parseFloat(latitudeInput.value);
+            const lng = parseFloat(longitudeInput.value);
 
+            if (Number.isNaN(lat) || Number.isNaN(lng)) return;
 
-        radiusInput.addEventListener(
-            'input',
-            function()
-            {
-                const radius =
-                    parseInt(this.value) || 0;
-
-                circle.setRadius(radius);
-            }
-        );
-
-
-        function updateFromInput()
-        {
-            const lat =
-                parseFloat(latitudeInput.value);
-
-            const lng =
-                parseFloat(longitudeInput.value);
-
-            if (
-                Number.isNaN(lat) ||
-                Number.isNaN(lng)
-            ) {
-                return;
-            }
-
-            marker.setLatLng([
-                lat,
-                lng
-            ]);
-
-            circle.setLatLng([
-                lat,
-                lng
-            ]);
-
-            map.setView([
-                lat,
-                lng
-            ]);
+            marker.setLatLng([lat, lng]);
+            circle.setLatLng([lat, lng]);
+            map.setView([lat, lng]);
         }
-
     </script>
 
 </body>

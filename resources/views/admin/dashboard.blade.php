@@ -7,147 +7,123 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-[#F4F6F4] text-gray-800 antialiased font-sans">
+<body class="bg-[#F4F6F4] text-gray-800 antialiased font-sans" x-data="{ sidebarOpen: false }">
 
-    <div class="min-h-screen flex">
+    <div class="min-h-screen flex relative overflow-x-hidden">
 
-        <!-- SIDEBAR (Sage Green Darker Theme) -->
-        <aside class="w-64 bg-[#2D3B32] text-white flex flex-col shadow-xl">
+        <!-- SIDEBAR PETI TERPUSAT -->
+        @include('admin.partials.sidebar', ['active' => 'dashboard'])
 
-            <!-- LOGO & BRANDING -->
-            <div class="px-6 py-6 border-b border-[#3E4E43] flex items-center gap-3">
-                <!-- Logo UIN SSC -->
-                <img src="{{ asset('images/Logo UINSSC White.png') }}" alt="Logo UIN SSC" class="w-10 h-10 object-contain bg-white/10 p-1 rounded-lg">
-                
-                <div>
-                    <h1 class="text-lg font-bold tracking-wide text-white leading-none">
-                        SiberMap
-                    </h1>
-                    <p class="text-xs text-[#A3B18A] mt-1 font-medium">
-                        UINSSC Admin Panel
-                    </p>
-                </div>
-            </div>
+        <!-- MAIN CONTENT WRAPPER -->
+        <main class="flex-1 flex flex-col min-w-0">
 
-            <!-- MENU NAVIGASI -->
-            <nav class="flex-1 px-4 py-6 space-y-1">
+            <!-- TOPBAR (Sage Green Header dengan Tombol Peti Mobile) -->
+            <header class="bg-[#84A98C] text-white shadow-md sticky top-0 z-30">
+                <div class="px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-between gap-4">
+                    
+                    <div class="flex items-center gap-3">
+                        <!-- TOMBOL BUKA PETI SIDEBAR (MOBILE ONLY) -->
+                        <button id="sidebar-open-btn"
+                                @click="sidebarOpen = true"
+                                type="button"
+                                class="md:hidden inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white font-medium text-xs transition border border-white/20 shadow-sm focus:outline-none"
+                                aria-label="Buka Peti Menu"
+                                title="Buka Peti Menu Navigasi">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                            <span class="font-bold hidden xs:inline">Peti Menu</span>
+                        </button>
 
-                <!-- Dashboard (Active) -->
-                <a href="{{ route('admin.dashboard') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#52796F] text-white font-medium shadow-sm transition">
-                    <span class="text-lg">📊</span>
-                    <span>Dashboard</span>
-                </a>
-
-                <!-- Lokasi Kampus -->
-                <a href="#"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#CAD2C5] hover:bg-[#3E4E43] hover:text-white transition">
-                    <span class="text-lg">📍</span>
-                    <span>Lokasi Kampus</span>
-                </a>
-
-                <!-- Gedung -->
-                <a href="#"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#CAD2C5] hover:bg-[#3E4E43] hover:text-white transition">
-                    <span class="text-lg">🏢</span>
-                    <span>Gedung</span>
-                </a>
-
-                <!-- Lantai -->
-                <a href="#"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#CAD2C5] hover:bg-[#3E4E43] hover:text-white transition">
-                    <span class="text-lg">🏬</span>
-                    <span>Lantai</span>
-                </a>
-
-                <!-- Ruangan -->
-                <a href="#"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#CAD2C5] hover:bg-[#3E4E43] hover:text-white transition">
-                    <span class="text-lg">🚪</span>
-                    <span>Ruangan</span>
-                </a>
-
-                <!-- Media -->
-                <a href="#"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#CAD2C5] hover:bg-[#3E4E43] hover:text-white transition">
-                    <span class="text-lg">🖼️</span>
-                    <span>Media</span>
-                </a>
-
-            </nav>
-
-            <!-- LOGOUT -->
-            <div class="px-4 py-5 border-t border-[#3E4E43]">
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit"
-                        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-300 hover:bg-red-500/10 hover:text-red-200 transition font-medium">
-                        <span class="text-lg">🚪</span>
-                        <span>Logout</span>
-                    </button>
-                </form>
-            </div>
-
-        </aside>
-
-        <!-- MAIN CONTENT -->
-        <main class="flex-1 flex flex-col">
-
-            <!-- TOPBAR (Sage Green Header) -->
-            <header class="bg-[#84A98C] text-white shadow-md">
-                <div class="px-8 py-5 flex items-center justify-between">
-                    <div>
-                        <h2 class="text-2xl font-bold tracking-tight">
-                            Dashboard Admin
-                        </h2>
-                        <p class="text-sm text-[#E9F5EC] mt-0.5">
-                            Kelola data pemetaan SiberMap UINSSC
-                        </p>
-                    </div>
-
-                    <!-- PROFILE ADMIN -->
-                    <div class="flex items-center gap-3 bg-[#52796F] px-4 py-2 rounded-full border border-white/20 shadow-sm">
-                        <div class="text-right">
-                            <p class="text-sm font-semibold text-white leading-tight">
-                                {{ auth()->user()->name }}
-                            </p>
-                            <p class="text-xs text-[#E9F5EC]">
-                                Administrator
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold tracking-tight leading-tight">
+                                Dashboard Admin
+                            </h2>
+                            <p class="text-xs text-[#E9F5EC] mt-0.5 hidden sm:block">
+                                Kelola data pemetaan dan denah SiberMap UINSSC
                             </p>
                         </div>
+                    </div>
 
-                        <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-white font-bold border border-white/30">
-                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                    <!-- PROFILE & ACTIONS HEADER -->
+                    <div class="flex items-center gap-2 sm:gap-4">
+                        
+                        <!-- Shortcut Lihat Web Publik -->
+                        <a href="{{ url('/') }}"
+                           target="_blank"
+                           class="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition shadow-xs"
+                           title="Buka Halaman Publik SiberMap di tab baru">
+                            <span>🌐</span>
+                            <span>Web Publik</span>
+                        </a>
+
+                        <!-- PROFILE ADMIN -->
+                        <div class="flex items-center gap-3 bg-[#52796F] px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full border border-white/20 shadow-sm">
+                            <div class="text-right hidden sm:block">
+                                <p class="text-sm font-semibold text-white leading-tight">
+                                    {{ auth()->user()->name }}
+                                </p>
+                                <p class="text-[11px] text-[#E9F5EC]">
+                                    Administrator
+                                </p>
+                            </div>
+
+                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 flex items-center justify-center text-white font-bold border border-white/30 text-sm">
+                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                            </div>
                         </div>
                     </div>
                 </div>
             </header>
 
             <!-- CONTENT BODY -->
-            <section class="p-8 flex-1">
+            <section class="p-4 sm:p-8 flex-1">
 
                 <!-- WELCOME BANNER -->
-                <div class="bg-gradient-to-r from-[#84A98C] to-[#52796F] rounded-2xl p-6 mb-8 text-white shadow-sm">
-                    <h3 class="text-xl font-bold">
-                        Selamat datang kembali, {{ auth()->user()->name }} 👋
-                    </h3>
-                    <p class="text-sm text-[#E9F5EC] mt-1 max-w-2xl">
-                        Selamat datang di Dashboard Admin SiberMap UINSSC. Dari halaman ini Anda dapat mengelola lokasi kampus, gedung, lantai, ruangan, serta media visual secara terstruktur.
-                    </p>
+                <div class="bg-gradient-to-r from-[#84A98C] to-[#52796F] rounded-2xl p-6 mb-8 text-white shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold">
+                            Selamat datang kembali, {{ auth()->user()->name }} 👋
+                        </h3>
+                        <p class="text-xs sm:text-sm text-[#E9F5EC] mt-1 max-w-2xl leading-relaxed">
+                            Kelola lokasi kampus, susun gedung dan lantai pada denah digital interaktif, atur ruangan, serta kelola galeri foto dan panorama 360° secara langsung.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <a href="{{ route('locations.index') }}"
+                           class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#2D3B32] font-semibold text-xs sm:text-sm rounded-xl hover:bg-[#E9F5EC] transition shadow-sm">
+                            <span>📍</span>
+                            <span>Lihat Semua Lokasi</span>
+                        </a>
+                        <a href="{{ route('locations.create') }}"
+                           class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#2D3B32] text-white font-semibold text-xs sm:text-sm rounded-xl hover:bg-[#3E4E43] transition shadow-sm border border-white/10">
+                            <span>+</span>
+                            <span>Tambah Lokasi Baru</span>
+                        </a>
+                    </div>
                 </div>
 
-                <!-- STATISTICS GRID -->
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                <!-- SECTION TITLE & TOTAL STATISTIK -->
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base sm:text-lg font-bold text-[#2D3B32] flex items-center gap-2">
+                        <span>📈</span>
+                        <span>Total Statistik Kampus & Denah</span>
+                    </h3>
+                </div>
 
-                    <!-- LOKASI -->
-                    <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition">
+                <!-- STATISTICS GRID (SEMUA JUMLAH DINAMIS) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+
+                    <!-- 1. TOTAL LOKASI KAMPUS -->
+                    <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">
                                     Lokasi Kampus
                                 </p>
                                 <p class="text-3xl font-extrabold text-[#2D3B32] mt-2">
-                                    0
+                                    {{ $locationsCount }}
                                 </p>
                             </div>
                             <div class="w-12 h-12 rounded-xl bg-[#E9F5EC] text-[#52796F] flex items-center justify-center text-2xl">
@@ -156,15 +132,15 @@
                         </div>
                     </div>
 
-                    <!-- GEDUNG -->
-                    <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition">
+                    <!-- 2. TOTAL GEDUNG -->
+                    <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                                    Gedung
+                                    Total Gedung
                                 </p>
                                 <p class="text-3xl font-extrabold text-[#2D3B32] mt-2">
-                                    0
+                                    {{ $buildingsCount }}
                                 </p>
                             </div>
                             <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl">
@@ -173,15 +149,15 @@
                         </div>
                     </div>
 
-                    <!-- LANTAI -->
-                    <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition">
+                    <!-- 3. TOTAL LANTAI -->
+                    <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                                    Lantai
+                                    Total Lantai
                                 </p>
                                 <p class="text-3xl font-extrabold text-[#2D3B32] mt-2">
-                                    0
+                                    {{ $floorsCount }}
                                 </p>
                             </div>
                             <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl">
@@ -190,15 +166,15 @@
                         </div>
                     </div>
 
-                    <!-- RUANGAN -->
-                    <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition">
+                    <!-- 4. TOTAL RUANGAN -->
+                    <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                                    Ruangan
+                                    Total Ruangan
                                 </p>
                                 <p class="text-3xl font-extrabold text-[#2D3B32] mt-2">
-                                    0
+                                    {{ $roomsCount }}
                                 </p>
                             </div>
                             <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">
@@ -207,59 +183,6 @@
                         </div>
                     </div>
 
-                </div>
-
-                <!-- QUICK ACTIONS -->
-                <div class="mt-8">
-                    <h3 class="text-lg font-bold text-[#2D3B32] mb-4">
-                        Aksi Cepat
-                    </h3>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-                        <!-- TAMBAH LOKASI -->
-                        <a href="{{ route('locations.index') }}"
-                           class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-[#84A98C] transition group">
-                            <div class="w-12 h-12 rounded-xl bg-[#E9F5EC] text-[#52796F] flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition">
-                                📍
-                            </div>
-                            <h4 class="font-bold text-gray-800 group-hover:text-[#52796F] transition">
-                                Tambah Lokasi Kampus
-                            </h4>
-                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">
-                                Tambahkan lokasi kampus baru menggunakan titik kordinat Google Maps.
-                            </p>
-                        </a>
-
-                        <!-- KELOLA GEDUNG -->
-                        <a href="#"
-                           class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-[#84A98C] transition group">
-                            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition">
-                                🏢
-                            </div>
-                            <h4 class="font-bold text-gray-800 group-hover:text-[#52796F] transition">
-                                Kelola Gedung
-                            </h4>
-                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">
-                                Tambah dan kelola daftar gedung pada setiap area lokasi kampus.
-                            </p>
-                        </a>
-
-                        <!-- KELOLA RUANGAN -->
-                        <a href="#"
-                           class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-[#84A98C] transition group">
-                            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition">
-                                🚪
-                            </div>
-                            <h4 class="font-bold text-gray-800 group-hover:text-[#52796F] transition">
-                                Kelola Ruangan
-                            </h4>
-                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">
-                                Atur dan petakan ruangan pada setiap lantai gedung secara rinci.
-                            </p>
-                        </a>
-
-                    </div>
                 </div>
 
             </section>

@@ -28,6 +28,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        // Mengarahkan ke rute 'admin.dashboard' (/SiberMapadmin/dashboardsibermap)
         return redirect()->route('admin.dashboard');
     }
 

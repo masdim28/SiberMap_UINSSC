@@ -36,6 +36,7 @@ class SiberMapController extends Controller
                             }
                         ]);
                 },
+                'campusAreas',
                 'navigationPoints',
                 'navigationPaths.fromPoint',
                 'navigationPaths.toPoint',
@@ -435,103 +436,436 @@ class SiberMapController extends Controller
     /**
      * Menghitung jalur navigasi internal menggunakan Dijkstra.
      *
-     * Digunakan untuk navigasi antar-gedung dalam satu lokasi kampus.
+     * Posisi awal dapat berupa:
+     * - building
+     * - campus_area
+     * - navigation_point
      */
     public function internalPath(Request $request)
     {
         $validated = $request->validate([
-            'location_id' => 'required|integer|exists:locations,id',
-            'start_building_id' => 'required|integer|exists:buildings,id',
-            'target_building_id' => 'required|integer|exists:buildings,id',
+            'location_id' => [
+                'required',
+                'integer',
+                'exists:locations,id',
+            ],
+
+            'start_type' => [
+                'required',
+                'in:building,area,navigation_point',
+            ],
+
+            'start_building_id' => [
+                'nullable',
+                'integer',
+                'exists:buildings,id',
+            ],
+
+            'start_campus_area_id' => [
+                'nullable',
+                'integer',
+                'exists:campus_areas,id',
+            ],
+
+            'start_navigation_point_id' => [
+                'nullable',
+                'integer',
+                'exists:navigation_points,id',
+            ],
+
+            'target_building_id' => [
+                'required',
+                'integer',
+                'exists:buildings,id',
+            ],
         ]);
 
-        $locationId = (int) $validated['location_id'];
-        $startBuildingId = (int) $validated['start_building_id'];
-        $targetBuildingId = (int) $validated['target_building_id'];
+
+        $locationId =
+            (int) $validated['location_id'];
+
+        $startType =
+            $validated['start_type'];
+
+        $startBuildingId =
+            !empty($validated['start_building_id'])
+                ? (int) $validated['start_building_id']
+                : null;
+
+        $startCampusAreaId =
+            !empty($validated['start_campus_area_id'])
+                ? (int) $validated['start_campus_area_id']
+                : null;
+
+        $startNavigationPointId =
+            !empty($validated['start_navigation_point_id'])
+                ? (int) $validated['start_navigation_point_id']
+                : null;
+
+        $targetBuildingId =
+            (int) $validated['target_building_id'];
+
 
         /*
         |--------------------------------------------------------------------------
-        | Jika gedung awal dan tujuan sama
+        | VALIDASI DATA START BERDASARKAN LOKASI
         |--------------------------------------------------------------------------
         */
 
-        if ($startBuildingId === $targetBuildingId) {
-            return response()->json([
-                'success' => true,
-                'same_building' => true,
-                'message' => 'User dan tujuan berada di gedung yang sama.',
-                'path' => [],
-                'total_distance' => 0,
-            ]);
+        if ($startBuildingId) {
+
+            $buildingExists =
+                \App\Models\Building::query()
+                    ->where('id', $startBuildingId)
+                    ->where('location_id', $locationId)
+                    ->exists();
+
+            if (!$buildingExists) {
+                return response()->json([
+                    'success' => false,
+                    'message' =>
+                        'Gedung awal tidak berada pada lokasi kampus yang dipilih.',
+                ], 422);
+            }
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Ambil semua titik navigasi pada lokasi kampus
-        |--------------------------------------------------------------------------
-        */
 
-        $points = NavigationPoint::query()
-            ->where('location_id', $locationId)
-            ->where('status', true)
-            ->get();
+        if ($startCampusAreaId) {
 
-        if ($points->isEmpty()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Belum ada titik navigasi pada kampus ini.',
-            ], 422);
+            $areaExists =
+                \App\Models\CampusArea::query()
+                    ->where('id', $startCampusAreaId)
+                    ->where('location_id', $locationId)
+                    ->where('status', true)
+                    ->exists();
+
+            if (!$areaExists) {
+                return response()->json([
+                    'success' => false,
+                    'message' =>
+                        'Area kampus awal tidak valid.',
+                ], 422);
+            }
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Ambil semua jalur pada lokasi kampus
-        |--------------------------------------------------------------------------
-        */
 
-        $paths = NavigationPath::query()
-            ->where('location_id', $locationId)
-            ->where('status', true)
-            ->get();
+        if ($startNavigationPointId) {
 
-        if ($paths->isEmpty()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Belum ada jalur navigasi pada kampus ini.',
-            ], 422);
+            $pointExists =
+                NavigationPoint::query()
+                    ->where('id', $startNavigationPointId)
+                    ->where('location_id', $locationId)
+                    ->where('status', true)
+                    ->exists();
+
+            if (!$pointExists) {
+                return response()->json([
+                    'success' => false,
+                    'message' =>
+                        'Titik navigasi awal tidak valid.',
+                ], 422);
+            }
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Cari pintu masuk gedung awal
-        |--------------------------------------------------------------------------
-        */
-
-        $startPoints = $points
-            ->where('building_id', $startBuildingId)
-            ->where('type', 'building_entrance')
-            ->values();
 
         /*
         |--------------------------------------------------------------------------
-        | Cari pintu masuk gedung tujuan
+        | VALIDASI GEDUNG TUJUAN
         |--------------------------------------------------------------------------
         */
 
-        $targetPoints = $points
-            ->where('building_id', $targetBuildingId)
-            ->where('type', 'building_entrance')
-            ->values();
+        $targetBuilding =
+            \App\Models\Building::query()
+                ->where('id', $targetBuildingId)
+                ->where('location_id', $locationId)
+                ->where('status', true)
+                ->first();
 
-        if ($startPoints->isEmpty()) {
+        if (!$targetBuilding) {
+
             return response()->json([
                 'success' => false,
                 'message' =>
-                    'Gedung awal belum memiliki titik Pintu Masuk Gedung.',
+                    'Gedung tujuan tidak berada pada lokasi kampus yang dipilih.',
             ], 422);
         }
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | AMBIL SEMUA TITIK NAVIGASI
+        |--------------------------------------------------------------------------
+        */
+
+        $points =
+            NavigationPoint::query()
+                ->where('location_id', $locationId)
+                ->where('status', true)
+                ->get();
+
+
+        if ($points->isEmpty()) {
+
+            return response()->json([
+                'success' => false,
+                'message' =>
+                    'Belum ada titik navigasi pada kampus ini.',
+            ], 422);
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | AMBIL SEMUA JALUR
+        |--------------------------------------------------------------------------
+        */
+
+        $paths =
+            NavigationPath::query()
+                ->where('location_id', $locationId)
+                ->where('status', true)
+                ->get();
+
+
+        if ($paths->isEmpty()) {
+
+            return response()->json([
+                'success' => false,
+                'message' =>
+                    'Belum ada jalur navigasi pada kampus ini.',
+            ], 422);
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TENTUKAN TITIK AWAL
+        |--------------------------------------------------------------------------
+        */
+
+        $startPoints = collect();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | 1. START DARI GEDUNG
+        |--------------------------------------------------------------------------
+        */
+
+        if ($startType === 'building') {
+
+            if (!$startBuildingId) {
+
+                return response()->json([
+                    'success' => false,
+                    'message' =>
+                        'Gedung awal belum dipilih.',
+                ], 422);
+            }
+
+
+            $startPoints =
+                $points
+                    ->where(
+                        'building_id',
+                        $startBuildingId
+                    )
+                    ->where(
+                        'type',
+                        'building_entrance'
+                    )
+                    ->values();
+
+
+            if ($startPoints->isEmpty()) {
+
+                return response()->json([
+                    'success' => false,
+                    'message' =>
+                        'Gedung awal belum memiliki titik Pintu Masuk Gedung.',
+                ], 422);
+            }
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | 2. START DARI TITIK NAVIGASI
+        |--------------------------------------------------------------------------
+        */
+
+        elseif ($startType === 'navigation_point') {
+
+            if (!$startNavigationPointId) {
+
+                return response()->json([
+                    'success' => false,
+                    'message' =>
+                        'Titik navigasi awal belum dipilih.',
+                ], 422);
+            }
+
+
+            $selectedPoint =
+                $points->firstWhere(
+                    'id',
+                    $startNavigationPointId
+                );
+
+
+            if (!$selectedPoint) {
+
+                return response()->json([
+                    'success' => false,
+                    'message' =>
+                        'Titik navigasi awal tidak ditemukan.',
+                ], 422);
+            }
+
+
+            $startPoints =
+                collect([
+                    $selectedPoint
+                ]);
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | 3. START DARI AREA KAMPUS
+        |--------------------------------------------------------------------------
+        |
+        | Area seperti parkiran/taman tidak memiliki node graph sendiri.
+        | Karena itu kita mencari navigation point terdekat berdasarkan
+        | koordinat canvas denah.
+        |
+        */
+
+        elseif ($startType === 'area') {
+
+            if (!$startCampusAreaId) {
+
+                return response()->json([
+                    'success' => false,
+                    'message' =>
+                        'Area kampus awal belum dipilih.',
+                ], 422);
+            }
+
+
+            $campusArea =
+                \App\Models\CampusArea::query()
+                    ->where('id', $startCampusAreaId)
+                    ->where('location_id', $locationId)
+                    ->where('status', true)
+                    ->first();
+
+
+            if (!$campusArea) {
+
+                return response()->json([
+                    'success' => false,
+                    'message' =>
+                        'Area kampus tidak ditemukan.',
+                ], 422);
+            }
+
+
+            $areaX =
+                (float) $campusArea->position_x +
+                ((float) $campusArea->width / 2);
+
+
+            $areaY =
+                (float) $campusArea->position_y +
+                ((float) $campusArea->height / 2);
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Cari titik navigasi terdekat
+            |--------------------------------------------------------------------------
+            */
+
+            $nearestPoint = null;
+
+            $nearestDistance = INF;
+
+
+            foreach ($points as $point) {
+
+                $pointX =
+                    (float) $point->position_x;
+
+                $pointY =
+                    (float) $point->position_y;
+
+
+                $dx =
+                    $pointX -
+                    $areaX;
+
+                $dy =
+                    $pointY -
+                    $areaY;
+
+
+                $distance =
+                    sqrt(
+                        ($dx * $dx) +
+                        ($dy * $dy)
+                    );
+
+
+                if ($distance < $nearestDistance) {
+
+                    $nearestDistance =
+                        $distance;
+
+                    $nearestPoint =
+                        $point;
+                }
+            }
+
+
+            if (!$nearestPoint) {
+
+                return response()->json([
+                    'success' => false,
+                    'message' =>
+                        'Tidak ditemukan titik navigasi terdekat dari area tersebut.',
+                ], 422);
+            }
+
+
+            $startPoints =
+                collect([
+                    $nearestPoint
+                ]);
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | GEDUNG TUJUAN
+        |--------------------------------------------------------------------------
+        */
+
+        $targetPoints =
+            $points
+                ->where(
+                    'building_id',
+                    $targetBuildingId
+                )
+                ->where(
+                    'type',
+                    'building_entrance'
+                )
+                ->values();
+
+
         if ($targetPoints->isEmpty()) {
+
             return response()->json([
                 'success' => false,
                 'message' =>
@@ -539,151 +873,256 @@ class SiberMapController extends Controller
             ], 422);
         }
 
+
         /*
         |--------------------------------------------------------------------------
-        | Bangun graph
+        | CEK APAKAH START DAN TARGET BERADA DI GEDUNG YANG SAMA
         |--------------------------------------------------------------------------
-        |
-        | Jalur dianggap bisa dilalui dua arah.
-        |
+        */
+
+        $startBuildingFromPoint =
+            $startPoints
+                ->first()
+                ?->building_id;
+
+
+        if (
+            $startBuildingFromPoint &&
+            (int) $startBuildingFromPoint ===
+            $targetBuildingId
+        ) {
+
+            return response()->json([
+                'success' => true,
+                'same_building' => true,
+                'message' =>
+                    'Posisi awal dan tujuan berada di gedung yang sama.',
+                'path' => [],
+                'total_distance' => 0,
+            ]);
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | BANGUN GRAPH
+        |--------------------------------------------------------------------------
         */
 
         $graph = [];
 
+
         foreach ($points as $point) {
+
             $graph[$point->id] = [];
         }
 
+
         foreach ($paths as $path) {
-            $distance = $path->distance;
 
             /*
-             * Jika distance belum tersimpan,
-             * gunakan jarak geometris berdasarkan canvas.
-             */
-            if ($distance === null) {
-                $from = $points->firstWhere('id', $path->from_point_id);
-                $to = $points->firstWhere('id', $path->to_point_id);
+            |--------------------------------------------------------------------------
+            | HANYA GUNAKAN DISTANCE YANG TERSIMPAN
+            |--------------------------------------------------------------------------
+            |
+            | Distance navigation path dibuat dari koordinat GPS
+            | pada saat admin membuat jalur.
+            |
+            */
 
-                if (!$from || !$to) {
-                    continue;
-                }
+            if ($path->distance === null) {
 
-                $dx = (float) $to->position_x -
-                    (float) $from->position_x;
-
-                $dy = (float) $to->position_y -
-                    (float) $from->position_y;
-
-                $distance = sqrt(
-                    ($dx * $dx) +
-                    ($dy * $dy)
-                );
+                continue;
             }
 
-            $distance = (float) $distance;
+
+            $distance =
+                (float) $path->distance;
+
 
             /*
-             * A → B
-             */
+            | A → B
+            */
+
             $graph[$path->from_point_id][] = [
-                'point_id' => $path->to_point_id,
-                'distance' => $distance,
+                'point_id' =>
+                    $path->to_point_id,
+
+                'distance' =>
+                    $distance,
             ];
 
+
             /*
-             * B → A
-             *
-             * Supaya jalur dapat digunakan dua arah.
-             */
+            | B → A
+            */
+
             $graph[$path->to_point_id][] = [
-                'point_id' => $path->from_point_id,
-                'distance' => $distance,
+                'point_id' =>
+                    $path->from_point_id,
+
+                'distance' =>
+                    $distance,
             ];
         }
 
+
         /*
         |--------------------------------------------------------------------------
-        | Dijkstra
+        | DIJKSTRA
         |--------------------------------------------------------------------------
         */
 
         $bestResult = null;
 
+
         foreach ($startPoints as $startPoint) {
 
             foreach ($targetPoints as $targetPoint) {
 
-                $result = $this->runDijkstra(
-                    $graph,
-                    (int) $startPoint->id,
-                    (int) $targetPoint->id
-                );
+                $result =
+                    $this->runDijkstra(
+                        $graph,
+                        (int) $startPoint->id,
+                        (int) $targetPoint->id
+                    );
+
 
                 if (!$result) {
                     continue;
                 }
+
 
                 if (
                     $bestResult === null ||
                     $result['distance'] <
                     $bestResult['distance']
                 ) {
-                    $bestResult = $result;
+
+                    $bestResult =
+                        $result;
                 }
             }
         }
 
-        if (!$bestResult) {
-            return response()->json([
-                'success' => false,
-                'message' =>
-                    'Tidak ditemukan jalur antara gedung awal dan gedung tujuan.',
-            ], 422);
-        }
 
         /*
         |--------------------------------------------------------------------------
-        | Ambil detail titik
+        | TIDAK ADA JALUR
         |--------------------------------------------------------------------------
         */
 
-        $pathPoints = collect($bestResult['path'])
-            ->map(function ($pointId) use ($points) {
+        if (!$bestResult) {
 
-                $point = $points->firstWhere(
-                    'id',
-                    $pointId
-                );
+            return response()->json([
+                'success' => false,
+                'message' =>
+                    'Tidak ditemukan jalur navigasi dari posisi awal menuju gedung tujuan.',
+            ], 422);
+        }
 
-                if (!$point) {
-                    return null;
-                }
 
-                return [
-                    'id' => $point->id,
-                    'name' => $point->name,
-                    'type' => $point->type,
-                    'building_id' => $point->building_id,
-                    'position_x' => (float) $point->position_x,
-                    'position_y' => (float) $point->position_y,
-                    'panorama' => $point->panorama
-                        ? asset('storage/' . $point->panorama)
-                        : null,
-                ];
-            })
-            ->filter()
-            ->values();
+        /*
+        |--------------------------------------------------------------------------
+        | DETAIL TITIK HASIL DIJKSTRA
+        |--------------------------------------------------------------------------
+        */
+
+        $pathPoints =
+            collect($bestResult['path'])
+                ->map(function ($pointId) use ($points) {
+
+                    $point =
+                        $points->firstWhere(
+                            'id',
+                            $pointId
+                        );
+
+
+                    if (!$point) {
+                        return null;
+                    }
+
+
+                    return [
+                        'id' =>
+                            $point->id,
+
+                        'name' =>
+                            $point->name,
+
+                        'type' =>
+                            $point->type,
+
+                        'building_id' =>
+                            $point->building_id,
+
+                        'position_x' =>
+                            (float) $point->position_x,
+
+                        'position_y' =>
+                            (float) $point->position_y,
+
+                        'panorama' =>
+                            $point->panorama
+                                ? asset(
+                                    'storage/' .
+                                    $point->panorama
+                                )
+                                : null,
+                    ];
+                })
+                ->filter()
+                ->values();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESPONSE
+        |--------------------------------------------------------------------------
+        */
 
         return response()->json([
             'success' => true,
+
             'same_building' => false,
-            'message' => 'Jalur navigasi berhasil ditemukan.',
-            'total_distance' => round(
-                $bestResult['distance'],
-                2
-            ),
-            'path' => $pathPoints,
+
+            'message' =>
+                'Jalur navigasi berhasil ditemukan.',
+
+            'start_type' =>
+                $startType,
+
+            'start_point' =>
+                $startPoints->first()
+                    ? [
+                        'id' =>
+                            $startPoints->first()->id,
+
+                        'name' =>
+                            $startPoints->first()->name,
+
+                        'building_id' =>
+                            $startPoints->first()->building_id,
+                    ]
+                    : null,
+
+            'target_building' => [
+                'id' =>
+                    $targetBuilding->id,
+
+                'name' =>
+                    $targetBuilding->name,
+            ],
+
+            'total_distance' =>
+                round(
+                    $bestResult['distance'],
+                    2
+                ),
+
+            'path' =>
+                $pathPoints,
         ]);
     }
 

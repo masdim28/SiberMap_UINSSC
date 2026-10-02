@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\CampusArea;
 
 class Location extends Model
 {
@@ -39,5 +40,10 @@ class Location extends Model
     public function navigationPaths(): HasMany
     {
         return $this->hasMany(NavigationPath::class);
+    }
+
+    public function campusAreas(): HasMany
+    {
+        return $this->hasMany(CampusArea::class);
     }
 }

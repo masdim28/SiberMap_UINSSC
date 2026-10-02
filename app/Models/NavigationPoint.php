@@ -8,22 +8,26 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class NavigationPoint extends Model
 {
-    protected $fillable = [
+   protected $fillable = [
     'location_id',
     'building_id',
     'name',
     'type',
     'position_x',
     'position_y',
+    'latitude',
+    'longitude',
     'status',
     'panorama',
 ];
 
     protected $casts = [
-        'position_x' => 'float',
-        'position_y' => 'float',
-        'status' => 'boolean',
-    ];
+    'position_x' => 'float',
+    'position_y' => 'float',
+    'latitude' => 'float',
+    'longitude' => 'float',
+    'status' => 'boolean',
+];
 
     public function location(): BelongsTo
     {

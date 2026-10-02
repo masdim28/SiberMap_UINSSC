@@ -30,11 +30,11 @@ Route::get('/sibermap/internal-path', [SiberMapController::class, 'internalPath'
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'admin'])
-    ->prefix('admin')
+    ->prefix('SiberMapadmin')
     ->group(function () {
 
         Route::get(
-            '/dashboard',
+            '/dashboardsibermap',
             [\App\Http\Controllers\Admin\DashboardController::class, 'index']
         )->name('admin.dashboard');
 
@@ -49,6 +49,28 @@ Route::middleware(['auth', 'admin'])
             'locations',
             \App\Http\Controllers\Admin\LocationController::class
         );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Campus Areas (Area Kampus)
+        |--------------------------------------------------------------------------
+        */
+
+        Route::post(
+            '/locations/{location}/campus-areas',
+            [\App\Http\Controllers\Admin\CampusAreaController::class, 'store']
+        )->name('locations.campus-areas.store');
+
+        Route::post(
+            '/locations/{location}/campus-areas/positions',
+            [\App\Http\Controllers\Admin\CampusAreaController::class, 'savePositions']
+        )->name('locations.campus-areas.positions');
+
+        Route::delete(
+            '/locations/{location}/campus-areas/{campusArea}',
+            [\App\Http\Controllers\Admin\CampusAreaController::class, 'destroy']
+        )->name('locations.campus-areas.destroy');
 
 
         /*
@@ -90,9 +112,22 @@ Route::middleware(['auth', 'admin'])
         )->name('locations.navigation-points.positions');
 
         Route::post(
+            '/locations/{location}/navigation-points/{navigationPoint}/coordinates',
+            [\App\Http\Controllers\Admin\NavigationPointController::class, 'updateCoordinates']
+        )->name('locations.navigation-points.coordinates.update');
+
+        Route::post(
             '/navigation-points/{navigationPoint}/panorama',
             [\App\Http\Controllers\Admin\NavigationPointController::class, 'updatePanorama']
         )->name('navigation-points.panorama.update');
+        
+        Route::post(
+            '/locations/{location}/navigation-points/path',
+            [
+                \App\Http\Controllers\Admin\NavigationPointController::class,
+                'createPath'
+            ]
+        )->name('locations.navigation-points.path.store');
 
         Route::delete(
             '/navigation-points/{navigationPoint}/panorama',

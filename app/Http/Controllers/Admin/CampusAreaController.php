@@ -24,11 +24,13 @@ class CampusAreaController extends Controller
             'position_y' => ['required', 'numeric', 'min:0', 'max:600'],
             'width' => ['required', 'numeric', 'min:50', 'max:1000'],
             'height' => ['required', 'numeric', 'min:50', 'max:600'],
+            'rotation' => ['nullable', 'numeric'],
             'description' => ['nullable', 'string'],
             'status' => ['nullable', 'boolean'],
         ]);
 
         $validated['status'] = $request->boolean('status', true);
+        $validated['rotation'] = $validated['rotation'] ?? 0;
 
         $area = $location->campusAreas()->create($validated);
 
@@ -50,6 +52,7 @@ class CampusAreaController extends Controller
             'areas.*.position_y' => ['required', 'numeric', 'min:0', 'max:600'],
             'areas.*.width' => ['required', 'numeric', 'min:50', 'max:1000'],
             'areas.*.height' => ['required', 'numeric', 'min:50', 'max:600'],
+            'areas.*.rotation' => ['nullable', 'numeric'],
         ]);
 
         foreach ($validated['areas'] as $item) {
@@ -60,6 +63,7 @@ class CampusAreaController extends Controller
                     'position_y' => $item['position_y'],
                     'width' => $item['width'],
                     'height' => $item['height'],
+                    'rotation' => $item['rotation'] ?? 0,
                 ]);
         }
 

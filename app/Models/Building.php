@@ -22,6 +22,7 @@ class Building extends Model
         'position_y',
         'width',
         'height',
+        'rotation',
         'image',
         'panorama',
         'status',
@@ -34,6 +35,7 @@ class Building extends Model
         'position_y' => 'decimal:2',
         'width' => 'decimal:2',
         'height' => 'decimal:2',
+        'rotation' => 'float',
         'status' => 'boolean',
     ];
 

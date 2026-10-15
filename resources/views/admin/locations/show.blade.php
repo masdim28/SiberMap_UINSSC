@@ -14,34 +14,126 @@
     ])
 
     <!-- Leaflet CSS & JS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <style>
         /* AREA DENAH & CANVAS */
-        #campus-map-wrapper {
+        #campus-map-outer {
             width: 100%;
-            overflow-x: auto;
-            overflow-y: hidden;
-            background: #f3f4f6;
+            overflow: hidden;
             border-radius: 12px;
-            padding: 16px;
+            background: #f8fafc;
+            position: relative;
+            touch-action: none;
+            cursor: grab;
+            border: 2px solid #cbd5e1;
+        }
+
+        #campus-map-outer:active {
+            cursor: grabbing;
+        }
+
+        #campus-map-inner {
+            transform-origin: 0 0;
+            will-change: transform;
+            width: 1000px;
+            height: 600px;
+        }
+
+        #campus-map-wrapper {
+            width: 1000px;
+            height: 600px;
+            overflow: visible;
+            background: transparent;
+            border-radius: 0;
+            padding: 0;
         }
 
         #campus-map {
             position: relative;
-            width: 100%;
-            aspect-ratio: 1000 / 600;
-            min-width: 700px;
+            width: 1000px;
+            height: 600px;
+            min-width: 1000px;
+            min-height: 600px;
             background-color: #ffffff;
-            border: 2px solid #cbd5e1;
-            border-radius: 12px;
+            border-radius: 10px;
             overflow: hidden;
             background-image:
                 linear-gradient(#e5e7eb 1px, transparent 1px),
                 linear-gradient(90deg, #e5e7eb 1px, transparent 1px);
             background-size: 40px 40px;
             user-select: none;
+        }
+
+        /* FLOATING ZOOM CONTROLS */
+        #campus-map-zoom-controls {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 200;
+        }
+
+        .campus-zoom-btn {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            color: #374151;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+            transition: background 0.15s;
+            touch-action: manipulation;
+        }
+
+        .campus-zoom-btn:hover {
+            background: #F3F4F6;
+        }
+
+        .campus-zoom-btn:active {
+            background: #E5E7EB;
+        }
+
+        #campus-map-zoom-label {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #52796F;
+            text-align: center;
+            padding: 3px 0;
+        }
+
+        /* Mobile touch hint */
+        #campus-map-touch-hint {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: rgba(255, 255, 255, 0.90);
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 10px;
+            color: #6B7280;
+            z-index: 200;
+            pointer-events: none;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            #campus-map-touch-hint {
+                display: block;
+            }
         }
 
         /* GEDUNG ON MAP */
@@ -62,6 +154,7 @@
             transition: box-shadow 0.15s, border-color 0.15s;
             z-index: 20;
             padding: 4px;
+            transform-origin: center center;
         }
 
         .building-item.selected {
@@ -88,6 +181,7 @@
             transition: box-shadow 0.15s, border-color 0.15s;
             z-index: 10;
             padding: 4px;
+            transform-origin: center center;
         }
 
         .campus-area-item.selected {
@@ -136,6 +230,99 @@
             cursor: nwse-resize;
         }
 
+        /* ROTATION CONTROLS */
+        .rotate-handle {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 18px;
+            background: #3b82f6;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            cursor: grab;
+            z-index: 35;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+            user-select: none;
+            opacity: 0.7;
+            transition: opacity 0.15s, transform 0.15s;
+        }
+
+        .rotate-handle::after {
+            content: '';
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 8px;
+            background: inherit;
+            pointer-events: none;
+        }
+
+        .rotate-handle::before {
+            content: '↻';
+            font-size: 11px;
+            line-height: 1;
+            color: #ffffff;
+            font-weight: 800;
+            pointer-events: none;
+        }
+
+        .rotate-handle:hover,
+        .building-item:hover .rotate-handle,
+        .building-item.selected .rotate-handle,
+        .campus-area-item:hover .rotate-handle,
+        .campus-area-item.selected .rotate-handle {
+            opacity: 1;
+        }
+
+        .rotate-handle:active {
+            cursor: grabbing;
+            transform: translateX(-50%) scale(1.15);
+        }
+
+        .campus-area-item .rotate-handle {
+            background: #f59e0b;
+        }
+
+        .campus-area-item .rotate-handle::after {
+            background: #f59e0b;
+        }
+
+        .rotation-badge {
+            position: absolute;
+            bottom: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.85);
+            color: #f8fafc;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 5px;
+            pointer-events: none;
+            white-space: nowrap;
+            letter-spacing: 0.02em;
+            opacity: 0;
+            transition: opacity 0.15s;
+            z-index: 36;
+        }
+
+        .building-item:hover .rotation-badge,
+        .building-item.selected .rotation-badge,
+        .building-item.is-rotating .rotation-badge,
+        .campus-area-item:hover .rotation-badge,
+        .campus-area-item.selected .rotation-badge,
+        .campus-area-item.is-rotating .rotation-badge {
+            opacity: 1;
+        }
+
         .map-label {
             position: absolute;
             top: 15px;
@@ -148,6 +335,8 @@
         .navigation-layer {
             position: absolute;
             inset: 0;
+            width: 1000px;
+            height: 600px;
             z-index: 40;
             pointer-events: none;
         }
@@ -155,29 +344,45 @@
         .navigation-paths {
             position: absolute;
             inset: 0;
-            width: 100%;
-            height: 100%;
+            width: 1000px;
+            height: 600px;
             overflow: visible;
             pointer-events: none;
             z-index: 1;
+        }
+
+        .navigation-path-group {
+            pointer-events: stroke;
+            cursor: pointer;
+        }
+
+        .navigation-path-hit {
+            stroke: transparent;
+            stroke-width: 22;
+            stroke-linecap: round;
+            fill: none;
+            pointer-events: stroke;
+            cursor: pointer;
         }
 
         .navigation-path {
             stroke: #2563eb;
             stroke-width: 4;
             stroke-linecap: round;
-            opacity: 0.8;
+            opacity: 0.85;
             pointer-events: stroke;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: stroke 0.15s ease, stroke-width 0.15s ease;
         }
 
-        .navigation-path:hover {
+        .navigation-path:hover,
+        .navigation-path-group:hover .navigation-path {
             stroke-width: 7;
             opacity: 1;
         }
 
-        .navigation-path.selected {
+        .navigation-path.selected,
+        .navigation-path-group.selected .navigation-path {
             stroke: #dc2626 !important;
             stroke-width: 7 !important;
             opacity: 1;
@@ -190,7 +395,7 @@
             transform: translate(-50%, -50%);
             border-radius: 50%;
             border: 2px solid white;
-            box-shadow: 0 3px 8px rgba(0,0,0,.35);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, .35);
             cursor: grab;
             pointer-events: auto;
             z-index: 2;
@@ -215,10 +420,21 @@
             z-index: 100;
         }
 
-        .navigation-point.type-campus_entrance { background: #16a34a; }
-        .navigation-point.type-campus_exit { background: #dc2626; }
-        .navigation-point.type-junction { background: #f59e0b; }
-        .navigation-point.type-building_entrance { background: #2563eb; }
+        .navigation-point.type-campus_entrance {
+            background: #16a34a;
+        }
+
+        .navigation-point.type-campus_exit {
+            background: #dc2626;
+        }
+
+        .navigation-point.type-junction {
+            background: #f59e0b;
+        }
+
+        .navigation-point.type-building_entrance {
+            background: #2563eb;
+        }
 
         .navigation-point-label {
             position: absolute;
@@ -233,7 +449,7 @@
             font-size: 10px;
             font-weight: 600;
             pointer-events: none;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
 
         /* BUTTONS ON POINT */
@@ -287,7 +503,7 @@
             transform: scale(1.1);
         }
 
-        /* TOOLBAR NAVIGASI */
+        /* TOOLBAR NAVIGASI & RESPONSIVE CONTROLS */
         .navigation-toolbar {
             display: flex;
             flex-wrap: wrap;
@@ -295,6 +511,7 @@
             gap: 8px;
         }
 
+        .nav-tool-btn,
         .navigation-toolbar button {
             border: 1px solid #d1d5db;
             background: white;
@@ -305,33 +522,38 @@
             font-weight: 600;
             color: #374151;
             transition: all 0.15s ease;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            white-space: nowrap;
         }
 
+        .nav-tool-btn:hover,
         .navigation-toolbar button:hover {
-            background: #f3f4f6;
+            background: #f8fafc;
+            border-color: #9ca3af;
         }
 
+        .nav-tool-btn.active,
         .navigation-toolbar button.active {
-            background: #2563eb;
-            color: white;
-            border-color: #2563eb;
-            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+            background: #52796F !important;
+            color: white !important;
+            border-color: #52796F !important;
+            box-shadow: 0 2px 6px rgba(82, 121, 111, 0.3) !important;
         }
 
         #building-entrance-select {
-            padding: 6px 12px;
+            padding: 6px 10px;
             border: 1px solid #d1d5db;
             border-radius: 10px;
             background: white;
             font-size: 12px;
             font-weight: 600;
             color: #374151;
-            min-width: 160px;
+            max-width: 170px;
         }
 
         #building-entrance-select:focus {
             outline: none;
-            border-color: #2563eb;
+            border-color: #52796F;
         }
 
         #delete-navigation-point {
@@ -384,13 +606,29 @@
             border-radius: 50%;
         }
 
-        .navigation-legend-dot.green { background: #16a34a; }
-        .navigation-legend-dot.red { background: #dc2626; }
-        .navigation-legend-dot.yellow { background: #f59e0b; }
-        .navigation-legend-dot.blue { background: #2563eb; }
+        .navigation-legend-dot.green {
+            background: #16a34a;
+        }
 
-        #save-message { display: none; }
-        #save-message.show { display: block; }
+        .navigation-legend-dot.red {
+            background: #dc2626;
+        }
+
+        .navigation-legend-dot.yellow {
+            background: #f59e0b;
+        }
+
+        .navigation-legend-dot.blue {
+            background: #2563eb;
+        }
+
+        #save-message {
+            display: none;
+        }
+
+        #save-message.show {
+            display: block;
+        }
 
         /* =========================================================
            MODAL PANORAMA & KOORDINAT GPS
@@ -606,19 +844,18 @@
 
                         <!-- Sisi Kiri: Menu & Judul -->
                         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                            <button id="sidebar-open-btn"
-                                    @click="sidebarOpen = true"
-                                    type="button"
-                                    class="md:hidden shrink-0 inline-flex items-center justify-center p-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition border border-white/20 focus:outline-none"
-                                    aria-label="Buka Menu"
-                                    title="Buka Menu Navigasi">
+                            <button id="sidebar-open-btn" @click="sidebarOpen = true" type="button"
+                                class="md:hidden shrink-0 inline-flex items-center justify-center p-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition border border-white/20 focus:outline-none"
+                                aria-label="Buka Menu" title="Buka Menu Navigasi">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 12h16M4 18h16" />
                                 </svg>
                             </button>
 
                             <div class="truncate">
-                                <h1 class="text-base sm:text-2xl font-bold tracking-tight text-white leading-tight truncate">
+                                <h1
+                                    class="text-base sm:text-2xl font-bold tracking-tight text-white leading-tight truncate">
                                     {{ $location->name }}
                                 </h1>
                                 <p class="text-[11px] sm:text-xs text-[#E9F5EC] mt-0.5 truncate hidden sm:block">
@@ -630,18 +867,20 @@
                         <!-- Sisi Kanan: Tombol Aksi -->
                         <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                             <a href="{{ route('locations.index') }}"
-                               class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#52796F] text-white rounded-xl text-xs font-semibold hover:bg-[#3E4E43] transition border border-white/10 shadow-xs"
-                               title="Kembali ke Daftar Lokasi">
+                                class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#52796F] text-white rounded-xl text-xs font-semibold hover:bg-[#3E4E43] transition border border-white/10 shadow-xs"
+                                title="Kembali ke Daftar Lokasi">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                                 </svg>
                                 <span>Kembali</span>
                             </a>
 
                             <a href="{{ route('locations.edit', $location) }}"
-                               class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 bg-white text-[#2D3B32] text-xs font-semibold rounded-xl hover:bg-[#E9F5EC] transition shadow-xs">
+                                class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 bg-white text-[#2D3B32] text-xs font-semibold rounded-xl hover:bg-[#E9F5EC] transition shadow-xs">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                 </svg>
                                 <span class="hidden sm:inline">Edit Lokasi</span>
                                 <span class="sm:hidden">Edit</span>
@@ -656,9 +895,11 @@
             <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 w-full flex-1">
 
                 @if(session('success'))
-                    <div class="mb-6 bg-[#E9F5EC] border border-[#84A98C]/40 text-[#2D3B32] px-4 py-3 rounded-xl shadow-xs flex items-center gap-3">
+                    <div
+                        class="mb-6 bg-[#E9F5EC] border border-[#84A98C]/40 text-[#2D3B32] px-4 py-3 rounded-xl shadow-xs flex items-center gap-3">
                         <svg class="w-5 h-5 text-[#52796F] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         <span class="text-sm font-medium">{{ session('success') }}</span>
                     </div>
@@ -672,15 +913,18 @@
                         <div class="flex items-center justify-between mb-6">
                             <div>
                                 <h2 class="text-lg font-bold text-[#2D3B32]">Informasi Lokasi Kampus</h2>
-                                <p class="text-xs text-gray-500 mt-0.5">Informasi dasar & koordinat GIS lokasi kampus</p>
+                                <p class="text-xs text-gray-500 mt-0.5">Informasi dasar & koordinat GIS lokasi kampus
+                                </p>
                             </div>
 
                             @if($location->status)
-                                <span class="px-3 py-1 text-xs font-semibold rounded-full bg-[#E9F5EC] text-[#52796F] border border-[#84A98C]/30">
+                                <span
+                                    class="px-3 py-1 text-xs font-semibold rounded-full bg-[#E9F5EC] text-[#52796F] border border-[#84A98C]/30">
                                     Aktif
                                 </span>
                             @else
-                                <span class="px-3 py-1 text-xs font-semibold rounded-full bg-red-50 text-red-600 border border-red-200">
+                                <span
+                                    class="px-3 py-1 text-xs font-semibold rounded-full bg-red-50 text-red-600 border border-red-200">
                                     Tidak Aktif
                                 </span>
                             @endif
@@ -693,8 +937,11 @@
                             </div>
 
                             <div>
-                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Radius Wilayah</p>
-                                <p class="text-gray-800 font-semibold mt-1 text-sm">{{ number_format($location->radius) }} meter</p>
+                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Radius Wilayah
+                                </p>
+                                <p class="text-gray-800 font-semibold mt-1 text-sm">
+                                    {{ number_format($location->radius) }} meter
+                                </p>
                             </div>
 
                             <div>
@@ -727,7 +974,8 @@
                                     <p class="text-xs text-gray-500">Gedung</p>
                                     <p class="text-xl font-bold text-gray-800">{{ $location->buildings->count() }}</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-xl bg-[#E9F5EC] text-[#52796F] flex items-center justify-center">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-[#E9F5EC] text-[#52796F] flex items-center justify-center">
                                     <span class="text-lg">🏢</span>
                                 </div>
                             </div>
@@ -739,7 +987,8 @@
                                         {{ $location->buildings->sum(fn($b) => $b->floors->count()) }}
                                     </p>
                                 </div>
-                                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                                     <span class="text-lg">🏬</span>
                                 </div>
                             </div>
@@ -751,7 +1000,8 @@
                                         {{ $location->buildings->sum(fn($b) => $b->floors->sum(fn($f) => $f->rooms->count())) }}
                                     </p>
                                 </div>
-                                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
                                     <span class="text-lg">🚪</span>
                                 </div>
                             </div>
@@ -763,325 +1013,377 @@
                 {{-- DENAH KAMPUS & NAVIGASI SYSTEM --}}
                 <div class="bg-white rounded-2xl shadow-xs border border-gray-200/70 overflow-hidden mb-8">
 
-                    {{-- HEADER & TOOLBAR DENAH --}}
-                    <div class="p-6 border-b border-gray-100 space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    {{-- HEADER & TOOLBAR DENAH (RESPONSIF LAPTOP, TABLET, HP) --}}
+                    <div class="p-3 sm:p-5 md:p-6 border-b border-gray-100 space-y-3 sm:space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div>
-                                <h2 class="text-lg font-bold text-[#2D3B32]">Denah & Navigasi Kampus Interaktif</h2>
-                                <p class="text-xs text-gray-500 mt-0.5">
-                                    Kelola tata letak gedung dan plotting rute navigasi jalur pedestrian kampus.
+                                <h2 class="text-base sm:text-lg font-bold text-[#2D3B32]">Denah & Navigasi Kampus
+                                    Interaktif</h2>
+                                <p class="text-[11px] sm:text-xs text-gray-500 mt-0.5">
+                                    Kelola tata letak gedung, area kampus, dan plotting rute navigasi pedestrian.
                                 </p>
                             </div>
 
-                            <div class="flex items-center gap-2">
+                            {{-- Segmented Mode Switcher (Sangat responsif di HP, Tab, Laptop) --}}
+                            <div
+                                class="inline-flex p-1 bg-gray-100/90 rounded-xl border border-gray-200/80 self-start sm:self-auto shrink-0 shadow-2xs">
+                                <button type="button" id="tab-btn-layout" onclick="switchMapToolbarTab('layout')"
+                                    class="tab-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition active bg-white text-[#2D3B32] shadow-xs">
+                                    🏢 Tata Letak
+                                </button>
+                                <button type="button" id="tab-btn-nav" onclick="switchMapToolbarTab('nav')"
+                                    class="tab-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-gray-600 hover:text-gray-900">
+                                    🧭 Navigasi & Rute
+                                </button>
+                            </div>
+                        </div>
+
+                        {{-- TAB 1: TATA LETAK (GEDUNG & AREA KAMPUS) --}}
+                        <div id="toolbar-panel-layout" class="space-y-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                {{-- Tambah Gedung --}}
                                 <a href="{{ route('buildings.create', ['location_id' => $location->id]) }}"
-                                   class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#52796F] text-white font-semibold rounded-xl hover:bg-[#3E4E43] transition text-xs shadow-xs">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                    class="inline-flex items-center gap-1.5 px-3 py-2 bg-[#52796F] text-white font-semibold rounded-xl hover:bg-[#3E4E43] transition text-xs shadow-xs">
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 4v16m8-8H4" />
                                     </svg>
                                     <span>Tambah Gedung</span>
                                 </a>
 
-                                <button
-                                    type="button"
-                                    id="add-campus-area"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-500 text-white font-semibold rounded-xl hover:bg-amber-600 transition text-xs shadow-xs"
-                                >
-                                    🌳 Tambah Area
-                                </button>
+                                {{-- Compact Inline Area Creator --}}
+                                <div
+                                    class="inline-flex items-center rounded-xl border border-gray-300 overflow-hidden bg-white shadow-2xs">
+                                    <select id="campus-area-type"
+                                        class="px-2.5 py-2 text-xs font-semibold bg-white border-none focus:ring-0 text-gray-700 cursor-pointer">
+                                        <option value="parking">🅿️ Parkiran</option>
+                                        <option value="garden">🌳 Taman</option>
+                                        <option value="field">⚽ Lapangan</option>
+                                        <option value="open_area">⬜ Area Terbuka</option>
+                                        <option value="other">📍 Area Lainnya</option>
+                                    </select>
+                                    <button type="button" id="add-campus-area"
+                                        class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs transition border-l border-amber-600/30">
+                                        + Tambah Area
+                                    </button>
+                                </div>
 
-                                <button
-                                    type="button"
-                                    id="save-campus-areas"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition text-xs shadow-xs"
-                                >
+                                {{-- Simpan Area --}}
+                                <button type="button" id="save-campus-areas"
+                                    class="inline-flex items-center gap-1 px-3 py-2 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition text-xs shadow-xs">
                                     💾 Simpan Area
                                 </button>
 
-                                <button
-                                    type="button"
-                                    id="delete-campus-area"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-red-500 text-white font-semibold rounded-xl hover:bg-red-600 transition text-xs shadow-xs"
-                                >
-                                    🗑️ Hapus Area
-                                </button>
-
-                                <button type="button"
-                                        id="save-positions"
-                                        class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#84A98C] text-white font-semibold rounded-xl hover:bg-[#52796F] transition text-xs shadow-xs">
+                                {{-- Simpan Layout Gedung --}}
+                                <button type="button" id="save-positions"
+                                    class="inline-flex items-center gap-1 px-3 py-2 bg-[#84A98C] text-white font-semibold rounded-xl hover:bg-[#52796F] transition text-xs shadow-xs">
                                     💾 Simpan Layout Gedung
                                 </button>
                             </div>
                         </div>
 
-                        {{-- PILIHAN JENIS AREA --}}
-                        <div class="flex flex-wrap items-center gap-2">
-                            <label class="text-xs font-semibold text-gray-600">
-                                Jenis Area:
-                            </label>
+                        {{-- TAB 2: NAVIGASI & RUTE --}}
+                        <div id="toolbar-panel-nav" class="hidden space-y-3">
+                            <div class="flex flex-wrap items-center gap-2 navigation-toolbar">
+                                <button type="button" id="add-campus-entrance" class="nav-tool-btn">🟢 Pintu
+                                    Masuk</button>
+                                <button type="button" id="add-campus-exit" class="nav-tool-btn">🔴 Pintu Keluar</button>
+                                <button type="button" id="add-junction" class="nav-tool-btn">🟡 Persimpangan</button>
 
-                            <select
-                                id="campus-area-type"
-                                class="px-3 py-2 border border-gray-300 rounded-xl text-xs font-semibold bg-white"
-                            >
-                                <option value="parking">🅿️ Parkiran</option>
-                                <option value="garden">🌳 Taman</option>
-                                <option value="field">⚽ Lapangan</option>
-                                <option value="open_area">⬜ Area Terbuka</option>
-                                <option value="other">📍 Area Lainnya</option>
-                            </select>
+                                {{-- Compact Building Entrance Picker --}}
+                                <div
+                                    class="inline-flex items-center rounded-xl border border-gray-300 overflow-hidden bg-white shadow-2xs">
+                                    <select id="building-entrance-select"
+                                        class="px-2.5 py-1.5 text-xs font-semibold bg-white border-none focus:ring-0 text-gray-700 max-w-[150px] sm:max-w-[180px] cursor-pointer truncate">
+                                        <option value="">-- Pilih Gedung --</option>
+                                        @foreach($location->buildings as $building)
+                                            <option value="{{ $building->id }}">{{ $building->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <select id="building-entrance-door-type"
+                                        class="px-2 py-1.5 text-xs font-semibold bg-gray-50 border-none border-l border-gray-200 focus:ring-0 text-gray-700 cursor-pointer">
+                                        <option value="Pintu Utama">Pintu Utama</option>
+                                        <option value="Pintu Samping Kanan">Pintu Samping Kanan</option>
+                                        <option value="Pintu Samping Kiri">Pintu Samping Kiri</option>
+                                        <option value="Pintu Belakang">Pintu Belakang</option>
+                                        <option value="Pintu Masuk">Pintu Masuk</option>
+                                    </select>
+                                    <button type="button" id="add-building-entrance"
+                                        class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition border-l border-blue-700/30">
+                                        🔵 Pintu Masuk Gedung
+                                    </button>
+                                </div>
 
-                            <span class="text-[11px] text-gray-500">
-                                Pilih jenis lalu klik "Tambah Area".
-                            </span>
+                                <button type="button" id="connect-navigation" class="nav-tool-btn">🔗 Buat
+                                    Jalur</button>
+
+                                {{-- Simpan Posisi Titik Navigasi --}}
+                                <button type="button" id="save-navigation-positions"
+                                    class="nav-tool-btn !bg-emerald-600 !text-white !border-emerald-600 hover:!bg-emerald-700">
+                                    💾 Simpan Titik Navigasi
+                                </button>
+                            </div>
+
+                            {{-- Legend Dots --}}
+                            <div class="navigation-legend pt-1">
+                                <div class="navigation-legend-item"><span class="navigation-legend-dot green"></span>
+                                    Masuk</div>
+                                <div class="navigation-legend-item"><span class="navigation-legend-dot red"></span>
+                                    Keluar</div>
+                                <div class="navigation-legend-item"><span class="navigation-legend-dot yellow"></span>
+                                    Simpang</div>
+                                <div class="navigation-legend-item"><span class="navigation-legend-dot blue"></span>
+                                    Pintu Gedung</div>
+                            </div>
                         </div>
 
-                        {{-- NAVIGATION TOOLBAR --}}
-                        <div class="pt-3 border-t border-gray-100 space-y-3">
-                            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                                <div class="navigation-toolbar">
-                                    <button type="button" id="add-campus-entrance">🟢 Pintu Masuk</button>
-                                    <button type="button" id="add-campus-exit">🔴 Pintu Keluar</button>
-                                    <button type="button" id="add-junction">🟡 Persimpangan</button>
-
-                                    <div class="inline-flex items-center gap-2">
-                                        <select id="building-entrance-select">
-                                            <option value="">-- Pilih Gedung --</option>
-                                            @foreach($location->buildings as $building)
-                                                <option value="{{ $building->id }}">
-                                                    {{ $building->name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-
-                                        <button type="button" id="add-building-entrance">
-                                            🔵 Pintu Masuk Gedung
-                                        </button>
-                                    </div>
-
-                                    <button type="button" id="connect-navigation">🔗 Buat Jalur</button>
-
-                                    <button
-                                        type="button"
-                                        id="open-coordinate-map-btn"
-                                        class="toolbar-btn"
-                                        onclick="openCoordinateMap(selectedNavigationPoint?.dataset?.id)"
-                                    >
-                                        📍 Atur Koordinat GPS
-                                    </button>
-
-                                    <button type="button" id="save-navigation-positions" class="!bg-emerald-600 !text-white !border-emerald-600 hover:!bg-emerald-700">
-                                        💾 Simpan Titik Navigasi
-                                    </button>
-                                    <button type="button" id="delete-navigation-point">
-                                        🗑️ Hapus Titik
-                                    </button>
-                                    <button type="button" id="delete-navigation-path">
-                                        🗑️ Hapus Jalur
-                                    </button>
-                                </div>
-
-                                <div class="navigation-legend shrink-0">
-                                    <div class="navigation-legend-item">
-                                        <span class="navigation-legend-dot green"></span> Masuk
-                                    </div>
-                                    <div class="navigation-legend-item">
-                                        <span class="navigation-legend-dot red"></span> Keluar
-                                    </div>
-                                    <div class="navigation-legend-item">
-                                        <span class="navigation-legend-dot yellow"></span> Simpang
-                                    </div>
-                                    <div class="navigation-legend-item">
-                                        <span class="navigation-legend-dot blue"></span> Pintu Gedung
-                                    </div>
+                        {{-- CONTEXTUAL SELECTION BAR (Muncul Dinamis Saat Elemen Terpilih) --}}
+                        <div id="selection-action-bar" style="display:none;"
+                            class="items-center justify-between p-2.5 sm:p-3 bg-red-50/90 border border-red-200/80 rounded-xl transition shadow-xs">
+                            <div class="flex items-center gap-2 min-w-0 pr-2">
+                                <span id="selection-icon" class="text-base sm:text-lg shrink-0">📍</span>
+                                <div class="min-w-0">
+                                    <p id="selection-title" class="text-xs font-bold text-gray-800 truncate">Elemen
+                                        Terpilih</p>
+                                    <p id="selection-subtitle"
+                                        class="text-[11px] text-gray-500 truncate hidden sm:block">Klik tombol hapus
+                                        untuk menghapus elemen ini dari denah.</p>
                                 </div>
                             </div>
-
-                            <div id="navigation-info" class="navigation-info">
-                                Pilih salah satu modul di atas untuk menambah titik, menghubungkan jalur, atau memilih elemen untuk dihapus.
+                            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                                <button type="button" id="selection-gps-btn" style="display:none;"
+                                    class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition shadow-2xs">
+                                    📍 GPS
+                                </button>
+                                <button type="button" id="smart-delete-btn"
+                                    class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold transition shadow-2xs flex items-center gap-1">
+                                    🗑️ Hapus
+                                </button>
+                                <button type="button" id="cancel-selection-btn"
+                                    class="px-2 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-xs font-semibold transition"
+                                    title="Batal Pilih">
+                                    ✕
+                                </button>
                             </div>
+                        </div>
+
+                        {{-- HIDDEN LEGACY ACTION BUTTONS UNTUK KOMPATIBILITAS JS --}}
+                        <div class="hidden" style="display:none !important;">
+                            <button type="button" id="delete-campus-area"></button>
+                            <button type="button" id="delete-navigation-point"></button>
+                            <button type="button" id="delete-navigation-path"></button>
+                            <button type="button" id="open-coordinate-map-btn"></button>
+                        </div>
+
+                        {{-- INFO BAR --}}
+                        <div id="navigation-info" class="navigation-info text-xs">
+                            Pilih modul di atas untuk menambah titik, menghubungkan jalur, atau klik elemen denah untuk
+                            memilih dan menghapus.
                         </div>
 
                         {{-- NOTIFIKASI SAVE --}}
                         <div id="save-message" class="mt-2 px-4 py-3 rounded-xl text-xs font-semibold"></div>
                     </div>
 
-                    {{-- CANVAS AREA --}}
+                    {{-- CANVAS AREA (PAN-ZOOM RESPONSIVE) --}}
                     <div class="p-4 sm:p-6">
-                        <div id="campus-map-wrapper">
-                            <div id="campus-map">
+                        <div id="campus-map-outer">
+                            <div id="campus-map-inner">
+                                <div id="campus-map-wrapper">
+                                    <div id="campus-map">
 
-                                {{-- MAP LABEL --}}
-                                <div class="map-label">
-                                    <div class="bg-white px-3 py-1.5 rounded-lg shadow-sm border border-gray-200">
-                                        <p class="text-[10px] text-gray-400 font-semibold uppercase">Denah Lokasi</p>
-                                        <p class="font-bold text-xs text-gray-800">{{ $location->name }}</p>
-                                    </div>
-                                </div>
-
-                                {{-- CAMPUS AREAS --}}
-                                @foreach($location->campusAreas as $area)
-                                    <div
-                                        class="campus-area-item"
-                                        data-id="{{ $area->id }}"
-                                        data-type="{{ $area->type }}"
-                                        data-name="{{ $area->name }}"
-                                        data-x="{{ $area->position_x }}"
-                                        data-y="{{ $area->position_y }}"
-                                        data-width="{{ $area->width }}"
-                                        data-height="{{ $area->height }}"
-                                        style="
-                                            left: {{ ($area->position_x / 1000) * 100 }}%;
-                                            top: {{ ($area->position_y / 600) * 100 }}%;
-                                            width: {{ ($area->width / 1000) * 100 }}%;
-                                            height: {{ ($area->height / 600) * 100 }}%;
-                                        "
-                                        title="{{ $area->name }}"
-                                    >
-                                        <div>
-                                            <span class="campus-area-type">
-                                                @if($area->type === 'parking')
-                                                    🅿️
-                                                @elseif($area->type === 'garden')
-                                                    🌳
-                                                @elseif($area->type === 'field')
-                                                    ⚽
-                                                @elseif($area->type === 'open_area')
-                                                    ⬜
-                                                @else
-                                                    📍
-                                                @endif
-                                            </span>
-
-                                            <span class="campus-area-name">
-                                                {{ $area->name }}
-                                            </span>
+                                        {{-- MAP LABEL --}}
+                                        <div class="map-label">
+                                            <div
+                                                class="bg-white px-3 py-1.5 rounded-lg shadow-sm border border-gray-200">
+                                                <p class="text-[10px] text-gray-400 font-semibold uppercase">Denah
+                                                    Lokasi</p>
+                                                <p class="font-bold text-xs text-gray-800">{{ $location->name }}</p>
+                                            </div>
                                         </div>
 
-                                        <span class="campus-area-resize-handle"></span>
-                                    </div>
-                                @endforeach
+                                        {{-- CAMPUS AREAS --}}
+                                        @foreach($location->campusAreas as $area)
+                                            <div class="campus-area-item" data-id="{{ $area->id }}"
+                                                data-type="{{ $area->type }}" data-name="{{ $area->name }}"
+                                                data-x="{{ $area->position_x }}" data-y="{{ $area->position_y }}"
+                                                data-width="{{ $area->width }}" data-height="{{ $area->height }}"
+                                                data-rotation="{{ $area->rotation ?? 0 }}" style="
+                                                        left: {{ ($area->position_x / 1000) * 100 }}%;
+                                                        top: {{ ($area->position_y / 600) * 100 }}%;
+                                                        width: {{ ($area->width / 1000) * 100 }}%;
+                                                        height: {{ ($area->height / 600) * 100 }}%;
+                                                        transform: rotate({{ $area->rotation ?? 0 }}deg);
+                                                        transform-origin: center center;
+                                                    " title="{{ $area->name }}">
+                                                <div>
+                                                    <span class="campus-area-type">
+                                                        @if($area->type === 'parking')
+                                                            🅿️
+                                                        @elseif($area->type === 'garden')
+                                                            🌳
+                                                        @elseif($area->type === 'field')
+                                                            ⚽
+                                                        @elseif($area->type === 'open_area')
+                                                            ⬜
+                                                        @else
+                                                            📍
+                                                        @endif
+                                                    </span>
 
-                                {{-- NAVIGATION LAYER (SVG PATHS & POINTS) --}}
-                                <div class="navigation-layer">
-                                    <svg id="navigation-paths"
-                                         class="navigation-paths"
-                                         viewBox="0 0 1000 600"
-                                         preserveAspectRatio="none">
-                                        @foreach($location->navigationPaths as $path)
-                                            <line class="navigation-path"
-                                                  data-id="{{ $path->id }}"
-                                                  data-from="{{ $path->from_point_id }}"
-                                                  data-to="{{ $path->to_point_id }}"
-                                                  x1="{{ $path->fromPoint->position_x }}"
-                                                  y1="{{ $path->fromPoint->position_y }}"
-                                                  x2="{{ $path->toPoint->position_x }}"
-                                                  y2="{{ $path->toPoint->position_y }}" />
+                                                    <span class="campus-area-name">
+                                                        {{ $area->name }}
+                                                    </span>
+                                                </div>
+
+                                                <span class="campus-area-resize-handle"></span>
+                                                <span class="rotate-handle"
+                                                    title="Tarik untuk memutar sudut (klik 2x untuk reset ke 0°)"></span>
+                                                <span class="rotation-badge">{{ round($area->rotation ?? 0) }}°</span>
+                                            </div>
                                         @endforeach
-                                    </svg>
 
-                                    @foreach($location->navigationPoints as $point)
-                                        <div
-                                            class="navigation-point type-{{ $point->type }}"
-                                            data-id="{{ $point->id }}"
-                                            data-type="{{ $point->type }}"
-                                            data-building-id="{{ $point->building_id ?? '' }}"
-                                            data-name="{{ $point->name }}"
-                                            data-panorama="{{ $point->panorama ?? '' }}"
-                                            data-latitude="{{ $point->latitude ?? '' }}"
-                                            data-longitude="{{ $point->longitude ?? '' }}"
-                                            data-x="{{ $point->position_x }}"
-                                            data-y="{{ $point->position_y }}"
-                                            style="
-                                                left: {{ ($point->position_x / 1000) * 100 }}%;
-                                                top: {{ ($point->position_y / 600) * 100 }}%;
-                                            "
-                                            title="{{ $point->name }}"
-                                        >
-                                            @if($point->type === 'campus_entrance')
-                                                ↪
-                                            @elseif($point->type === 'campus_exit')
-                                                ↩
-                                            @elseif($point->type === 'junction')
-                                                +
-                                            @elseif($point->type === 'building_entrance')
-                                                🚪
-                                            @endif
+                                        {{-- NAVIGATION LAYER (SVG PATHS & POINTS) --}}
+                                        <div class="navigation-layer">
+                                            <svg id="navigation-paths" class="navigation-paths" viewBox="0 0 1000 600"
+                                                preserveAspectRatio="none">
+                                                @foreach($location->navigationPaths as $path)
+                                                    @if($path->fromPoint && $path->toPoint)
+                                                        <g class="navigation-path-group" data-id="{{ $path->id }}">
+                                                            <line class="navigation-path-hit" data-id="{{ $path->id }}"
+                                                                data-from="{{ $path->from_point_id }}"
+                                                                data-to="{{ $path->to_point_id }}"
+                                                                x1="{{ $path->fromPoint->position_x }}"
+                                                                y1="{{ $path->fromPoint->position_y }}"
+                                                                x2="{{ $path->toPoint->position_x }}"
+                                                                y2="{{ $path->toPoint->position_y }}" />
+                                                            <line class="navigation-path" data-id="{{ $path->id }}"
+                                                                data-from="{{ $path->from_point_id }}"
+                                                                data-to="{{ $path->to_point_id }}"
+                                                                x1="{{ $path->fromPoint->position_x }}"
+                                                                y1="{{ $path->fromPoint->position_y }}"
+                                                                x2="{{ $path->toPoint->position_x }}"
+                                                                y2="{{ $path->toPoint->position_y }}" />
+                                                        </g>
+                                                    @endif
+                                                @endforeach
+                                            </svg>
 
-                                            <span class="navigation-point-label">
-                                                {{ $point->name }}
-                                            </span>
+                                            @foreach($location->navigationPoints as $point)
+                                                <div class="navigation-point type-{{ $point->type }}"
+                                                    data-id="{{ $point->id }}" data-type="{{ $point->type }}"
+                                                    data-building-id="{{ $point->building_id ?? '' }}"
+                                                    data-name="{{ $point->name }}"
+                                                    data-panorama="{{ $point->panorama ?? '' }}"
+                                                    data-latitude="{{ $point->latitude ?? '' }}"
+                                                    data-longitude="{{ $point->longitude ?? '' }}"
+                                                    data-x="{{ $point->position_x }}" data-y="{{ $point->position_y }}"
+                                                    style="
+                                                            left: {{ ($point->position_x / 1000) * 100 }}%;
+                                                            top: {{ ($point->position_y / 600) * 100 }}%;
+                                                        " title="{{ $point->name }}">
+                                                    @if($point->type === 'campus_entrance')
+                                                        ↪
+                                                    @elseif($point->type === 'campus_exit')
+                                                        ↩
+                                                    @elseif($point->type === 'junction')
+                                                        +
+                                                    @elseif($point->type === 'building_entrance')
+                                                        🚪
+                                                    @endif
 
-                                            <button
-                                                type="button"
-                                                class="navigation-point-gps-button"
-                                                onclick="
-                                                    event.stopPropagation();
-                                                    openCoordinateMap({{ $point->id }});
-                                                "
-                                                title="Atur koordinat GPS"
-                                            >
-                                                📍
-                                            </button>
+                                                    <span class="navigation-point-label">
+                                                        {{ $point->name }}
+                                                    </span>
 
-                                            <button
-                                                type="button"
-                                                class="navigation-point-panorama-button"
-                                                onclick="
-                                                    event.stopPropagation();
-                                                    openNavigationPanoramaModal({{ $point->id }});
-                                                "
-                                                title="Kelola panorama"
-                                            >
-                                                🌀
-                                            </button>
+                                                    <button type="button" class="navigation-point-gps-button" onclick="
+                                                                event.stopPropagation();
+                                                                openCoordinateMap({{ $point->id }});
+                                                            " title="Atur koordinat GPS">
+                                                        📍
+                                                    </button>
+
+                                                    <button type="button" class="navigation-point-panorama-button" onclick="
+                                                                event.stopPropagation();
+                                                                openNavigationPanoramaModal({{ $point->id }});
+                                                            " title="Kelola panorama">
+                                                        🌀
+                                                    </button>
+                                                </div>
+                                            @endforeach
                                         </div>
-                                    @endforeach
+
+                                        {{-- GEDUNG ON CANVAS --}}
+                                        @foreach($location->buildings as $building)
+                                            <div class="building-item" data-id="{{ $building->id }}"
+                                                data-x="{{ $building->position_x }}" data-y="{{ $building->position_y }}"
+                                                data-width="{{ $building->width }}" data-height="{{ $building->height }}"
+                                                data-rotation="{{ $building->rotation ?? 0 }}" style="
+                                                        left: {{ ($building->position_x / 1000) * 100 }}%;
+                                                        top: {{ ($building->position_y / 600) * 100 }}%;
+                                                        width: {{ ($building->width / 1000) * 100 }}%;
+                                                        height: {{ ($building->height / 600) * 100 }}%;
+                                                        transform: rotate({{ $building->rotation ?? 0 }}deg);
+                                                        transform-origin: center center;
+                                                    ">
+                                                <span class="building-name">{{ $building->name }}</span>
+                                                <span class="resize-handle"></span>
+                                                <span class="rotate-handle"
+                                                    title="Tarik untuk memutar sudut (klik 2x untuk reset ke 0°)"></span>
+                                                <span class="rotation-badge">{{ round($building->rotation ?? 0) }}°</span>
+                                            </div>
+                                        @endforeach
+
+                                        {{-- EMPTY STATE --}}
+                                        @if($location->buildings->count() === 0)
+                                            <div class="absolute inset-0 flex items-center justify-center" id="empty-denah">
+                                                <div
+                                                    class="text-center p-6 bg-white/80 backdrop-blur-xs rounded-2xl border border-gray-200">
+                                                    <div class="text-4xl mb-2">🏢</div>
+                                                    <h3 class="text-base font-bold text-gray-700">Belum Ada Gedung</h3>
+                                                    <p class="text-xs text-gray-500 mt-1">Tambahkan gedung untuk mulai
+                                                        memplot layout denah kampus.</p>
+                                                </div>
+                                            </div>
+                                        @endif
+
+                                    </div>{{-- end #campus-map --}}
+                                </div>{{-- end #campus-map-wrapper --}}
+                            </div>{{-- end #campus-map-inner --}}
+
+                            {{-- FLOATING ZOOM CONTROLS --}}
+                            <div id="campus-map-zoom-controls">
+                                <button class="campus-zoom-btn" id="campus-zoom-in" title="Zoom In">+</button>
+                                <div class="campus-zoom-btn" id="campus-map-zoom-label" style="font-size:10px;">100%
                                 </div>
-
-                                {{-- GEDUNG ON CANVAS --}}
-                                @foreach($location->buildings as $building)
-                                    <div class="building-item"
-                                         data-id="{{ $building->id }}"
-                                         data-x="{{ $building->position_x }}"
-                                         data-y="{{ $building->position_y }}"
-                                         data-width="{{ $building->width }}"
-                                         data-height="{{ $building->height }}"
-                                         style="left: {{ ($building->position_x / 1000) * 100 }}%; top: {{ ($building->position_y / 600) * 100 }}%; width: {{ ($building->width / 1000) * 100 }}%; height: {{ ($building->height / 600) * 100 }}%;">
-                                        <span class="building-name">{{ $building->name }}</span>
-                                        <span class="resize-handle"></span>
-                                    </div>
-                                @endforeach
-
-                                {{-- EMPTY STATE --}}
-                                @if($location->buildings->count() === 0)
-                                    <div class="absolute inset-0 flex items-center justify-center" id="empty-denah">
-                                        <div class="text-center p-6 bg-white/80 backdrop-blur-xs rounded-2xl border border-gray-200">
-                                            <div class="text-4xl mb-2">🏢</div>
-                                            <h3 class="text-base font-bold text-gray-700">Belum Ada Gedung</h3>
-                                            <p class="text-xs text-gray-500 mt-1">Tambahkan gedung untuk mulai memplot layout denah kampus.</p>
-                                        </div>
-                                    </div>
-                                @endif
-
+                                <button class="campus-zoom-btn" id="campus-zoom-out" title="Zoom Out">&#8722;</button>
+                                <button class="campus-zoom-btn" id="campus-zoom-reset" title="Reset"
+                                    style="font-size:13px;">&#8962;</button>
                             </div>
-                        </div>
+
+                            {{-- TOUCH HINT --}}
+                            <div id="campus-map-touch-hint">✌️ Cubit untuk zoom · Geser untuk pan</div>
+                        </div>{{-- end #campus-map-outer --}}
 
                         {{-- PETUNJUK USE --}}
                         <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
                             <div class="bg-[#E9F5EC] border border-[#84A98C]/30 rounded-xl p-3.5">
                                 <p class="font-semibold text-xs text-[#2D3B32]">🖱️ Geser Posisi</p>
-                                <p class="text-[11px] text-[#52796F] mt-0.5">Klik & tahan gedung/titik navigasi untuk menggeser koordinatnya.</p>
+                                <p class="text-[11px] text-[#52796F] mt-0.5">Klik & tahan gedung/titik navigasi untuk
+                                    menggeser koordinatnya.</p>
                             </div>
 
                             <div class="bg-amber-50 border border-amber-200/60 rounded-xl p-3.5">
                                 <p class="font-semibold text-xs text-amber-800">↔️ Dimensi Gedung</p>
-                                <p class="text-[11px] text-amber-700 mt-0.5">Tarik titik kuning di pojok bawah gedung untuk mengubah ukuran.</p>
+                                <p class="text-[11px] text-amber-700 mt-0.5">Tarik titik kuning di pojok bawah gedung
+                                    untuk mengubah ukuran.</p>
                             </div>
 
                             <div class="bg-blue-50 border border-blue-200/60 rounded-xl p-3.5">
                                 <p class="font-semibold text-xs text-blue-800">🔗 Hubungkan Jalur</p>
-                                <p class="text-[11px] text-blue-700 mt-0.5">Klik modul 'Buat Jalur', lalu klik titik asal dan titik tujuan.</p>
+                                <p class="text-[11px] text-blue-700 mt-0.5">Klik modul 'Buat Jalur', lalu klik titik
+                                    asal dan titik tujuan.</p>
                             </div>
                         </div>
                     </div>
@@ -1103,17 +1405,18 @@
                                         @if($building->code)
                                             <p class="text-xs text-gray-500 mt-0.5">Kode: {{ $building->code }}</p>
                                         @endif
-                                        <p class="text-xs text-gray-500 mt-0.5">{{ $building->floors->count() }} lantai terdaftar</p>
+                                        <p class="text-xs text-gray-500 mt-0.5">{{ $building->floors->count() }} lantai
+                                            terdaftar</p>
                                     </div>
 
                                     <div class="flex items-center gap-2">
                                         <a href="{{ route('buildings.show', $building) }}"
-                                           class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-200 transition">
+                                            class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-200 transition">
                                             Lihat Detail
                                         </a>
 
                                         <a href="{{ route('buildings.edit', $building) }}"
-                                           class="px-3 py-1.5 bg-[#E9F5EC] text-[#52796F] rounded-lg text-xs font-semibold hover:bg-[#84A98C] hover:text-white transition">
+                                            class="px-3 py-1.5 bg-[#E9F5EC] text-[#52796F] rounded-lg text-xs font-semibold hover:bg-[#84A98C] hover:text-white transition">
                                             Edit Gedung
                                         </a>
                                     </div>
@@ -1174,7 +1477,8 @@
                         <button type="submit" class="btn btn-primary" id="navigation-panorama-upload-button">
                             ⬆ Upload Panorama
                         </button>
-                        <button type="button" class="btn btn-danger" id="navigation-panorama-delete-button" onclick="deleteNavigationPanorama()" style="display:none;">
+                        <button type="button" class="btn btn-danger" id="navigation-panorama-delete-button"
+                            onclick="deleteNavigationPanorama()" style="display:none;">
                             🗑 Hapus Panorama
                         </button>
                         <button type="button" class="btn btn-light" onclick="closeNavigationPanoramaModal()">
@@ -1194,7 +1498,8 @@
             <div class="navigation-panorama-header">
                 <div>
                     <h3>📍 Tentukan Koordinat Titik Navigasi</h3>
-                    <p class="navigation-panorama-subtitle">Klik lokasi sebenarnya pada peta untuk menentukan latitude dan longitude titik navigasi.</p>
+                    <p class="navigation-panorama-subtitle">Klik lokasi sebenarnya pada peta untuk menentukan latitude
+                        dan longitude titik navigasi.</p>
                 </div>
                 <button type="button" class="navigation-panorama-close" onclick="closeCoordinateMap()">
                     ×
@@ -1202,25 +1507,34 @@
             </div>
 
             <div class="navigation-panorama-body">
-                <div id="coordinate-map" style="width: 100%; height: 450px; border-radius: 12px; overflow: hidden; z-index: 1;"></div>
+                <div id="coordinate-map"
+                    style="width: 100%; height: 450px; border-radius: 12px; overflow: hidden; z-index: 1;"></div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                     <div>
                         <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Latitude</label>
-                        <input type="text" id="coordinate-latitude" class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none" readonly>
+                        <input type="text" id="coordinate-latitude"
+                            class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none"
+                            readonly>
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Longitude</label>
-                        <input type="text" id="coordinate-longitude" class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none" readonly>
+                        <input type="text" id="coordinate-longitude"
+                            class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none"
+                            readonly>
                     </div>
                 </div>
 
                 <div class="navigation-panorama-actions mt-6">
-                    <button type="button" class="px-4 py-2 bg-gray-200 text-gray-700 font-semibold rounded-xl text-xs hover:bg-gray-300 transition" onclick="closeCoordinateMap()">
+                    <button type="button"
+                        class="px-4 py-2 bg-gray-200 text-gray-700 font-semibold rounded-xl text-xs hover:bg-gray-300 transition"
+                        onclick="closeCoordinateMap()">
                         Batal
                     </button>
-                    <button type="button" class="px-4 py-2 bg-[#52796F] text-white font-semibold rounded-xl text-xs hover:bg-[#3E4E43] transition" onclick="saveSelectedPointCoordinate()">
+                    <button type="button"
+                        class="px-4 py-2 bg-[#52796F] text-white font-semibold rounded-xl text-xs hover:bg-[#3E4E43] transition"
+                        onclick="saveSelectedPointCoordinate()">
                         💾 Simpan Koordinat
                     </button>
                 </div>
@@ -1251,6 +1565,8 @@
         let resizeStartWidth = 0;
         let resizeStartHeight = 0;
 
+        let rotatingBuilding = null;
+
         function clamp(value, min, max) {
             return Math.max(min, Math.min(value, max));
         }
@@ -1267,16 +1583,26 @@
             const y = parseFloat(building.dataset.y) || 0;
             const width = parseFloat(building.dataset.width) || 150;
             const height = parseFloat(building.dataset.height) || 100;
+            const rotation = parseFloat(building.dataset.rotation) || 0;
 
             building.style.left = ((x / CANVAS_WIDTH) * 100) + '%';
             building.style.top = ((y / CANVAS_HEIGHT) * 100) + '%';
             building.style.width = ((width / CANVAS_WIDTH) * 100) + '%';
             building.style.height = ((height / CANVAS_HEIGHT) * 100) + '%';
+            building.style.transform = `rotate(${rotation}deg)`;
+            building.style.transformOrigin = 'center center';
+
+            const badge = building.querySelector('.rotation-badge');
+            if (badge) {
+                badge.textContent = Math.round(rotation) + '°';
+            }
         }
 
-        buildings.forEach(function(building) {
-            building.addEventListener('pointerdown', function(event) {
-                if (event.target.classList.contains('resize-handle')) return;
+        buildings.forEach(function (building) {
+            updateBuildingStyle(building);
+
+            building.addEventListener('pointerdown', function (event) {
+                if (event.target.classList.contains('resize-handle') || event.target.closest('.rotate-handle')) return;
                 event.preventDefault();
 
                 buildings.forEach(item => item.classList.remove('selected'));
@@ -1295,7 +1621,7 @@
                 building.setPointerCapture(event.pointerId);
             });
 
-            building.addEventListener('pointermove', function(event) {
+            building.addEventListener('pointermove', function (event) {
                 if (activeBuilding !== building) return;
 
                 const canvasRect = canvas.getBoundingClientRect();
@@ -1317,17 +1643,17 @@
                 updateBuildingStyle(building);
             });
 
-            building.addEventListener('pointerup', function() {
+            building.addEventListener('pointerup', function () {
                 if (activeBuilding === building) activeBuilding = null;
             });
 
-            building.addEventListener('pointercancel', function() {
+            building.addEventListener('pointercancel', function () {
                 activeBuilding = null;
             });
 
             const resizeHandle = building.querySelector('.resize-handle');
             if (resizeHandle) {
-                resizeHandle.addEventListener('pointerdown', function(event) {
+                resizeHandle.addEventListener('pointerdown', function (event) {
                     event.preventDefault();
                     event.stopPropagation();
 
@@ -1343,7 +1669,7 @@
                     resizeHandle.setPointerCapture(event.pointerId);
                 });
 
-                resizeHandle.addEventListener('pointermove', function(event) {
+                resizeHandle.addEventListener('pointermove', function (event) {
                     if (resizingBuilding !== building) return;
 
                     const canvasRect = canvas.getBoundingClientRect();
@@ -1368,29 +1694,86 @@
                     updateBuildingStyle(building);
                 });
 
-                resizeHandle.addEventListener('pointerup', function() {
+                resizeHandle.addEventListener('pointerup', function () {
                     if (resizingBuilding === building) resizingBuilding = null;
                 });
 
-                resizeHandle.addEventListener('pointercancel', function() {
+                resizeHandle.addEventListener('pointercancel', function () {
                     resizingBuilding = null;
+                });
+            }
+
+            const rotateHandle = building.querySelector('.rotate-handle');
+            if (rotateHandle) {
+                rotateHandle.addEventListener('pointerdown', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    buildings.forEach(item => item.classList.remove('selected'));
+                    building.classList.add('selected');
+                    building.classList.add('is-rotating');
+
+                    rotatingBuilding = building;
+                    rotateHandle.setPointerCapture(event.pointerId);
+                });
+
+                rotateHandle.addEventListener('pointermove', function (event) {
+                    if (rotatingBuilding !== building) return;
+
+                    const rect = building.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+
+                    const radians = Math.atan2(event.clientY - centerY, event.clientX - centerX);
+                    let deg = radians * (180 / Math.PI) + 90;
+                    deg = Math.round(deg);
+
+                    while (deg > 180) deg -= 360;
+                    while (deg <= -180) deg += 360;
+
+                    if (Math.abs(deg) <= 3) deg = 0;
+                    if (event.shiftKey) {
+                        deg = Math.round(deg / 15) * 15;
+                    }
+
+                    building.dataset.rotation = deg;
+                    updateBuildingStyle(building);
+                });
+
+                rotateHandle.addEventListener('pointerup', function () {
+                    if (rotatingBuilding === building) {
+                        building.classList.remove('is-rotating');
+                        rotatingBuilding = null;
+                    }
+                });
+
+                rotateHandle.addEventListener('pointercancel', function () {
+                    building.classList.remove('is-rotating');
+                    rotatingBuilding = null;
+                });
+
+                rotateHandle.addEventListener('dblclick', function (event) {
+                    event.stopPropagation();
+                    building.dataset.rotation = 0;
+                    updateBuildingStyle(building);
                 });
             }
         });
 
         if (saveButton) {
-            saveButton.addEventListener('click', async function() {
+            saveButton.addEventListener('click', async function () {
                 saveButton.disabled = true;
                 saveButton.innerText = 'Menyimpan...';
 
                 const data = [];
-                buildings.forEach(function(building) {
+                buildings.forEach(function (building) {
                     data.push({
                         id: parseInt(building.dataset.id),
                         position_x: parseFloat(building.dataset.x) || 0,
                         position_y: parseFloat(building.dataset.y) || 0,
                         width: parseFloat(building.dataset.width) || 150,
                         height: parseFloat(building.dataset.height) || 100,
+                        rotation: parseFloat(building.dataset.rotation) || 0,
                     });
                 });
 
@@ -1419,7 +1802,7 @@
                 saveButton.disabled = false;
                 saveButton.innerText = '💾 Simpan Layout Gedung';
 
-                setTimeout(function() {
+                setTimeout(function () {
                     saveMessage.classList.remove('show');
                 }, 4000);
             });
@@ -1465,7 +1848,7 @@
                 };
             });
 
-            document.querySelectorAll('.navigation-path').forEach(path => {
+            document.querySelectorAll('.navigation-path, .navigation-path-hit').forEach(path => {
                 const from = points[path.dataset.from];
                 const to = points[path.dataset.to];
                 if (!from || !to) return;
@@ -1487,12 +1870,124 @@
             });
         }
 
+        /* SWITCH TOOLBAR TAB (TATA LETAK VS NAVIGASI) */
+        function switchMapToolbarTab(tab) {
+            const layoutPanel = document.getElementById('toolbar-panel-layout');
+            const navPanel = document.getElementById('toolbar-panel-nav');
+            const layoutBtn = document.getElementById('tab-btn-layout');
+            const navBtn = document.getElementById('tab-btn-nav');
+
+            if (tab === 'layout') {
+                layoutPanel?.classList.remove('hidden');
+                navPanel?.classList.add('hidden');
+                layoutBtn?.classList.add('bg-white', 'text-[#2D3B32]', 'shadow-xs');
+                layoutBtn?.classList.remove('text-gray-600');
+                navBtn?.classList.remove('bg-white', 'text-[#2D3B32]', 'shadow-xs');
+                navBtn?.classList.add('text-gray-600');
+            } else {
+                layoutPanel?.classList.add('hidden');
+                navPanel?.classList.remove('hidden');
+                navBtn?.classList.add('bg-white', 'text-[#2D3B32]', 'shadow-xs');
+                navBtn?.classList.remove('text-gray-600');
+                layoutBtn?.classList.remove('bg-white', 'text-[#2D3B32]', 'shadow-xs');
+                layoutBtn?.classList.add('text-gray-600');
+            }
+        }
+
+        /* DYNAMIC CONTEXTUAL SELECTION BAR */
+        function updateContextualBar() {
+            const bar = document.getElementById('selection-action-bar');
+            const icon = document.getElementById('selection-icon');
+            const title = document.getElementById('selection-title');
+            const gpsBtn = document.getElementById('selection-gps-btn');
+            if (!bar) return;
+
+            if (selectedNavigationPoint) {
+                bar.style.display = 'flex';
+                if (icon) icon.textContent = '📍';
+                const name = selectedNavigationPoint.querySelector('.navigation-point-label')?.textContent?.trim() || 'Titik Navigasi';
+                if (title) title.textContent = name;
+                if (gpsBtn) {
+                    gpsBtn.style.display = 'inline-flex';
+                    gpsBtn.onclick = () => openCoordinateMap(selectedNavigationPoint.dataset.id);
+                }
+            } else if (selectedNavigationPath) {
+                bar.style.display = 'flex';
+                if (icon) icon.textContent = '🛣️';
+                if (title) title.textContent = 'Jalur Navigasi Terpilih';
+                if (gpsBtn) gpsBtn.style.display = 'none';
+            } else if (typeof selectedCampusArea !== 'undefined' && selectedCampusArea) {
+                bar.style.display = 'flex';
+                if (icon) icon.textContent = '🌳';
+                if (title) title.textContent = selectedCampusArea.dataset.name ? `Area: ${selectedCampusArea.dataset.name}` : 'Area Kampus Terpilih';
+                if (gpsBtn) gpsBtn.style.display = 'none';
+            } else {
+                bar.style.display = 'none';
+            }
+        }
+
+        document.getElementById('smart-delete-btn')?.addEventListener('click', function () {
+            if (selectedNavigationPoint) {
+                document.getElementById('delete-navigation-point')?.click();
+            } else if (selectedNavigationPath) {
+                document.getElementById('delete-navigation-path')?.click();
+            } else if (typeof selectedCampusArea !== 'undefined' && selectedCampusArea) {
+                document.getElementById('delete-campus-area')?.click();
+            }
+        });
+
+        document.getElementById('cancel-selection-btn')?.addEventListener('click', function () {
+            clearSelections();
+            if (typeof clearCampusAreaSelection === 'function') {
+                clearCampusAreaSelection();
+            }
+            updateContextualBar();
+            setNavigationInfo('Pilihan dibatalkan.');
+        });
+
         function clearSelections() {
-            document.querySelectorAll('.navigation-point.selected, .navigation-path.selected').forEach(item => {
+            document.querySelectorAll('.navigation-point.selected, .navigation-path.selected, .navigation-path-group.selected').forEach(item => {
                 item.classList.remove('selected');
             });
             selectedNavigationPoint = null;
             selectedNavigationPath = null;
+            if (typeof updateContextualBar === 'function') {
+                updateContextualBar();
+            }
+        }
+
+        function selectNavigationPath(pathElement) {
+            if (navigationMode === 'connect') return;
+
+            clearSelections();
+
+            const pathId = pathElement.dataset.id;
+            const group = pathElement.closest('.navigation-path-group');
+            if (group) {
+                group.classList.add('selected');
+            }
+            document.querySelectorAll(`.navigation-path[data-id="${pathId}"]`).forEach(el => {
+                el.classList.add('selected');
+            });
+
+            selectedNavigationPath = pathElement.classList.contains('navigation-path') ?
+                pathElement :
+                (pathElement.querySelector?.('.navigation-path') || pathElement);
+
+            setNavigationInfo('Jalur dipilih (warna merah). Klik "🗑️ Hapus Jalur" untuk menghapus.');
+            if (typeof updateContextualBar === 'function') {
+                updateContextualBar();
+            }
+        }
+
+        function attachNavigationPathEvents(element) {
+            element.addEventListener('click', function (event) {
+                event.stopPropagation();
+                selectNavigationPath(this);
+            });
+            element.addEventListener('pointerdown', function (event) {
+                event.stopPropagation();
+            });
         }
 
         function setNavigationMode(mode, button) {
@@ -1590,53 +2085,95 @@
             }
         }
 
-        /* CLICK CANVAS (TAMBAH TITIK ATAU DESELECT) */
-        navigationCanvas.addEventListener('click', async function (event) {
-            if (event.target.closest('.building-item') || event.target.closest('.navigation-point') || event.target.closest('.navigation-path') || event.target.closest('.campus-area-item')) return;
-
-            if (!navigationMode) {
-                clearSelections();
-                setNavigationInfo('Pilih salah satu modul di atas untuk menambah titik, menghubungkan jalur, atau memilih elemen.');
-                return;
-            }
-
-            if (navigationMode === 'connect') return;
-
-            const rect = navigationCanvas.getBoundingClientRect();
-            const x = ((event.clientX - rect.left) / rect.width) * CANVAS_WIDTH;
-            const y = ((event.clientY - rect.top) / rect.height) * CANVAS_HEIGHT;
-
-            const positionX = clamp(x, 0, CANVAS_WIDTH);
-            const positionY = clamp(y, 0, CANVAS_HEIGHT);
-
-            if (navigationMode === 'campus_entrance') {
-                createNavigationPoint('campus_entrance', 'Pintu Masuk Kampus', positionX, positionY);
-            } else if (navigationMode === 'campus_exit') {
-                createNavigationPoint('campus_exit', 'Pintu Keluar Kampus', positionX, positionY);
-            } else if (navigationMode === 'junction') {
-                createNavigationPoint('junction', 'Persimpangan', positionX, positionY);
-            } else if (navigationMode === 'building_entrance') {
-                if (!selectedBuildingForEntrance) {
-                    alert('Silakan pilih gedung terlebih dahulu.');
+        /* CLICK CANVAS (TAMBAH TITIK ATAU DESELECT)
+         * Koordinat klik dikonversi langsung menggunakan canvas bounding rect (0-1000, 0-600)
+         * sehingga titik selalu presisi tepat di kursor pengguna baik saat zoom maupun pan.
+         */
+        const campusMapOuter = document.getElementById('campus-map-outer');
+        if (campusMapOuter) {
+            campusMapOuter.addEventListener('click', async function (event) {
+                if (window.campusMapWasPanning) {
+                    window.campusMapWasPanning = false;
                     return;
                 }
 
-                const selectedName = buildingEntranceSelect.options[buildingEntranceSelect.selectedIndex].text.trim();
-                const name = `Pintu Masuk ${selectedName}`;
+                // Abaikan klik pada elemen interaktif di atas canvas
+                if (
+                    event.target.closest('.building-item') ||
+                    event.target.closest('.navigation-point') ||
+                    event.target.closest('.campus-area-item') ||
+                    event.target.closest('.campus-zoom-btn') ||
+                    event.target.closest('#campus-map-zoom-controls') ||
+                    event.target.closest('#campus-map-touch-hint') ||
+                    event.target.closest('.navigation-path') ||
+                    event.target.closest('.navigation-path-hit') ||
+                    event.target.closest('.navigation-path-group') ||
+                    event.target.closest('.resize-handle') ||
+                    event.target.closest('.campus-area-resize-handle')
+                ) return;
 
-                createNavigationPoint(
-                    'building_entrance',
-                    name,
-                    positionX,
-                    positionY,
-                    selectedBuildingForEntrance
+                if (!navigationMode) {
+                    clearSelections();
+                    setNavigationInfo('Pilih salah satu modul di atas untuk menambah titik, menghubungkan jalur, atau memilih elemen.');
+                    return;
+                }
+
+                if (navigationMode === 'connect') return;
+
+                // Konversi koordinat klik langsung berdasarkan canvas bounding box
+                const canvasRect = canvas.getBoundingClientRect();
+
+                // Pastikan klik berada di dalam batas kanvas
+                if (
+                    event.clientX < canvasRect.left ||
+                    event.clientX > canvasRect.right ||
+                    event.clientY < canvasRect.top ||
+                    event.clientY > canvasRect.bottom
+                ) {
+                    return;
+                }
+
+                const positionX = clamp(
+                    ((event.clientX - canvasRect.left) / canvasRect.width) * CANVAS_WIDTH,
+                    0,
+                    CANVAS_WIDTH
+                );
+                const positionY = clamp(
+                    ((event.clientY - canvasRect.top) / canvasRect.height) * CANVAS_HEIGHT,
+                    0,
+                    CANVAS_HEIGHT
                 );
 
-                navigationMode = null;
-                clearNavigationButtonActive();
-                setNavigationInfo(`Pintu masuk "${selectedName}" berhasil ditempatkan.`);
-            }
-        });
+                if (navigationMode === 'campus_entrance') {
+                    createNavigationPoint('campus_entrance', 'Pintu Masuk Kampus', positionX, positionY);
+                } else if (navigationMode === 'campus_exit') {
+                    createNavigationPoint('campus_exit', 'Pintu Keluar Kampus', positionX, positionY);
+                } else if (navigationMode === 'junction') {
+                    createNavigationPoint('junction', 'Persimpangan', positionX, positionY);
+                } else if (navigationMode === 'building_entrance') {
+                    if (!selectedBuildingForEntrance) {
+                        alert('Silakan pilih gedung terlebih dahulu.');
+                        return;
+                    }
+
+                    const selectedName = buildingEntranceSelect.options[buildingEntranceSelect.selectedIndex].text.trim();
+                    const doorType = document.getElementById('building-entrance-door-type')?.value || 'Pintu Masuk';
+                    const name = `${doorType} ${selectedName}`;
+
+                    createNavigationPoint(
+                        'building_entrance',
+                        name,
+                        positionX,
+                        positionY,
+                        selectedBuildingForEntrance
+                    );
+
+                    navigationMode = null;
+                    clearNavigationButtonActive();
+                    setNavigationInfo(`"${name}" berhasil ditempatkan.`);
+                }
+            });
+        }
 
         /* NAVIGATION POINT EVENT LISTENERS */
         document.querySelectorAll('.navigation-point').forEach(point => {
@@ -1676,56 +2213,67 @@
                             })
                         }
                     )
-                    .then(response => response.json())
-                    .then(data => {
-                        if (!data.data) {
-                            alert(data.message || 'Gagal membuat jalur.');
-                            return;
-                        }
+                        .then(response => response.json())
+                        .then(data => {
+                            if (!data.data) {
+                                alert(data.message || 'Gagal membuat jalur.');
+                                return;
+                            }
 
-                        const distance = Number(data.data.distance);
+                            const distance = Number(data.data.distance);
 
-                        alert(
-                            'Jalur berhasil dibuat.\n' +
-                            'Jarak: ' + formatNavigationDistance(distance)
-                        );
+                            alert(
+                                'Jalur berhasil dibuat.\n' +
+                                'Jarak: ' + formatNavigationDistance(distance)
+                            );
 
-                        // Garis SVG baru
-                        const svgPaths = document.getElementById('navigation-paths');
-                        if (svgPaths) {
-                            const newLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                            newLine.setAttribute('class', 'navigation-path');
-                            newLine.setAttribute('data-id', data.data.id);
-                            newLine.setAttribute('data-from', data.data.from_point_id);
-                            newLine.setAttribute('data-to', data.data.to_point_id);
-                            newLine.setAttribute('x1', firstPathPoint.dataset.x);
-                            newLine.setAttribute('y1', firstPathPoint.dataset.y);
-                            newLine.setAttribute('x2', secondPathPoint.dataset.x);
-                            newLine.setAttribute('y2', secondPathPoint.dataset.y);
+                            // Garis SVG baru
+                            const svgPaths = document.getElementById('navigation-paths');
+                            if (svgPaths) {
+                                const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                                group.setAttribute('class', 'navigation-path-group');
+                                group.setAttribute('data-id', data.data.id);
 
-                            newLine.addEventListener('click', function (e) {
-                                e.stopPropagation();
-                                if (navigationMode === 'connect') return;
-                                clearSelections();
-                                this.classList.add('selected');
-                                selectedNavigationPath = this;
-                                setNavigationInfo('Jalur dipilih. Klik "Hapus Jalur" untuk menghapus.');
-                            });
+                                const hitLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                                hitLine.setAttribute('class', 'navigation-path-hit');
+                                hitLine.setAttribute('data-id', data.data.id);
+                                hitLine.setAttribute('data-from', data.data.from_point_id);
+                                hitLine.setAttribute('data-to', data.data.to_point_id);
+                                hitLine.setAttribute('x1', firstPathPoint.dataset.x);
+                                hitLine.setAttribute('y1', firstPathPoint.dataset.y);
+                                hitLine.setAttribute('x2', secondPathPoint.dataset.x);
+                                hitLine.setAttribute('y2', secondPathPoint.dataset.y);
 
-                            svgPaths.appendChild(newLine);
-                        }
+                                const newLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                                newLine.setAttribute('class', 'navigation-path');
+                                newLine.setAttribute('data-id', data.data.id);
+                                newLine.setAttribute('data-from', data.data.from_point_id);
+                                newLine.setAttribute('data-to', data.data.to_point_id);
+                                newLine.setAttribute('x1', firstPathPoint.dataset.x);
+                                newLine.setAttribute('y1', firstPathPoint.dataset.y);
+                                newLine.setAttribute('x2', secondPathPoint.dataset.x);
+                                newLine.setAttribute('y2', secondPathPoint.dataset.y);
 
-                        // Reset alur pemilihan path
-                        clearSelections();
-                        firstPathPoint = null;
-                        navigationMode = null;
-                        clearNavigationButtonActive();
-                        setNavigationInfo('Jalur berhasil dibuat.');
-                    })
-                    .catch(error => {
-                        console.error(error);
-                        alert('Terjadi kesalahan saat membuat jalur.');
-                    });
+                                group.appendChild(hitLine);
+                                group.appendChild(newLine);
+                                svgPaths.appendChild(group);
+
+                                attachNavigationPathEvents(group);
+                                attachNavigationPathEvents(hitLine);
+                                attachNavigationPathEvents(newLine);
+                            }
+
+                            // Reset alur pemilihan path
+                            clearSelections();
+                            firstPathPoint = null;
+                            navigationMode = null;
+                            clearNavigationButtonActive();
+                            setNavigationInfo('Jalur berhasil dibuat.');
+                        })
+                        .catch(error => {
+                            console.error(error);
+                            alert('Terjadi kesalahan saat membuat jalur.');
+                        });
 
                     return;
                 }
@@ -1736,6 +2284,9 @@
 
                 const pointName = point.querySelector('.navigation-point-label')?.textContent?.trim() || 'Titik navigasi';
                 setNavigationInfo(`Titik "${pointName}" dipilih. Klik "Hapus Titik" untuk menghapus.`);
+                if (typeof updateContextualBar === 'function') {
+                    updateContextualBar();
+                }
             });
 
             /* DRAGGING POINTS */
@@ -1745,12 +2296,12 @@
                 event.stopPropagation();
 
                 draggingNavigationPoint = point;
-                const rect = navigationCanvas.getBoundingClientRect();
+                const canvasRect = canvas.getBoundingClientRect();
                 const currentX = parseFloat(point.dataset.x) || 0;
                 const currentY = parseFloat(point.dataset.y) || 0;
 
-                const mouseX = ((event.clientX - rect.left) / rect.width) * CANVAS_WIDTH;
-                const mouseY = ((event.clientY - rect.top) / rect.height) * CANVAS_HEIGHT;
+                const mouseX = ((event.clientX - canvasRect.left) / canvasRect.width) * CANVAS_WIDTH;
+                const mouseY = ((event.clientY - canvasRect.top) / canvasRect.height) * CANVAS_HEIGHT;
 
                 navigationDragOffsetX = currentX - mouseX;
                 navigationDragOffsetY = currentY - mouseY;
@@ -1761,12 +2312,10 @@
             point.addEventListener('pointermove', function (event) {
                 if (!draggingNavigationPoint || draggingNavigationPoint !== point) return;
 
-                const rect = navigationCanvas.getBoundingClientRect();
-                let x = ((event.clientX - rect.left) / rect.width) * CANVAS_WIDTH;
-                let y = ((event.clientY - rect.top) / rect.height) * CANVAS_HEIGHT;
+                const canvasRect = canvas.getBoundingClientRect();
 
-                x += navigationDragOffsetX;
-                y += navigationDragOffsetY;
+                let x = (((event.clientX - canvasRect.left) / canvasRect.width) * CANVAS_WIDTH) + navigationDragOffsetX;
+                let y = (((event.clientY - canvasRect.top) / canvasRect.height) * CANVAS_HEIGHT) + navigationDragOffsetY;
 
                 x = clamp(x, 0, CANVAS_WIDTH);
                 y = clamp(y, 0, CANVAS_HEIGHT);
@@ -1778,7 +2327,14 @@
                 updateNavigationPaths();
             });
 
-            point.addEventListener('pointerup', function () {
+            point.addEventListener('pointerup', function (event) {
+                if (draggingNavigationPoint === point) {
+                    draggingNavigationPoint = null;
+                    try { point.releasePointerCapture(event.pointerId); } catch (_) { }
+                }
+            });
+
+            point.addEventListener('pointercancel', function () {
                 draggingNavigationPoint = null;
             });
         });
@@ -1797,17 +2353,8 @@
         });
 
         /* NAVIGATION PATH EVENT LISTENERS (SELEKSI JALUR) */
-        document.querySelectorAll('.navigation-path').forEach(path => {
-            path.addEventListener('click', function (event) {
-                event.stopPropagation();
-                if (navigationMode === 'connect') return;
-
-                clearSelections();
-                this.classList.add('selected');
-                selectedNavigationPath = this;
-
-                setNavigationInfo('Jalur dipilih. Klik "Hapus Jalur" untuk menghapus.');
-            });
+        document.querySelectorAll('.navigation-path-group, .navigation-path, .navigation-path-hit').forEach(el => {
+            attachNavigationPathEvents(el);
         });
 
         /* SIMPAN POSISI TITIK NAVIGASI */
@@ -1861,7 +2408,8 @@
             if (!confirmed) return;
 
             try {
-                const response = await fetch(`{{ url('/admin/navigation-points') }}/${pointId}`, {
+                const deleteUrl = "{{ route('navigation-points.destroy', ':id') }}".replace(':id', pointId);
+                const response = await fetch(deleteUrl, {
                     method: 'DELETE',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
@@ -1892,7 +2440,8 @@
             if (!confirmed) return;
 
             try {
-                const response = await fetch(`{{ url('/admin/navigation-paths') }}/${pathId}`, {
+                const deletePathUrl = "{{ route('navigation-paths.destroy', ':id') }}".replace(':id', pathId);
+                const response = await fetch(deletePathUrl, {
                     method: 'DELETE',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
@@ -2049,7 +2598,8 @@
             }
 
             try {
-                const response = await fetch(`/admin/navigation-points/${selectedNavigationPointId}/panorama`, {
+                const uploadPanoramaUrl = "{{ route('navigation-points.panorama.update', ':id') }}".replace(':id', selectedNavigationPointId);
+                const response = await fetch(uploadPanoramaUrl, {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': csrfToken,
@@ -2106,7 +2656,8 @@
             const csrfToken = tokenElem ? (tokenElem.value || tokenElem.getAttribute('content')) : '';
 
             try {
-                const response = await fetch(`/admin/navigation-points/${selectedNavigationPointId}/panorama`, {
+                const deletePanoramaUrl = "{{ route('navigation-points.panorama.destroy', ':id') }}".replace(':id', selectedNavigationPointId);
+                const response = await fetch(deletePanoramaUrl, {
                     method: 'DELETE',
                     headers: {
                         'X-CSRF-TOKEN': csrfToken,
@@ -2273,13 +2824,13 @@
 
             const url =
                 "{{ route(
-                    'locations.navigation-points.coordinates.update',
-                    [
-                        'location' => $location->id,
-                        'navigationPoint' => '__POINT__'
-                    ]
-                ) }}"
-                .replace('__POINT__', pointId);
+    'locations.navigation-points.coordinates.update',
+    [
+        'location' => $location->id,
+        'navigationPoint' => '__POINT__'
+    ]
+) }}"
+                    .replace('__POINT__', pointId);
 
             fetch(url, {
                 method: 'POST',
@@ -2299,53 +2850,53 @@
                 })
             })
 
-            .then(async response => {
-                const data = await response.json();
+                .then(async response => {
+                    const data = await response.json();
 
-                if (!response.ok) {
-                    throw new Error(
+                    if (!response.ok) {
+                        throw new Error(
+                            data.message ||
+                            'Gagal menyimpan koordinat.'
+                        );
+                    }
+
+                    return data;
+                })
+
+                .then(data => {
+                    const pointElement =
+                        document.querySelector(
+                            `.navigation-point[data-id="${pointId}"]`
+                        );
+
+                    if (pointElement) {
+                        pointElement.dataset.latitude =
+                            data.data.latitude;
+
+                        pointElement.dataset.longitude =
+                            data.data.longitude;
+
+                        pointElement.classList.add(
+                            'has-coordinates'
+                        );
+                    }
+
+                    alert(
                         data.message ||
+                        'Koordinat berhasil disimpan.'
+                    );
+
+                    closeCoordinateMap();
+                })
+
+                .catch(error => {
+                    console.error(error);
+
+                    alert(
+                        error.message ||
                         'Gagal menyimpan koordinat.'
                     );
-                }
-
-                return data;
-            })
-
-            .then(data => {
-                const pointElement =
-                    document.querySelector(
-                        `.navigation-point[data-id="${pointId}"]`
-                    );
-
-                if (pointElement) {
-                    pointElement.dataset.latitude =
-                        data.data.latitude;
-
-                    pointElement.dataset.longitude =
-                        data.data.longitude;
-
-                    pointElement.classList.add(
-                        'has-coordinates'
-                    );
-                }
-
-                alert(
-                    data.message ||
-                    'Koordinat berhasil disimpan.'
-                );
-
-                closeCoordinateMap();
-            })
-
-            .catch(error => {
-                console.error(error);
-
-                alert(
-                    error.message ||
-                    'Gagal menyimpan koordinat.'
-                );
-            });
+                });
         }
 
         function escapeHtmlAdmin(value) {
@@ -2360,272 +2911,291 @@
         }
 
         // Inisialisasi awal koordinat garis SVG jalur
-        updateNavigationPaths(); 
+        updateNavigationPaths();
         /* =========================================================
    CAMPUS AREA SYSTEM
    Parkiran / Taman / Lapangan / Area Terbuka
    ========================================================= */
 
-const CAMPUS_AREA_CANVAS_WIDTH = 1000;
-const CAMPUS_AREA_CANVAS_HEIGHT = 600;
+        const CAMPUS_AREA_CANVAS_WIDTH = 1000;
+        const CAMPUS_AREA_CANVAS_HEIGHT = 600;
 
-let selectedCampusArea = null;
-let draggingCampusArea = null;
-let resizingCampusArea = null;
+        let selectedCampusArea = null;
+        let draggingCampusArea = null;
+        let resizingCampusArea = null;
+        let rotatingCampusArea = null;
 
-let campusAreaDragOffsetX = 0;
-let campusAreaDragOffsetY = 0;
+        let campusAreaDragOffsetX = 0;
+        let campusAreaDragOffsetY = 0;
 
-let campusAreaResizeStartX = 0;
-let campusAreaResizeStartY = 0;
-let campusAreaResizeStartWidth = 0;
-let campusAreaResizeStartHeight = 0;
-
-
-/* ---------------------------------------------------------
-   ELEMENT
---------------------------------------------------------- */
-
-const campusMap = document.getElementById('campus-map');
-
-const addCampusAreaButton =
-    document.getElementById('add-campus-area');
-
-const saveCampusAreasButton =
-    document.getElementById('save-campus-areas');
-
-const deleteCampusAreaButton =
-    document.getElementById('delete-campus-area');
-
-const campusAreaTypeSelect =
-    document.getElementById('campus-area-type');
+        let campusAreaResizeStartX = 0;
+        let campusAreaResizeStartY = 0;
+        let campusAreaResizeStartWidth = 0;
+        let campusAreaResizeStartHeight = 0;
 
 
-/* ---------------------------------------------------------
-   ICON
---------------------------------------------------------- */
+        /* ---------------------------------------------------------
+           ELEMENT
+        --------------------------------------------------------- */
 
-function getCampusAreaIcon(type)
-{
-    switch (type) {
-        case 'parking':
-            return '🅿️';
+        const campusMap = document.getElementById('campus-map');
 
-        case 'garden':
-            return '🌳';
+        const addCampusAreaButton =
+            document.getElementById('add-campus-area');
 
-        case 'field':
-            return '⚽';
+        const saveCampusAreasButton =
+            document.getElementById('save-campus-areas');
 
-        case 'open_area':
-            return '⬜';
+        const deleteCampusAreaButton =
+            document.getElementById('delete-campus-area');
 
-        default:
-            return '📍';
-    }
-}
+        const campusAreaTypeSelect =
+            document.getElementById('campus-area-type');
 
 
-/* ---------------------------------------------------------
-   UPDATE STYLE
---------------------------------------------------------- */
+        /* ---------------------------------------------------------
+           ICON
+        --------------------------------------------------------- */
 
-function updateCampusAreaStyle(area)
-{
-    const x = parseFloat(area.dataset.x) || 0;
-    const y = parseFloat(area.dataset.y) || 0;
-    const width = parseFloat(area.dataset.width) || 200;
-    const height = parseFloat(area.dataset.height) || 100;
+        function getCampusAreaIcon(type) {
+            switch (type) {
+                case 'parking':
+                    return '🅿️';
 
-    area.style.left =
-        ((x / CAMPUS_AREA_CANVAS_WIDTH) * 100) + '%';
+                case 'garden':
+                    return '🌳';
 
-    area.style.top =
-        ((y / CAMPUS_AREA_CANVAS_HEIGHT) * 100) + '%';
+                case 'field':
+                    return '⚽';
 
-    area.style.width =
-        ((width / CAMPUS_AREA_CANVAS_WIDTH) * 100) + '%';
+                case 'open_area':
+                    return '⬜';
 
-    area.style.height =
-        ((height / CAMPUS_AREA_CANVAS_HEIGHT) * 100) + '%';
-}
-
-
-/* ---------------------------------------------------------
-   CLEAR SELECTION
---------------------------------------------------------- */
-
-function clearCampusAreaSelection()
-{
-    document
-        .querySelectorAll('.campus-area-item.selected')
-        .forEach(area => {
-            area.classList.remove('selected');
-        });
-
-    selectedCampusArea = null;
-}
-
-
-/* ---------------------------------------------------------
-   SELECT AREA
---------------------------------------------------------- */
-
-function selectCampusArea(area)
-{
-    clearCampusAreaSelection();
-
-    area.classList.add('selected');
-
-    selectedCampusArea = area;
-}
-
-
-/* ---------------------------------------------------------
-   CREATE AREA
---------------------------------------------------------- */
-
-if (addCampusAreaButton) {
-
-    addCampusAreaButton.addEventListener('click', async function () {
-
-        const type =
-            campusAreaTypeSelect?.value || 'parking';
-
-        const typeName =
-            campusAreaTypeSelect?.options[
-                campusAreaTypeSelect.selectedIndex
-            ]?.text || 'Area Kampus';
-
-        const name =
-            prompt(
-                `Masukkan nama untuk ${typeName}:`,
-                type === 'parking'
-                    ? 'Parkiran'
-                    : type === 'garden'
-                        ? 'Taman'
-                        : type === 'field'
-                            ? 'Lapangan'
-                            : 'Area Kampus'
-            );
-
-        if (!name || !name.trim()) {
-            return;
-        }
-
-        /*
-         * Posisi awal area.
-         * Kita tempatkan di tengah canvas.
-         */
-        const positionX = 350;
-        const positionY = 200;
-
-        const width = 250;
-        const height = 120;
-
-        try {
-
-            const response = await fetch(
-                "{{ route('locations.campus-areas.store', $location) }}",
-                {
-                    method: 'POST',
-
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-
-                        'X-CSRF-TOKEN':
-                            document
-                                .querySelector(
-                                    'meta[name="csrf-token"]'
-                                )
-                                .getAttribute('content'),
-                    },
-
-                    body: JSON.stringify({
-                        name: name.trim(),
-                        type: type,
-
-                        position_x: positionX,
-                        position_y: positionY,
-
-                        width: width,
-                        height: height,
-
-                        status: true
-                    })
-                }
-            );
-
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    result.message ||
-                    'Gagal membuat area kampus.'
-                );
+                default:
+                    return '📍';
             }
-
-            const area = result.data;
-
-            createCampusAreaElement(area);
-
-            alert(
-                `Area "${area.name}" berhasil dibuat.`
-            );
-
-        } catch (error) {
-
-            console.error(error);
-
-            alert(
-                error.message ||
-                'Terjadi kesalahan saat membuat area.'
-            );
         }
-    });
-}
 
 
-/* ---------------------------------------------------------
-   CREATE HTML ELEMENT
---------------------------------------------------------- */
+        /* ---------------------------------------------------------
+           UPDATE STYLE
+        --------------------------------------------------------- */
 
-function createCampusAreaElement(area)
-{
-    if (!campusMap) return;
+        function updateCampusAreaStyle(area) {
+            const x = parseFloat(area.dataset.x) || 0;
+            const y = parseFloat(area.dataset.y) || 0;
+            const width = parseFloat(area.dataset.width) || 200;
+            const height = parseFloat(area.dataset.height) || 100;
+            const rotation = parseFloat(area.dataset.rotation) || 0;
 
-    const element =
-        document.createElement('div');
+            area.style.left =
+                ((x / CAMPUS_AREA_CANVAS_WIDTH) * 100) + '%';
 
-    element.className =
-        'campus-area-item';
+            area.style.top =
+                ((y / CAMPUS_AREA_CANVAS_HEIGHT) * 100) + '%';
 
-    element.dataset.id =
-        area.id;
+            area.style.width =
+                ((width / CAMPUS_AREA_CANVAS_WIDTH) * 100) + '%';
 
-    element.dataset.type =
-        area.type;
+            area.style.height =
+                ((height / CAMPUS_AREA_CANVAS_HEIGHT) * 100) + '%';
 
-    element.dataset.name =
-        area.name;
+            area.style.transform =
+                `rotate(${rotation}deg)`;
 
-    element.dataset.x =
-        area.position_x;
+            area.style.transformOrigin =
+                'center center';
 
-    element.dataset.y =
-        area.position_y;
+            const badge = area.querySelector('.rotation-badge');
+            if (badge) {
+                badge.textContent = Math.round(rotation) + '°';
+            }
+        }
 
-    element.dataset.width =
-        area.width;
 
-    element.dataset.height =
-        area.height;
+        /* ---------------------------------------------------------
+           CLEAR SELECTION
+        --------------------------------------------------------- */
 
-    element.title =
-        area.name;
+        function clearCampusAreaSelection() {
+            document
+                .querySelectorAll('.campus-area-item.selected')
+                .forEach(area => {
+                    area.classList.remove('selected');
+                });
 
-    element.innerHTML = `
+            selectedCampusArea = null;
+
+            if (typeof updateContextualBar === 'function') {
+                updateContextualBar();
+            }
+        }
+
+
+        /* ---------------------------------------------------------
+           SELECT AREA
+        --------------------------------------------------------- */
+
+        function selectCampusArea(area) {
+            clearCampusAreaSelection();
+
+            area.classList.add('selected');
+
+            selectedCampusArea = area;
+
+            if (typeof updateContextualBar === 'function') {
+                updateContextualBar();
+            }
+        }
+
+
+        /* ---------------------------------------------------------
+           CREATE AREA
+        --------------------------------------------------------- */
+
+        if (addCampusAreaButton) {
+
+            addCampusAreaButton.addEventListener('click', async function () {
+
+                const type =
+                    campusAreaTypeSelect?.value || 'parking';
+
+                const typeName =
+                    campusAreaTypeSelect?.options[
+                        campusAreaTypeSelect.selectedIndex
+                    ]?.text || 'Area Kampus';
+
+                const name =
+                    prompt(
+                        `Masukkan nama untuk ${typeName}:`,
+                        type === 'parking'
+                            ? 'Parkiran'
+                            : type === 'garden'
+                                ? 'Taman'
+                                : type === 'field'
+                                    ? 'Lapangan'
+                                    : 'Area Kampus'
+                    );
+
+                if (!name || !name.trim()) {
+                    return;
+                }
+
+                /*
+                 * Posisi awal area.
+                 * Kita tempatkan di tengah canvas.
+                 */
+                const positionX = 350;
+                const positionY = 200;
+
+                const width = 250;
+                const height = 120;
+
+                try {
+
+                    const response = await fetch(
+                        "{{ route('locations.campus-areas.store', $location) }}",
+                        {
+                            method: 'POST',
+
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+
+                                'X-CSRF-TOKEN':
+                                    document
+                                        .querySelector(
+                                            'meta[name="csrf-token"]'
+                                        )
+                                        .getAttribute('content'),
+                            },
+
+                            body: JSON.stringify({
+                                name: name.trim(),
+                                type: type,
+
+                                position_x: positionX,
+                                position_y: positionY,
+
+                                width: width,
+                                height: height,
+
+                                status: true
+                            })
+                        }
+                    );
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            result.message ||
+                            'Gagal membuat area kampus.'
+                        );
+                    }
+
+                    const area = result.data;
+
+                    createCampusAreaElement(area);
+
+                    alert(
+                        `Area "${area.name}" berhasil dibuat.`
+                    );
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    alert(
+                        error.message ||
+                        'Terjadi kesalahan saat membuat area.'
+                    );
+                }
+            });
+        }
+
+
+        /* ---------------------------------------------------------
+           CREATE HTML ELEMENT
+        --------------------------------------------------------- */
+
+        function createCampusAreaElement(area) {
+            if (!campusMap) return;
+
+            const element =
+                document.createElement('div');
+
+            element.className =
+                'campus-area-item';
+
+            element.dataset.id =
+                area.id;
+
+            element.dataset.type =
+                area.type;
+
+            element.dataset.name =
+                area.name;
+
+            element.dataset.x =
+                area.position_x;
+
+            element.dataset.y =
+                area.position_y;
+
+            element.dataset.width =
+                area.width;
+
+            element.dataset.height =
+                area.height;
+
+            element.dataset.rotation =
+                area.rotation ?? 0;
+
+            element.title =
+                area.name;
+
+            element.innerHTML = `
         <div>
             <span class="campus-area-type">
                 ${getCampusAreaIcon(area.type)}
@@ -2637,266 +3207,135 @@ function createCampusAreaElement(area)
         </div>
 
         <span class="campus-area-resize-handle"></span>
+        <span class="rotate-handle" title="Tarik untuk memutar sudut (klik 2x untuk reset ke 0°)"></span>
+        <span class="rotation-badge">${Math.round(area.rotation || 0)}°</span>
     `;
 
-    campusMap.appendChild(element);
+            campusMap.appendChild(element);
 
-    updateCampusAreaStyle(element);
+            updateCampusAreaStyle(element);
 
-    initializeCampusAreaEvents(element);
-}
-
-
-/* ---------------------------------------------------------
-   ESCAPE HTML
---------------------------------------------------------- */
-
-function escapeCampusAreaHtml(text)
-{
-    const div =
-        document.createElement('div');
-
-    div.textContent = text;
-
-    return div.innerHTML;
-}
-
-
-/* ---------------------------------------------------------
-   INITIALIZE EXISTING AREAS
---------------------------------------------------------- */
-
-document
-    .querySelectorAll('.campus-area-item')
-    .forEach(area => {
-
-        updateCampusAreaStyle(area);
-
-        initializeCampusAreaEvents(area);
-    });
-
-
-/* ---------------------------------------------------------
-   AREA EVENTS
---------------------------------------------------------- */
-
-function initializeCampusAreaEvents(area)
-{
-    if (area.dataset.initialized === 'true') {
-        return;
-    }
-
-    area.dataset.initialized = 'true';
-
-
-    /* ---------------------------------------------
-       CLICK
-    --------------------------------------------- */
-
-    area.addEventListener('click', function(event) {
-
-        event.stopPropagation();
-
-        selectCampusArea(area);
-    });
-
-
-    /* ---------------------------------------------
-       POINTER DOWN
-    --------------------------------------------- */
-
-    area.addEventListener('pointerdown', function(event) {
-
-        /*
-         * Jika klik resize handle,
-         * jangan menjalankan drag.
-         */
-
-        if (
-            event.target.closest(
-                '.campus-area-resize-handle'
-            )
-        ) {
-            return;
+            initializeCampusAreaEvents(element);
         }
 
-        event.preventDefault();
-        event.stopPropagation();
 
-        selectCampusArea(area);
+        /* ---------------------------------------------------------
+           ESCAPE HTML
+        --------------------------------------------------------- */
 
-        draggingCampusArea = area;
+        function escapeCampusAreaHtml(text) {
+            const div =
+                document.createElement('div');
 
-        const rect =
-            campusMap.getBoundingClientRect();
+            div.textContent = text;
 
-        const scaleX =
-            CAMPUS_AREA_CANVAS_WIDTH /
-            rect.width;
-
-        const scaleY =
-            CAMPUS_AREA_CANVAS_HEIGHT /
-            rect.height;
-
-        const areaX =
-            parseFloat(area.dataset.x) || 0;
-
-        const areaY =
-            parseFloat(area.dataset.y) || 0;
-
-        campusAreaDragOffsetX =
-            ((event.clientX - rect.left) * scaleX)
-            - areaX;
-
-        campusAreaDragOffsetY =
-            ((event.clientY - rect.top) * scaleY)
-            - areaY;
-
-        area.setPointerCapture(event.pointerId);
-    });
-
-
-    /* ---------------------------------------------
-       POINTER MOVE
-    --------------------------------------------- */
-
-    area.addEventListener('pointermove', function(event) {
-
-        if (draggingCampusArea !== area) {
-            return;
+            return div.innerHTML;
         }
 
-        const rect =
-            campusMap.getBoundingClientRect();
 
-        const scaleX =
-            CAMPUS_AREA_CANVAS_WIDTH /
-            rect.width;
+        /* ---------------------------------------------------------
+           INITIALIZE EXISTING AREAS
+        --------------------------------------------------------- */
 
-        const scaleY =
-            CAMPUS_AREA_CANVAS_HEIGHT /
-            rect.height;
+        document
+            .querySelectorAll('.campus-area-item')
+            .forEach(area => {
 
-        let x =
-            ((event.clientX - rect.left) * scaleX)
-            - campusAreaDragOffsetX;
+                updateCampusAreaStyle(area);
 
-        let y =
-            ((event.clientY - rect.top) * scaleY)
-            - campusAreaDragOffsetY;
-
-        const width =
-            parseFloat(area.dataset.width) || 200;
-
-        const height =
-            parseFloat(area.dataset.height) || 100;
-
-        /*
-         * Jangan keluar dari canvas.
-         */
-
-        x = Math.max(
-            0,
-            Math.min(
-                x,
-                CAMPUS_AREA_CANVAS_WIDTH - width
-            )
-        );
-
-        y = Math.max(
-            0,
-            Math.min(
-                y,
-                CAMPUS_AREA_CANVAS_HEIGHT - height
-            )
-        );
-
-        area.dataset.x =
-            x.toFixed(2);
-
-        area.dataset.y =
-            y.toFixed(2);
-
-        updateCampusAreaStyle(area);
-    });
+                initializeCampusAreaEvents(area);
+            });
 
 
-    /* ---------------------------------------------
-       POINTER UP
-    --------------------------------------------- */
+        /* ---------------------------------------------------------
+           AREA EVENTS
+        --------------------------------------------------------- */
 
-    area.addEventListener('pointerup', function() {
+        function initializeCampusAreaEvents(area) {
+            if (area.dataset.initialized === 'true') {
+                return;
+            }
 
-        if (draggingCampusArea === area) {
-            draggingCampusArea = null;
-        }
-
-        if (resizingCampusArea === area) {
-            resizingCampusArea = null;
-        }
-    });
+            area.dataset.initialized = 'true';
 
 
-    area.addEventListener('pointercancel', function() {
+            /* ---------------------------------------------
+               CLICK
+            --------------------------------------------- */
 
-        if (draggingCampusArea === area) {
-            draggingCampusArea = null;
-        }
+            area.addEventListener('click', function (event) {
 
-        if (resizingCampusArea === area) {
-            resizingCampusArea = null;
-        }
-    });
+                event.stopPropagation();
+
+                selectCampusArea(area);
+            });
 
 
-    /* ---------------------------------------------
-       RESIZE HANDLE
-    --------------------------------------------- */
+            /* ---------------------------------------------
+               POINTER DOWN
+            --------------------------------------------- */
 
-    const resizeHandle =
-        area.querySelector(
-            '.campus-area-resize-handle'
-        );
+            area.addEventListener('pointerdown', function (event) {
 
-    if (resizeHandle) {
+                /*
+                 * Jika klik resize handle,
+                 * jangan menjalankan drag.
+                 */
 
-        resizeHandle.addEventListener(
-            'pointerdown',
-            function(event) {
+                if (
+                    event.target.closest(
+                        '.campus-area-resize-handle'
+                    ) ||
+                    event.target.closest(
+                        '.rotate-handle'
+                    )
+                ) {
+                    return;
+                }
 
                 event.preventDefault();
                 event.stopPropagation();
 
                 selectCampusArea(area);
 
-                resizingCampusArea = area;
+                draggingCampusArea = area;
 
-                campusAreaResizeStartX =
-                    event.clientX;
+                const rect =
+                    campusMap.getBoundingClientRect();
 
-                campusAreaResizeStartY =
-                    event.clientY;
+                const scaleX =
+                    CAMPUS_AREA_CANVAS_WIDTH /
+                    rect.width;
 
-                campusAreaResizeStartWidth =
-                    parseFloat(area.dataset.width)
-                    || 200;
+                const scaleY =
+                    CAMPUS_AREA_CANVAS_HEIGHT /
+                    rect.height;
 
-                campusAreaResizeStartHeight =
-                    parseFloat(area.dataset.height)
-                    || 100;
+                const areaX =
+                    parseFloat(area.dataset.x) || 0;
 
-                resizeHandle.setPointerCapture(
-                    event.pointerId
-                );
-            }
-        );
+                const areaY =
+                    parseFloat(area.dataset.y) || 0;
+
+                campusAreaDragOffsetX =
+                    ((event.clientX - rect.left) * scaleX)
+                    - areaX;
+
+                campusAreaDragOffsetY =
+                    ((event.clientY - rect.top) * scaleY)
+                    - areaY;
+
+                area.setPointerCapture(event.pointerId);
+            });
 
 
-        resizeHandle.addEventListener(
-            'pointermove',
-            function(event) {
+            /* ---------------------------------------------
+               POINTER MOVE
+            --------------------------------------------- */
 
-                if (resizingCampusArea !== area) {
+            area.addEventListener('pointermove', function (event) {
+
+                if (draggingCampusArea !== area) {
                     return;
                 }
 
@@ -2911,316 +3350,720 @@ function initializeCampusAreaEvents(area)
                     CAMPUS_AREA_CANVAS_HEIGHT /
                     rect.height;
 
-                const deltaX =
-                    (event.clientX -
-                        campusAreaResizeStartX)
-                    * scaleX;
+                let x =
+                    ((event.clientX - rect.left) * scaleX)
+                    - campusAreaDragOffsetX;
 
-                const deltaY =
-                    (event.clientY -
-                        campusAreaResizeStartY)
-                    * scaleY;
+                let y =
+                    ((event.clientY - rect.top) * scaleY)
+                    - campusAreaDragOffsetY;
 
-                const x =
-                    parseFloat(area.dataset.x)
-                    || 0;
+                const width =
+                    parseFloat(area.dataset.width) || 200;
 
-                const y =
-                    parseFloat(area.dataset.y)
-                    || 0;
-
-                let newWidth =
-                    campusAreaResizeStartWidth +
-                    deltaX;
-
-                let newHeight =
-                    campusAreaResizeStartHeight +
-                    deltaY;
+                const height =
+                    parseFloat(area.dataset.height) || 100;
 
                 /*
-                 * Ukuran minimum.
+                 * Jangan keluar dari canvas.
                  */
 
-                newWidth =
-                    Math.max(50, newWidth);
-
-                newHeight =
-                    Math.max(50, newHeight);
-
-                /*
-                 * Jangan keluar canvas.
-                 */
-
-                newWidth =
+                x = Math.max(
+                    0,
                     Math.min(
-                        newWidth,
-                        CAMPUS_AREA_CANVAS_WIDTH - x
-                    );
+                        x,
+                        CAMPUS_AREA_CANVAS_WIDTH - width
+                    )
+                );
 
-                newHeight =
+                y = Math.max(
+                    0,
                     Math.min(
-                        newHeight,
-                        CAMPUS_AREA_CANVAS_HEIGHT - y
-                    );
+                        y,
+                        CAMPUS_AREA_CANVAS_HEIGHT - height
+                    )
+                );
 
-                area.dataset.width =
-                    newWidth.toFixed(2);
+                area.dataset.x =
+                    x.toFixed(2);
 
-                area.dataset.height =
-                    newHeight.toFixed(2);
+                area.dataset.y =
+                    y.toFixed(2);
 
                 updateCampusAreaStyle(area);
-            }
-        );
+            });
 
 
-        resizeHandle.addEventListener(
-            'pointerup',
-            function() {
+            /* ---------------------------------------------
+               POINTER UP
+            --------------------------------------------- */
+
+            area.addEventListener('pointerup', function () {
+
+                if (draggingCampusArea === area) {
+                    draggingCampusArea = null;
+                }
 
                 if (resizingCampusArea === area) {
                     resizingCampusArea = null;
                 }
-            }
-        );
+            });
 
 
-        resizeHandle.addEventListener(
-            'pointercancel',
-            function() {
+            area.addEventListener('pointercancel', function () {
 
-                resizingCampusArea = null;
-            }
-        );
-    }
-}
-
-
-/* ---------------------------------------------------------
-   SAVE AREA POSITIONS
---------------------------------------------------------- */
-
-if (saveCampusAreasButton) {
-
-    saveCampusAreasButton.addEventListener(
-        'click',
-        async function() {
-
-            const areas =
-                Array.from(
-                    document.querySelectorAll(
-                        '.campus-area-item'
-                    )
-                ).map(area => ({
-                    id: parseInt(area.dataset.id),
-
-                    position_x:
-                        parseFloat(area.dataset.x) || 0,
-
-                    position_y:
-                        parseFloat(area.dataset.y) || 0,
-
-                    width:
-                        parseFloat(area.dataset.width)
-                        || 200,
-
-                    height:
-                        parseFloat(area.dataset.height)
-                        || 100,
-                }));
-
-
-            if (areas.length === 0) {
-
-                alert(
-                    'Belum ada area kampus.'
-                );
-
-                return;
-            }
-
-
-            saveCampusAreasButton.disabled = true;
-
-            const originalText =
-                saveCampusAreasButton.innerText;
-
-            saveCampusAreasButton.innerText =
-                '⏳ Menyimpan...';
-
-
-            try {
-
-                const response =
-                    await fetch(
-                        "{{ route('locations.campus-areas.positions', $location) }}",
-                        {
-                            method: 'POST',
-
-                            headers: {
-                                'Content-Type':
-                                    'application/json',
-
-                                'Accept':
-                                    'application/json',
-
-                                'X-CSRF-TOKEN':
-                                    document
-                                        .querySelector(
-                                            'meta[name="csrf-token"]'
-                                        )
-                                        .getAttribute(
-                                            'content'
-                                        ),
-                            },
-
-                            body: JSON.stringify({
-                                areas: areas
-                            })
-                        }
-                    );
-
-
-                const result =
-                    await response.json();
-
-
-                if (!response.ok) {
-
-                    throw new Error(
-                        result.message ||
-                        'Gagal menyimpan area.'
-                    );
+                if (draggingCampusArea === area) {
+                    draggingCampusArea = null;
                 }
 
-
-                alert(
-                    result.message ||
-                    'Posisi dan ukuran area berhasil disimpan.'
-                );
-
-            } catch (error) {
-
-                console.error(error);
-
-                alert(
-                    error.message ||
-                    'Terjadi kesalahan saat menyimpan area.'
-                );
-
-            } finally {
-
-                saveCampusAreasButton.disabled =
-                    false;
-
-                saveCampusAreasButton.innerText =
-                    originalText;
-            }
-        }
-    );
-}
-
-
-/* ---------------------------------------------------------
-   DELETE AREA
---------------------------------------------------------- */
-
-if (deleteCampusAreaButton) {
-
-    deleteCampusAreaButton.addEventListener(
-        'click',
-        async function() {
-
-            if (!selectedCampusArea) {
-
-                alert(
-                    'Silakan pilih area yang ingin dihapus.'
-                );
-
-                return;
-            }
-
-
-            const areaId =
-                selectedCampusArea.dataset.id;
-
-            const areaName =
-                selectedCampusArea.dataset.name
-                || 'Area kampus';
-
-
-            const confirmed =
-                confirm(
-                    `Yakin ingin menghapus "${areaName}"?`
-                );
-
-
-            if (!confirmed) {
-                return;
-            }
-
-
-            try {
-
-                const response =
-                    await fetch(
-                        `/admin/locations/{{ $location->id }}/campus-areas/${areaId}`,
-                        {
-                            method: 'DELETE',
-
-                            headers: {
-                                'X-CSRF-TOKEN':
-                                    document
-                                        .querySelector(
-                                            'meta[name="csrf-token"]'
-                                        )
-                                        .getAttribute(
-                                            'content'
-                                        ),
-
-                                'Accept':
-                                    'application/json'
-                            }
-                        }
-                    );
-
-
-                const result =
-                    await response.json();
-
-
-                if (!response.ok) {
-
-                    throw new Error(
-                        result.message ||
-                        'Gagal menghapus area.'
-                    );
+                if (resizingCampusArea === area) {
+                    resizingCampusArea = null;
                 }
+            });
 
 
-                selectedCampusArea.remove();
+            /* ---------------------------------------------
+               RESIZE HANDLE
+            --------------------------------------------- */
 
-                selectedCampusArea = null;
-
-
-                alert(
-                    result.message ||
-                    'Area berhasil dihapus.'
+            const resizeHandle =
+                area.querySelector(
+                    '.campus-area-resize-handle'
                 );
 
-            } catch (error) {
+            if (resizeHandle) {
 
-                console.error(error);
+                resizeHandle.addEventListener(
+                    'pointerdown',
+                    function (event) {
 
-                alert(
-                    error.message ||
-                    'Terjadi kesalahan saat menghapus area.'
+                        event.preventDefault();
+                        event.stopPropagation();
+
+                        selectCampusArea(area);
+
+                        resizingCampusArea = area;
+
+                        campusAreaResizeStartX =
+                            event.clientX;
+
+                        campusAreaResizeStartY =
+                            event.clientY;
+
+                        campusAreaResizeStartWidth =
+                            parseFloat(area.dataset.width)
+                            || 200;
+
+                        campusAreaResizeStartHeight =
+                            parseFloat(area.dataset.height)
+                            || 100;
+
+                        resizeHandle.setPointerCapture(
+                            event.pointerId
+                        );
+                    }
+                );
+
+
+                resizeHandle.addEventListener(
+                    'pointermove',
+                    function (event) {
+
+                        if (resizingCampusArea !== area) {
+                            return;
+                        }
+
+                        const rect =
+                            campusMap.getBoundingClientRect();
+
+                        const scaleX =
+                            CAMPUS_AREA_CANVAS_WIDTH /
+                            rect.width;
+
+                        const scaleY =
+                            CAMPUS_AREA_CANVAS_HEIGHT /
+                            rect.height;
+
+                        const deltaX =
+                            (event.clientX -
+                                campusAreaResizeStartX)
+                            * scaleX;
+
+                        const deltaY =
+                            (event.clientY -
+                                campusAreaResizeStartY)
+                            * scaleY;
+
+                        const x =
+                            parseFloat(area.dataset.x)
+                            || 0;
+
+                        const y =
+                            parseFloat(area.dataset.y)
+                            || 0;
+
+                        let newWidth =
+                            campusAreaResizeStartWidth +
+                            deltaX;
+
+                        let newHeight =
+                            campusAreaResizeStartHeight +
+                            deltaY;
+
+                        /*
+                         * Ukuran minimum.
+                         */
+
+                        newWidth =
+                            Math.max(50, newWidth);
+
+                        newHeight =
+                            Math.max(50, newHeight);
+
+                        /*
+                         * Jangan keluar canvas.
+                         */
+
+                        newWidth =
+                            Math.min(
+                                newWidth,
+                                CAMPUS_AREA_CANVAS_WIDTH - x
+                            );
+
+                        newHeight =
+                            Math.min(
+                                newHeight,
+                                CAMPUS_AREA_CANVAS_HEIGHT - y
+                            );
+
+                        area.dataset.width =
+                            newWidth.toFixed(2);
+
+                        area.dataset.height =
+                            newHeight.toFixed(2);
+
+                        updateCampusAreaStyle(area);
+                    }
+                );
+
+
+                resizeHandle.addEventListener(
+                    'pointerup',
+                    function () {
+
+                        if (resizingCampusArea === area) {
+                            resizingCampusArea = null;
+                        }
+                    }
+                );
+
+
+                resizeHandle.addEventListener(
+                    'pointercancel',
+                    function () {
+
+                        resizingCampusArea = null;
+                    }
+                );
+            }
+
+
+            /* ---------------------------------------------
+               ROTATE HANDLE
+            --------------------------------------------- */
+
+            const rotateHandle =
+                area.querySelector('.rotate-handle');
+
+            if (rotateHandle) {
+
+                rotateHandle.addEventListener(
+                    'pointerdown',
+                    function (event) {
+                        event.preventDefault();
+                        event.stopPropagation();
+
+                        selectCampusArea(area);
+                        area.classList.add('is-rotating');
+
+                        rotatingCampusArea = area;
+                        rotateHandle.setPointerCapture(
+                            event.pointerId
+                        );
+                    }
+                );
+
+                rotateHandle.addEventListener(
+                    'pointermove',
+                    function (event) {
+                        if (rotatingCampusArea !== area) {
+                            return;
+                        }
+
+                        const rect =
+                            area.getBoundingClientRect();
+
+                        const centerX =
+                            rect.left + rect.width / 2;
+
+                        const centerY =
+                            rect.top + rect.height / 2;
+
+                        const radians =
+                            Math.atan2(
+                                event.clientY - centerY,
+                                event.clientX - centerX
+                            );
+
+                        let deg =
+                            radians * (180 / Math.PI) + 90;
+
+                        deg = Math.round(deg);
+
+                        while (deg > 180) deg -= 360;
+                        while (deg <= -180) deg += 360;
+
+                        if (Math.abs(deg) <= 3) deg = 0;
+
+                        if (event.shiftKey) {
+                            deg = Math.round(deg / 15) * 15;
+                        }
+
+                        area.dataset.rotation = deg;
+
+                        updateCampusAreaStyle(area);
+                    }
+                );
+
+                rotateHandle.addEventListener(
+                    'pointerup',
+                    function () {
+                        if (rotatingCampusArea === area) {
+                            area.classList.remove('is-rotating');
+                            rotatingCampusArea = null;
+                        }
+                    }
+                );
+
+                rotateHandle.addEventListener(
+                    'pointercancel',
+                    function () {
+                        area.classList.remove('is-rotating');
+                        rotatingCampusArea = null;
+                    }
+                );
+
+                rotateHandle.addEventListener(
+                    'dblclick',
+                    function (event) {
+                        event.stopPropagation();
+                        area.dataset.rotation = 0;
+                        updateCampusAreaStyle(area);
+                    }
                 );
             }
         }
-    );
-}
+
+
+        /* ---------------------------------------------------------
+           SAVE AREA POSITIONS
+        --------------------------------------------------------- */
+
+        if (saveCampusAreasButton) {
+
+            saveCampusAreasButton.addEventListener(
+                'click',
+                async function () {
+
+                    const areas =
+                        Array.from(
+                            document.querySelectorAll(
+                                '.campus-area-item'
+                            )
+                        ).map(area => ({
+                            id: parseInt(area.dataset.id),
+
+                            position_x:
+                                parseFloat(area.dataset.x) || 0,
+
+                            position_y:
+                                parseFloat(area.dataset.y) || 0,
+
+                            width:
+                                parseFloat(area.dataset.width)
+                                || 200,
+
+                            height:
+                                parseFloat(area.dataset.height)
+                                || 100,
+
+                            rotation:
+                                parseFloat(area.dataset.rotation)
+                                || 0,
+                        }));
+
+
+                    if (areas.length === 0) {
+
+                        alert(
+                            'Belum ada area kampus.'
+                        );
+
+                        return;
+                    }
+
+
+                    saveCampusAreasButton.disabled = true;
+
+                    const originalText =
+                        saveCampusAreasButton.innerText;
+
+                    saveCampusAreasButton.innerText =
+                        '⏳ Menyimpan...';
+
+
+                    try {
+
+                        const response =
+                            await fetch(
+                                "{{ route('locations.campus-areas.positions', $location) }}",
+                                {
+                                    method: 'POST',
+
+                                    headers: {
+                                        'Content-Type':
+                                            'application/json',
+
+                                        'Accept':
+                                            'application/json',
+
+                                        'X-CSRF-TOKEN':
+                                            document
+                                                .querySelector(
+                                                    'meta[name="csrf-token"]'
+                                                )
+                                                .getAttribute(
+                                                    'content'
+                                                ),
+                                    },
+
+                                    body: JSON.stringify({
+                                        areas: areas
+                                    })
+                                }
+                            );
+
+
+                        const result =
+                            await response.json();
+
+
+                        if (!response.ok) {
+
+                            throw new Error(
+                                result.message ||
+                                'Gagal menyimpan area.'
+                            );
+                        }
+
+
+                        alert(
+                            result.message ||
+                            'Posisi dan ukuran area berhasil disimpan.'
+                        );
+
+                    } catch (error) {
+
+                        console.error(error);
+
+                        alert(
+                            error.message ||
+                            'Terjadi kesalahan saat menyimpan area.'
+                        );
+
+                    } finally {
+
+                        saveCampusAreasButton.disabled =
+                            false;
+
+                        saveCampusAreasButton.innerText =
+                            originalText;
+                    }
+                }
+            );
+        }
+
+
+        /* ---------------------------------------------------------
+           DELETE AREA
+        --------------------------------------------------------- */
+
+        if (deleteCampusAreaButton) {
+
+            deleteCampusAreaButton.addEventListener(
+                'click',
+                async function () {
+
+                    if (!selectedCampusArea) {
+
+                        alert(
+                            'Silakan pilih area yang ingin dihapus.'
+                        );
+
+                        return;
+                    }
+
+
+                    const areaId =
+                        selectedCampusArea.dataset.id;
+
+                    const areaName =
+                        selectedCampusArea.dataset.name
+                        || 'Area kampus';
+
+
+                    const confirmed =
+                        confirm(
+                            `Yakin ingin menghapus "${areaName}"?`
+                        );
+
+
+                    if (!confirmed) {
+                        return;
+                    }
+
+
+                    try {
+
+                        const deleteAreaUrl = "{{ route('locations.campus-areas.destroy', ['location' => $location->id, 'campusArea' => ':id']) }}".replace(':id', areaId);
+                        const response =
+                            await fetch(
+                                deleteAreaUrl,
+                                {
+                                    method: 'DELETE',
+
+                                    headers: {
+                                        'X-CSRF-TOKEN':
+                                            document
+                                                .querySelector(
+                                                    'meta[name="csrf-token"]'
+                                                )
+                                                .getAttribute(
+                                                    'content'
+                                                ),
+
+                                        'Accept':
+                                            'application/json'
+                                    }
+                                }
+                            );
+
+
+                        const result =
+                            await response.json();
+
+
+                        if (!response.ok) {
+
+                            throw new Error(
+                                result.message ||
+                                'Gagal menghapus area.'
+                            );
+                        }
+
+
+                        selectedCampusArea.remove();
+
+                        selectedCampusArea = null;
+
+
+                        alert(
+                            result.message ||
+                            'Area berhasil dihapus.'
+                        );
+
+                    } catch (error) {
+
+                        console.error(error);
+
+                        alert(
+                            error.message ||
+                            'Terjadi kesalahan saat menghapus area.'
+                        );
+                    }
+                }
+            );
+        }
+
+        // ===== PAN-ZOOM ENGINE FOR CAMPUS MAP =====
+        // Expose state globally so navigation click handler can convert coordinates
+        window.campusMapPanZoom = { scale: 1, panX: 0, panY: 0 };
+        (function initCampusMapPanZoom() {
+            const outer = document.getElementById('campus-map-outer');
+            const inner = document.getElementById('campus-map-inner');
+            const zoomLabel = document.getElementById('campus-map-zoom-label');
+            const zoomInBtn = document.getElementById('campus-zoom-in');
+            const zoomOutBtn = document.getElementById('campus-zoom-out');
+            const resetBtn = document.getElementById('campus-zoom-reset');
+
+            if (!outer || !inner) return;
+
+            let scale = 1, panX = 0, panY = 0;
+            let isPanning = false;
+            let panStartX = 0, panStartY = 0;
+            let lastPinchDist = null;
+            let activeTouches = [];
+            const MIN_SCALE = 0.25, MAX_SCALE = 4;
+
+            function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+            function applyTransform() {
+                inner.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+                if (zoomLabel) zoomLabel.textContent = Math.round(scale * 100) + '%';
+                // Sync to global state so navigation click handler can read it
+                window.campusMapPanZoom.scale = scale;
+                window.campusMapPanZoom.panX = panX;
+                window.campusMapPanZoom.panY = panY;
+            }
+
+            function clampPan() {
+                const ow = outer.clientWidth, oh = outer.clientHeight;
+                const iw = 1000 * scale, ih = 600 * scale;
+                panX = iw <= ow ? (ow - iw) / 2 : clamp(panX, ow - iw, 0);
+                panY = ih <= oh ? (oh - ih) / 2 : clamp(panY, oh - ih, 0);
+            }
+
+            function setOuterHeight() {
+                const fitScale = Math.min(outer.clientWidth / 1000, 1);
+                outer.style.height = Math.round(600 * fitScale) + 'px';
+            }
+
+            function resetView() {
+                const fitScale = Math.min(outer.clientWidth / 1000, 1);
+                scale = fitScale; panX = 0; panY = 0;
+                clampPan(); applyTransform();
+            }
+
+            setOuterHeight();
+            resetView();
+            window.addEventListener('resize', () => { setOuterHeight(); resetView(); });
+
+            const interactiveSelector = '.building-item, .campus-area-item, .navigation-point, .resize-handle, .campus-area-resize-handle, .rotate-handle, button, .navigation-path, .navigation-path-hit, .navigation-path-group, line, svg#navigation-paths';
+
+            // Mouse wheel zoom
+            outer.addEventListener('wheel', function (e) {
+                if (e.target.closest('button, #campus-map-zoom-controls')) return;
+                e.preventDefault();
+                const rect = outer.getBoundingClientRect();
+                const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+                const delta = e.deltaY < 0 ? 1.12 : 0.9;
+                const ns = clamp(scale * delta, MIN_SCALE, MAX_SCALE);
+                const r = ns / scale;
+                panX = mx - r * (mx - panX);
+                panY = my - r * (my - panY);
+                scale = ns; clampPan(); applyTransform();
+            }, { passive: false });
+
+            let panDist = 0;
+
+            // Mouse pan
+            outer.addEventListener('pointerdown', function (e) {
+                if (e.target.closest(interactiveSelector)) return;
+                if (e.pointerType === 'touch') return;
+                isPanning = true;
+                panDist = 0;
+                panStartX = e.clientX - panX;
+                panStartY = e.clientY - panY;
+                outer.setPointerCapture(e.pointerId);
+            });
+            outer.addEventListener('pointermove', function (e) {
+                if (!isPanning || e.pointerType === 'touch') return;
+                panDist += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0);
+                panX = e.clientX - panStartX;
+                panY = e.clientY - panStartY;
+                clampPan(); applyTransform();
+            });
+            outer.addEventListener('pointerup', function (e) {
+                if (e.pointerType === 'touch') return;
+                isPanning = false;
+                try { outer.releasePointerCapture(e.pointerId); } catch (_) { }
+                if (panDist > 5) {
+                    window.campusMapWasPanning = true;
+                    setTimeout(() => { window.campusMapWasPanning = false; }, 100);
+                }
+            });
+
+            // Touch pan & pinch-zoom
+            let touchMoved = false;
+            outer.addEventListener('touchstart', function (e) {
+                touchMoved = false;
+                activeTouches = Array.from(e.touches);
+                if (activeTouches.length === 1) {
+                    if (e.target.closest(interactiveSelector)) return;
+                    panStartX = activeTouches[0].clientX - panX;
+                    panStartY = activeTouches[0].clientY - panY;
+                    lastPinchDist = null;
+                } else if (activeTouches.length >= 2) {
+                    const dx = activeTouches[0].clientX - activeTouches[1].clientX;
+                    const dy = activeTouches[0].clientY - activeTouches[1].clientY;
+                    lastPinchDist = Math.sqrt(dx * dx + dy * dy);
+                }
+            }, { passive: true });
+
+            outer.addEventListener('touchmove', function (e) {
+                touchMoved = true;
+                activeTouches = Array.from(e.touches);
+                if (activeTouches.length === 1) {
+                    if (e.target.closest(interactiveSelector)) return;
+                    e.preventDefault();
+                    panX = activeTouches[0].clientX - panStartX;
+                    panY = activeTouches[0].clientY - panStartY;
+                    clampPan(); applyTransform();
+                } else if (activeTouches.length >= 2) {
+                    e.preventDefault();
+                    const dx = activeTouches[0].clientX - activeTouches[1].clientX;
+                    const dy = activeTouches[0].clientY - activeTouches[1].clientY;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (lastPinchDist !== null) {
+                        const pinchScale = dist / lastPinchDist;
+                        const rect = outer.getBoundingClientRect();
+                        const midX = (activeTouches[0].clientX + activeTouches[1].clientX) / 2 - rect.left;
+                        const midY = (activeTouches[0].clientY + activeTouches[1].clientY) / 2 - rect.top;
+                        const ns = clamp(scale * pinchScale, MIN_SCALE, MAX_SCALE);
+                        const r = ns / scale;
+                        panX = midX - r * (midX - panX);
+                        panY = midY - r * (midY - panY);
+                        scale = ns; clampPan(); applyTransform();
+                    }
+                    lastPinchDist = dist;
+                }
+            }, { passive: false });
+
+            outer.addEventListener('touchend', function (e) {
+                activeTouches = Array.from(e.touches);
+                if (activeTouches.length < 2) lastPinchDist = null;
+                if (touchMoved) {
+                    window.campusMapWasPanning = true;
+                    setTimeout(() => { window.campusMapWasPanning = false; }, 100);
+                }
+            });
+
+            // Zoom buttons
+            function zoomAt(factor) {
+                const cx = outer.clientWidth / 2, cy = outer.clientHeight / 2;
+                const ns = clamp(scale * factor, MIN_SCALE, MAX_SCALE);
+                const r = ns / scale;
+                panX = cx - r * (cx - panX);
+                panY = cy - r * (cy - panY);
+                scale = ns; clampPan(); applyTransform();
+            }
+
+            zoomInBtn && zoomInBtn.addEventListener('click', () => zoomAt(1.25));
+            zoomOutBtn && zoomOutBtn.addEventListener('click', () => zoomAt(0.8));
+            resetBtn && resetBtn.addEventListener('click', resetView);
+        })();
     </script>
 
 </body>
+
 </html>

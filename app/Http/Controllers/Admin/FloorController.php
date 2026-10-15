@@ -43,10 +43,24 @@ class FloorController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'building_id' => 'required|exists:buildings,id',
-            'floor_number' => 'required|integer|min:1|max:100',
-            'name' => 'required|string|max:255',
-        ]);
+    'building_id' => 'required|exists:buildings,id',
+    'floor_number' => 'required|integer|min:1|max:100',
+    'name' => 'required|string|max:255',
+
+    'real_width_m' => [
+        'nullable',
+        'numeric',
+        'min:0.01',
+        'max:10000',
+    ],
+
+    'real_height_m' => [
+        'nullable',
+        'numeric',
+        'min:0.01',
+        'max:10000',
+    ],
+]);
 
         $floor = Floor::create($validated);
 
@@ -59,8 +73,12 @@ class FloorController extends Controller
     {
         $floor->load([
             'building.location',
+            'building.navigationPoints' => function ($q) {
+                $q->where('type', 'building_entrance');
+            },
             'rooms.images',
-            'rooms.panoramas',
+            'floorNavigationPoints.outdoorPoint',
+            'floorNavigationPaths',
         ]);
 
         return view(
@@ -88,8 +106,35 @@ class FloorController extends Controller
             'building_id' => 'required|exists:buildings,id',
             'floor_number' => 'required|integer|min:1|max:100',
             'name' => 'required|string|max:255',
+
+            'real_width_m' => [
+                'nullable',
+                'numeric',
+                'min:0.01',
+                'max:10000',
+            ],
+
+            'real_height_m' => [
+                'nullable',
+                'numeric',
+                'min:0.01',
+                'max:10000',
+            ],
+
+            'boundary' => 'nullable',
+
             'panorama' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
         ]);
+
+        if ($request->has('boundary')) {
+            $boundary = $request->input('boundary');
+            if (is_string($boundary)) {
+                $decoded = json_decode($boundary, true);
+                $validated['boundary'] = (json_last_error() === JSON_ERROR_NONE) ? $decoded : null;
+            } else {
+                $validated['boundary'] = $boundary;
+            }
+        }
 
         // =========================================
         // Upload panorama baru
@@ -127,7 +172,6 @@ class FloorController extends Controller
         // Load semua ruangan beserta media
         $floor->load([
             'rooms.images',
-            'rooms.panoramas',
         ]);
 
         // =========================================
@@ -148,23 +192,6 @@ class FloorController extends Controller
 
                     if (file_exists($imagePath)) {
                         unlink($imagePath);
-                    }
-                }
-            }
-
-            // -------------------------
-            // Panorama ruangan
-            // -------------------------
-            foreach ($room->panoramas as $panorama) {
-
-                if ($panorama->panorama) {
-
-                    $panoramaPath = storage_path(
-                        'app/public/' . $panorama->panorama
-                    );
-
-                    if (file_exists($panoramaPath)) {
-                        unlink($panoramaPath);
                     }
                 }
             }
@@ -206,6 +233,36 @@ class FloorController extends Controller
         return back()->with(
             'success',
             'Panorama 360° lantai berhasil dihapus.'
+        );
+    }
+
+    public function updateBoundary(Request $request, Floor $floor)
+    {
+        $request->validate([
+            'boundary' => 'nullable',
+        ]);
+
+        $boundary = $request->input('boundary');
+        if (is_string($boundary)) {
+            $decoded = json_decode($boundary, true);
+            $boundary = (json_last_error() === JSON_ERROR_NONE) ? $decoded : null;
+        }
+
+        $floor->update([
+            'boundary' => $boundary,
+        ]);
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Batas bentuk denah lantai berhasil diperbarui.',
+                'boundary' => $floor->boundary,
+            ]);
+        }
+
+        return back()->with(
+            'success',
+            'Batas bentuk denah lantai berhasil diperbarui.'
         );
     }
 }

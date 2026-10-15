@@ -140,7 +140,80 @@
                                         <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                                     @enderror
                                 </div>
+{{-- UKURAN REFERENSI LANTAI --}}
+<div class="mt-1">
+    <div class="mb-2">
+        <label class="block text-xs font-semibold text-gray-700">
+            Ukuran Referensi Lantai
+            <span class="text-gray-400 font-normal">(opsional)</span>
+        </label>
 
+        <p class="mt-1 text-[11px] text-gray-400 leading-relaxed">
+            Digunakan sebagai acuan skala untuk menghitung jarak jalur navigasi
+            pada denah dalam satuan meter.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        {{-- LEBAR --}}
+        <div>
+            <label for="real_width_m"
+                   class="block text-xs font-semibold text-gray-700 mb-1.5">
+                Lebar / Panjang Horizontal
+            </label>
+
+            <div class="relative">
+                <input type="number"
+                       name="real_width_m"
+                       id="real_width_m"
+                       value="{{ old('real_width_m') }}"
+                       min="0.01"
+                       max="10000"
+                       step="0.01"
+                       placeholder="Contoh: 30"
+                       class="w-full pr-14 text-xs sm:text-sm rounded-xl border-gray-300 focus:border-[#84A98C] focus:ring-[#84A98C] transition">
+
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">
+                    meter
+                </span>
+            </div>
+
+            @error('real_width_m')
+                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- TINGGI --}}
+        <div>
+            <label for="real_height_m"
+                   class="block text-xs font-semibold text-gray-700 mb-1.5">
+                Tinggi / Panjang Vertikal
+            </label>
+
+            <div class="relative">
+                <input type="number"
+                       name="real_height_m"
+                       id="real_height_m"
+                       value="{{ old('real_height_m') }}"
+                       min="0.01"
+                       max="10000"
+                       step="0.01"
+                       placeholder="Contoh: 20"
+                       class="w-full pr-14 text-xs sm:text-sm rounded-xl border-gray-300 focus:border-[#84A98C] focus:ring-[#84A98C] transition">
+
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">
+                    meter
+                </span>
+            </div>
+
+            @error('real_height_m')
+                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+    </div>
+</div>
                                 {{-- NAMA LANTAI --}}
                                 <div>
                                     <label for="name" class="block text-xs font-semibold text-gray-700 mb-1.5">

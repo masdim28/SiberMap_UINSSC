@@ -8,7 +8,6 @@ use App\Models\Floor;
 use App\Models\Location;
 use App\Models\Room;
 use App\Models\RoomImage;
-use App\Models\RoomPanorama;
 
 class DashboardController extends Controller
 {
@@ -24,10 +23,9 @@ class DashboardController extends Controller
 
         // Hitung total seluruh media (foto & panorama 360°)
         $roomImagesCount     = RoomImage::count();
-        $roomPanoramasCount  = RoomPanorama::count();
         $buildingPanoramas   = Building::whereNotNull('panorama')->where('panorama', '!=', '')->count();
         $floorPanoramas      = Floor::whereNotNull('panorama')->where('panorama', '!=', '')->count();
-        $mediaCount          = $roomImagesCount + $roomPanoramasCount + $buildingPanoramas + $floorPanoramas;
+        $mediaCount          = $roomImagesCount + $buildingPanoramas + $floorPanoramas;
 
         $firstLocation   = Location::first();
         $firstBuilding   = Building::first();

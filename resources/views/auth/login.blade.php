@@ -44,14 +44,32 @@
             <!-- Password -->
             <div>
                 <label for="password" class="block text-sm font-medium text-emerald-100 mb-1">Kata Sandi</label>
-                <div class="relative rounded-xl">
+                <div class="relative rounded-xl flex items-center">
                     <input id="password" 
                            type="password" 
                            name="password" 
                            required 
                            autocomplete="current-password"
                            placeholder="••••••••"
-                           class="w-full px-4 py-3 rounded-xl bg-emerald-900/40 border border-emerald-700/60 text-white placeholder-emerald-400/50 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition duration-200 outline-none text-sm" />
+                           class="w-full pl-4 pr-11 py-3 rounded-xl bg-emerald-900/40 border border-emerald-700/60 text-white placeholder-emerald-400/50 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition duration-200 outline-none text-sm" />
+                    
+                    <!-- Toggle Password Visibility Button -->
+                    <button type="button" 
+                            id="toggle-password-btn"
+                            onclick="togglePasswordVisibility()" 
+                            class="absolute right-3.5 text-emerald-300/70 hover:text-amber-300 focus:outline-none transition-colors p-1"
+                            title="Tampilkan / Sembunyikan Kata Sandi"
+                            aria-label="Tampilkan atau sembunyikan kata sandi">
+                        <!-- Eye Icon (Ketika Sandi Tersembunyi) -->
+                        <svg id="eye-icon-show" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <!-- Eye Slash Icon (Ketika Sandi Terlihat) -->
+                        <svg id="eye-icon-hide" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                        </svg>
+                    </button>
                 </div>
                 <x-input-error :messages="$errors->get('password')" class="mt-2 text-red-300 text-xs" />
             </div>
@@ -81,4 +99,23 @@
             </div>
         </form>
     </div>
+
+    <!-- Script Toggle Password Visibility -->
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const eyeShow = document.getElementById('eye-icon-show');
+            const eyeHide = document.getElementById('eye-icon-hide');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeShow.classList.add('hidden');
+                eyeHide.classList.remove('hidden');
+            } else {
+                passwordInput.type = 'password';
+                eyeShow.classList.remove('hidden');
+                eyeHide.classList.add('hidden');
+            }
+        }
+    </script>
 </x-guest-layout>

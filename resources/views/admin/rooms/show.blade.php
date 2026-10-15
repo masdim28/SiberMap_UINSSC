@@ -13,9 +13,6 @@
         'resources/js/app.js'
     ])
 
-    {{-- PANNELLUM 360 VIEWER --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
-    <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
 </head>
 
 <body class="bg-[#F4F6F4] text-gray-800 antialiased font-sans" x-data="{ sidebarOpen: false }">
@@ -70,7 +67,7 @@
                             <form action="{{ route('rooms.destroy', $room) }}"
                                   method="POST"
                                   class="inline"
-                                  onsubmit="return confirm('Yakin ingin menghapus ruangan ini? Semua foto dan panorama ruangan juga akan dihapus secara permanen.')">
+                                  onsubmit="return confirm('Yakin ingin menghapus ruangan ini? Semua foto ruangan juga akan dihapus secara permanen.')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit"
@@ -297,102 +294,11 @@
                         </div>
                     @endif
                 </div>
-
-                {{-- PANORAMA 360° RUANGAN --}}
-                <div class="bg-white rounded-2xl shadow-xs border border-gray-200/70 p-5 sm:p-6">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                        <div>
-                            <h2 class="text-base sm:text-lg font-bold text-[#2D3B32]">
-                                Panorama 360° Ruangan
-                            </h2>
-                            <p class="text-xs text-gray-500 mt-0.5">
-                                Tur virtual panorama interaktif bagian dalam ruangan
-                            </p>
-                        </div>
-
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs text-gray-400 font-mono">
-                                {{ $room->panoramas->count() }} Panorama
-                            </span>
-                            <a href="{{ route('rooms.panoramas.create', $room) }}"
-                               class="inline-flex items-center gap-1 px-3 py-2 bg-[#84A98C] text-white rounded-xl text-xs font-bold hover:bg-[#52796F] transition shadow-xs">
-                                <span>+ Tambah Panorama</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    @if($room->panoramas->count())
-                        <div class="space-y-6">
-                            @foreach($room->panoramas as $panorama)
-                                <div class="border border-gray-200/80 rounded-2xl overflow-hidden bg-white shadow-xs">
-                                    <div class="p-4 border-b border-gray-100 flex items-center justify-between gap-2">
-                                        <div>
-                                            <h3 class="font-bold text-xs sm:text-sm text-[#2D3B32]">
-                                                {{ $panorama->title ?: 'Panorama Ruangan' }}
-                                            </h3>
-                                            @if($panorama->description)
-                                                <p class="text-[11px] text-gray-500 mt-0.5">{{ $panorama->description }}</p>
-                                            @endif
-                                        </div>
-
-                                        <form action="{{ route('rooms.panoramas.destroy', $panorama) }}"
-                                              method="POST"
-                                              onsubmit="return confirm('Yakin ingin menghapus panorama ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                    class="text-xs text-red-600 hover:text-red-800 font-semibold px-2 py-1 rounded-lg hover:bg-red-50 transition">
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    </div>
-
-                                    <div id="panorama-viewer-{{ $panorama->id }}"
-                                         class="w-full bg-gray-900"
-                                         style="height: 420px;"></div>
-
-                                    <div class="p-3 bg-gray-50 text-center text-[11px] text-gray-400 border-t border-gray-100">
-                                        Klik & geser mouse untuk memutar pandangan 360° · Scroll mouse untuk zoom
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @else
-                        <div class="rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/50 p-8 text-center">
-                            <div class="text-3xl mb-2">🌐</div>
-                            <p class="text-xs sm:text-sm font-semibold text-gray-700">Belum Ada Panorama 360°</p>
-                            <p class="text-xs text-gray-400 mt-1 mb-4">Tambahkan gambar equirectangular panorama 360° interior ruangan.</p>
-                            <a href="{{ route('rooms.panoramas.create', $room) }}"
-                               class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#84A98C] text-white rounded-xl text-xs font-semibold hover:bg-[#52796F] transition shadow-xs">
-                                Upload Panorama Sekarang
-                            </a>
-                        </div>
-                    @endif
-                </div>
-
             </main>
 
         </div>
 
     </div>
-
-    {{-- SCRIPT PANNELLUM VIEWER 360 --}}
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            @foreach($room->panoramas as $panorama)
-                pannellum.viewer('panorama-viewer-{{ $panorama->id }}', {
-                    type: 'equirectangular',
-                    panorama: @json(asset('storage/' . $panorama->panorama)),
-                    autoLoad: true,
-                    showControls: true,
-                    compass: true,
-                    mouseZoom: true,
-                    draggable: true,
-                    hfov: 100
-                });
-            @endforeach
-        });
-    </script>
 
 </body>
 

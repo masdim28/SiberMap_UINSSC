@@ -13,7 +13,12 @@
         content="{{ csrf_token() }}"
     >
 
-    <title>SiberMap UINSSC</title>
+    <title>SiberMap UINSSC - Peta & Navigasi Kampus</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Pannellum 360° Viewer -->
     <link
@@ -25,31 +30,69 @@
     </script>
 
     <style>
-        
-        * {
+        /* =========================================================
+           RESET & GLOBAL DESIGN TOKENS
+        ========================================================= */
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
-        html,
-        body {
+        :root {
+            --brand-primary: #047857;
+            --brand-primary-dark: #064e3b;
+            --brand-primary-light: #10b981;
+            --brand-accent: #f59e0b;
+            --brand-accent-dark: #d97706;
+            --brand-accent-light: #fde68a;
+            --surface-bg: #f8fafc;
+            --surface-card: rgba(255, 255, 255, 0.95);
+            --surface-border: rgba(226, 232, 240, 0.85);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-sub: #475569;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --shadow-subtle: 0 4px 14px rgba(0, 0, 0, 0.04);
+            --shadow-card: 0 10px 25px -5px rgba(6, 78, 59, 0.06), 0 4px 12px rgba(0, 0, 0, 0.03);
+            --shadow-card-hover: 0 20px 35px -10px rgba(6, 78, 59, 0.14), 0 8px 16px -4px rgba(245, 158, 11, 0.08);
+            --shadow-glow: 0 0 20px rgba(5, 150, 105, 0.25);
+        }
+
+        html, body {
             margin: 0;
             padding: 0;
             min-height: 100%;
-            font-family:
-                Inter,
-                ui-sans-serif,
-                system-ui,
-                -apple-system,
-                BlinkMacSystemFont,
-                "Segoe UI",
-                sans-serif;
-            background: #f4f7f6;
-            color: #17211d;
+            font-family: 'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: 
+                radial-gradient(1200px circle at 0% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 60%),
+                radial-gradient(1000px circle at 100% 100%, rgba(245, 158, 11, 0.07) 0%, transparent 50%),
+                radial-gradient(800px circle at 50% 50%, rgba(6, 78, 59, 0.03) 0%, transparent 60%),
+                var(--surface-bg);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
         }
 
-        button,
-        input,
-        select {
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        button, input, select {
             font: inherit;
         }
 
@@ -58,172 +101,179 @@
         }
 
         /* =========================================================
-           HEADER
+           TOPBAR MODERN (GRADASI HIJAU SAGE - GOLD UINSSC)
         ========================================================= */
-
         .topbar {
             position: sticky;
             top: 0;
             z-index: 1000;
-
             width: 100%;
-
-            background: #ffffff;
-            border-bottom: 1px solid #e5e7eb;
-
-            box-shadow:
-                0 2px 10px rgba(0, 0, 0, 0.04);
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.96) 0%, rgba(4, 120, 87, 0.94) 55%, rgba(180, 83, 9, 0.94) 100%);
+            border-bottom: 2px solid rgba(251, 191, 36, 0.4);
+            box-shadow: 0 4px 25px rgba(6, 78, 59, 0.22);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
         }
 
         .topbar-inner {
-            width: min(1200px, calc(100% - 32px));
+            width: min(1240px, calc(100% - 32px));
             min-height: 72px;
-
             margin: 0 auto;
-
+            padding: 10px 0;
             display: flex;
             align-items: center;
             justify-content: space-between;
-
             gap: 20px;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 12px;
-
+            gap: 14px;
             cursor: pointer;
             user-select: none;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .brand-icon {
-            width: 42px;
-            height: 42px;
+        .brand:hover {
+            transform: translateY(-1px);
+        }
 
-            border-radius: 12px;
-
+        .brand-logo-container {
+            width: 48px;
+            height: 48px;
+            padding: 5px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12), inset 0 0 10px rgba(255, 255, 255, 0.15);
+            transition: transform 0.2s;
+        }
 
-            background: #0f766e;
-            color: #ffffff;
+        .brand:hover .brand-logo-container {
+            transform: scale(1.04);
+        }
 
-            font-size: 21px;
-            font-weight: 800;
+        .brand-logo-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
         }
 
         .brand-text strong {
             display: block;
-
-            color: #0f766e;
-
-            font-size: 18px;
+            color: #ffffff;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
             line-height: 1.1;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
         }
 
         .brand-text span {
             display: block;
-
             margin-top: 3px;
-
-            color: #6b7280;
-
-            font-size: 12px;
+            color: var(--brand-accent-light);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
         }
 
+        /* Search Area */
         .search-area {
             position: relative;
-
-            width: min(520px, 52vw);
+            width: min(520px, 50vw);
         }
 
         .search-box {
             width: 100%;
-
             display: flex;
             align-items: center;
-
-            background: #f8fafc;
-
-            border: 1px solid #dbe3df;
-
-            border-radius: 12px;
-
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            border-radius: 14px;
             overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .search-box:focus-within {
+            background: #ffffff;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28), 0 8px 20px rgba(0, 0, 0, 0.08);
         }
 
         .search-icon {
-            width: 48px;
-
+            width: 44px;
             display: flex;
             align-items: center;
             justify-content: center;
-
-            color: #6b7280;
-            font-size: 18px;
+            color: #047857;
+            font-size: 17px;
         }
 
         #search-input {
             flex: 1;
-
             min-width: 0;
-
-            height: 46px;
-
-            padding: 0 12px 0 0;
-
+            height: 44px;
+            padding: 0 14px 0 0;
             border: none;
             outline: none;
-
             background: transparent;
+            color: #064e3b;
+            font-weight: 600;
+            font-size: 14px;
+        }
 
-            color: #17211d;
+        #search-input::placeholder {
+            color: #059669;
+            opacity: 0.75;
+            font-weight: 500;
         }
 
         .search-results {
             position: absolute;
-
             top: calc(100% + 8px);
             left: 0;
             right: 0;
-
             z-index: 2000;
-
-            max-height: 520px;
-
+            max-height: 480px;
             overflow-y: auto;
-
-            background: #ffffff;
-
-            border: 1px solid #e5e7eb;
-            border-radius: 14px;
-
-            box-shadow:
-                0 18px 45px rgba(0, 0, 0, 0.14);
-
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
             display: none;
         }
 
         .search-results.active {
             display: block;
+            animation: searchFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes searchFadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .search-empty {
-            padding: 22px;
-
+            padding: 24px;
             text-align: center;
-
-            color: #6b7280;
-
+            color: var(--text-muted);
             font-size: 14px;
         }
 
         .search-result {
-            padding: 16px;
-
-            border-bottom: 1px solid #eef2f0;
+            padding: 16px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.15s ease;
         }
 
         .search-result:last-child {
@@ -236,35 +286,26 @@
 
         .search-result-type {
             display: inline-block;
-
             margin-bottom: 6px;
-
-            padding: 4px 8px;
-
+            padding: 4px 10px;
             border-radius: 999px;
-
-            background: #e6fffa;
-            color: #0f766e;
-
+            background: #ecfdf5;
+            color: #047857;
             font-size: 10px;
             font-weight: 800;
-
-            letter-spacing: .04em;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
         }
 
         .search-result-name {
             font-weight: 800;
-
-            color: #111827;
-
+            color: var(--text-main);
             font-size: 16px;
         }
 
         .search-result-info {
-            margin-top: 5px;
-
-            color: #6b7280;
-
+            margin-top: 4px;
+            color: var(--text-muted);
             font-size: 13px;
             line-height: 1.5;
         }
@@ -272,75 +313,147 @@
         .search-result-actions {
             display: flex;
             flex-wrap: wrap;
-
             gap: 8px;
-
             margin-top: 12px;
         }
 
+        /* =========================================================
+           BUTTONS MODERN
+        ========================================================= */
         .btn {
             border: none;
-
-            border-radius: 99px;
-
-            padding: 9px 13px;
-
+            border-radius: 999px;
+            padding: 9px 16px;
             font-size: 13px;
             font-weight: 700;
-
-            transition:
-                transform .15s ease,
-                background .15s ease,
-                box-shadow .15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+            text-decoration: none;
         }
 
         .btn:hover {
-            transform: translateY(-1px);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
+        }
+
+        .btn:active {
+            transform: translateY(0);
         }
 
         .btn-primary {
-            background: #0f766e;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
             color: #ffffff;
+            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3);
         }
 
         .btn-primary:hover {
-            background: #115e59;
+            background: linear-gradient(135deg, #047857 0%, #064e3b 100%);
+            box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);
         }
 
         .btn-secondary {
-            background: #e6fffa;
-            color: #0f766e;
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid rgba(5, 150, 105, 0.2);
         }
 
         .btn-secondary:hover {
-            background: #ccfbf1;
+            background: #d1fae5;
+            border-color: #059669;
         }
 
         .btn-danger {
-            background: #fee2e2;
+            background: #fef2f2;
             color: #b91c1c;
+            border: 1px solid rgba(239, 68, 68, 0.2);
         }
 
         .btn-dark {
-            background: #1f2937;
+            background: #0f172a;
             color: #ffffff;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
         }
 
         .btn-light {
-            background: #f3f4f6;
-            color: #374151;
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .btn-light:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            color: #0f172a;
         }
 
         /* =========================================================
-           MAIN
+           MAIN CONTAINER & HERO SECTION
         ========================================================= */
-
         .main {
-            width: min(1200px, calc(100% - 32px));
-
+            width: min(1240px, calc(100% - 32px));
             margin: 0 auto;
+            padding: 28px 0 60px;
+        }
 
-            padding: 30px 0 60px;
+        .hero-section {
+            margin-bottom: 28px;
+            animation: viewFadeIn 0.3s ease-out;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(5, 150, 105, 0.1);
+            border: 1px solid rgba(5, 150, 105, 0.25);
+            color: #047857;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .hero-badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.85); }
+        }
+
+        .hero-title {
+            margin: 0;
+            color: #064e3b;
+            font-size: clamp(26px, 4vw, 40px);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #047857 0%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            margin: 10px 0 0;
+            color: var(--text-muted);
+            font-size: clamp(14px, 1.8vw, 16px);
+            line-height: 1.6;
+            max-width: 720px;
         }
 
         .page-title {
@@ -349,1024 +462,1213 @@
 
         .page-title h1 {
             margin: 0;
-
-            color: #12372f;
-
-            font-size: clamp(28px, 4vw, 42px);
-
+            color: #064e3b;
+            font-size: clamp(26px, 4vw, 40px);
+            font-weight: 800;
             line-height: 1.15;
         }
 
         .page-title p {
             margin: 9px 0 0;
-
-            color: #6b7280;
-
+            color: var(--text-muted);
+            font-size: 15px;
             line-height: 1.6;
         }
 
         /* =========================================================
            VIEW SYSTEM
         ========================================================= */
-
         .view {
             display: none;
+            opacity: 0;
         }
 
         .view.active {
             display: block;
+            opacity: 1;
+            animation: viewFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes viewFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         /* =========================================================
-           LOCATION CARDS
+           LOCATION CARDS (PILIHAN LOKASI MODERN)
         ========================================================= */
-
         .location-grid {
             display: grid;
-
-            grid-template-columns:
-                repeat(3, minmax(0, 1fr));
-
-            gap: 18px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
         }
 
         .location-card {
             position: relative;
-
-            min-height: 190px;
-
-            padding: 22px;
-
-            background: #ffffff;
-
-            border: 1px solid #e5e7eb;
-
-            border-radius: 18px;
-
-            box-shadow:
-                0 8px 25px rgba(15, 118, 110, 0.05);
-
-            transition:
-                transform .18s ease,
-                box-shadow .18s ease,
-                border-color .18s ease;
-
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 220px;
+            padding: 24px;
+            background: var(--surface-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-card);
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
             cursor: pointer;
+            overflow: hidden;
+        }
+
+        .location-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #059669 0%, #f59e0b 100%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
         }
 
         .location-card:hover {
-            transform: translateY(-4px);
+            transform: translateY(-6px);
+            border-color: rgba(5, 150, 105, 0.4);
+            box-shadow: var(--shadow-card-hover);
+        }
 
-            border-color: #99d8cf;
+        .location-card:hover::before {
+            opacity: 1;
+        }
 
-            box-shadow:
-                0 16px 32px rgba(15, 118, 110, 0.10);
+        .location-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
         }
 
         .location-number {
-            width: 44px;
-            height: 44px;
-
-            margin-bottom: 16px;
-
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border: 1px solid rgba(5, 150, 105, 0.25);
+            color: #047857;
+            font-weight: 800;
+            font-size: 18px;
             display: flex;
             align-items: center;
             justify-content: center;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12);
+        }
 
-            border-radius: 12px;
-
-            background: #e6fffa;
-            color: #0f766e;
-
-            font-weight: 900;
+        .location-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #ecfdf5;
+            color: #047857;
+            font-size: 11px;
+            font-weight: 700;
         }
 
         .location-card h3 {
             margin: 0;
-
-            color: #17211d;
-
+            color: var(--text-main);
             font-size: 19px;
+            font-weight: 800;
+            line-height: 1.3;
+            transition: color 0.2s;
+        }
+
+        .location-card:hover h3 {
+            color: #047857;
         }
 
         .location-card p {
             margin: 8px 0 0;
-
-            color: #6b7280;
-
-            font-size: 13px;
-            line-height: 1.5;
+            color: var(--text-muted);
+            font-size: 13.5px;
+            line-height: 1.55;
         }
 
         .location-card-footer {
-            margin-top: 18px;
-
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
             display: flex;
             align-items: center;
             justify-content: space-between;
-
-            color: #0f766e;
-
+            color: #047857;
             font-size: 13px;
-            font-weight: 800;
+            font-weight: 700;
+        }
+
+        .location-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .location-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #047857;
+            font-weight: 700;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .location-card:hover .location-action-btn {
+            transform: translateX(4px);
+            color: #d97706;
         }
 
         /* =========================================================
-           BREADCRUMB
+           BREADCRUMB MODERN (PILL STYLE)
         ========================================================= */
-
         .breadcrumb {
             display: flex;
             flex-wrap: wrap;
-
             align-items: center;
-
-            gap: 7px;
-
+            gap: 6px;
             margin-bottom: 20px;
-
-            color: #6b7280;
-
+            color: var(--text-muted);
             font-size: 13px;
+            font-weight: 600;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.85);
+            border-radius: 999px;
+            width: fit-content;
+            max-width: 100%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
         }
 
         .breadcrumb button {
             border: none;
-            padding: 0;
-
+            padding: 4px 8px;
+            border-radius: 6px;
             background: transparent;
-
-            color: #0f766e;
-
+            color: #047857;
             font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .breadcrumb button:hover {
+            background: #ecfdf5;
         }
 
         .breadcrumb-separator {
-            color: #9ca3af;
+            color: #cbd5e1;
+            font-weight: 400;
+            margin: 0 2px;
         }
 
         /* =========================================================
-           PAGE HEADER
+           SECTION HEADER
         ========================================================= */
-
         .section-header {
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
-
             gap: 18px;
-
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
 
         .section-header h2 {
             margin: 0;
-
-            color: #12372f;
-
-            font-size: 25px;
+            color: #064e3b;
+            font-size: clamp(22px, 3vw, 28px);
+            font-weight: 800;
+            line-height: 1.2;
         }
 
         .section-header p {
             margin: 6px 0 0;
-
-            color: #6b7280;
-
+            color: var(--text-muted);
+            font-size: 14px;
             line-height: 1.5;
         }
 
         .section-header-actions {
             display: flex;
             flex-wrap: wrap;
-
             gap: 8px;
         }
 
         /* =========================================================
-           CAMPUS MAP
+           MAP CARD & VIEWPORTS (CAMPUS & FLOOR MAPS)
         ========================================================= */
-
         .map-card {
-            padding: 18px;
-
-            background: #ffffff;
-
-            border: 1px solid #e5e7eb;
-
-            border-radius: 18px;
-
-            box-shadow:
-                0 8px 28px rgba(0, 0, 0, .05);
+            padding: 20px;
+            background: var(--surface-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-card);
         }
 
         .map-toolbar {
             display: flex;
             flex-wrap: wrap;
-
             align-items: center;
-
-            gap: 8px;
-
-            margin-bottom: 14px;
+            gap: 10px;
+            margin-bottom: 16px;
         }
 
         .map-toolbar-info {
             margin-left: auto;
-
-            color: #6b7280;
-
-            font-size: 12px;
+            color: var(--text-muted);
+            font-size: 12.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .campus-map-wrapper {
-            width: 100%;
-
-            overflow: hidden;
-
-            border: 1px solid #d8e1dd;
-
-            border-radius: 14px;
-
-            background: #eef7f4;
-        }
-
-        .campus-map {
+        /* Interactive Map Viewport Containers with Touch/Pan/Zoom */
+        .campus-map-wrapper,
+        .floor-map-wrapper,
+        .start-campus-map-wrapper {
             position: relative;
-
             width: 100%;
-
-            aspect-ratio: 1000 / 600;
-
+            height: clamp(380px, 60vh, 620px);
             overflow: hidden;
-
-            background-color: #eef7f4;
-
-            background-image:
-                linear-gradient(
-                    rgba(15, 118, 110, .09) 1px,
-                    transparent 1px
-                ),
-                linear-gradient(
-                    90deg,
-                    rgba(15, 118, 110, .09) 1px,
-                    transparent 1px
-                );
-
-            background-size: 25px 25px;
+            border: 1px solid #cfe3da;
+            border-radius: var(--radius-lg);
+            background: #eef7f4;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: grab;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.04);
         }
 
-        .campus-map.empty {
+        .campus-map-wrapper:active,
+        .floor-map-wrapper:active,
+        .start-campus-map-wrapper:active {
+            cursor: grabbing;
+        }
+
+        /* Fullscreen Viewport Mode */
+        .campus-map-wrapper.is-fullscreen,
+        .floor-map-wrapper.is-fullscreen,
+        .start-campus-map-wrapper.is-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-height: 100vh !important;
+            z-index: 99999 !important;
+            border-radius: 0 !important;
+            border: none !important;
+        }
+
+        /* Virtual Map Canvas (Strict 1000x600 Coordinate Plane) */
+        .campus-map,
+        .floor-map,
+        .start-campus-map,
+        .navigation-floor-map {
+            position: absolute;
+            width: 1000px;
+            height: 600px;
+            left: 0;
+            top: 0;
+            transform-origin: 0 0;
+            will-change: transform;
+            background-color: #eef7f4;
+            background-image:
+                linear-gradient(rgba(15, 118, 110, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(15, 118, 110, 0.08) 1px, transparent 1px);
+            background-size: 25px 25px;
+            overflow: visible;
+        }
+
+        .campus-map.empty,
+        .floor-map.empty,
+        .start-campus-map-empty {
             display: flex;
             align-items: center;
             justify-content: center;
+            width: 1000px;
+            height: 600px;
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 600;
+        }
 
-            min-height: 350px;
+        /* Floating Pan-Zoom Toolbar */
+        .map-floating-controls {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 6px;
+            border-radius: 14px;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
 
-            color: #6b7280;
+        .map-ctrl-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #064e3b;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .map-ctrl-btn:hover {
+            background: #ecfdf5;
+            color: #047857;
+            transform: scale(1.06);
+        }
+
+        .map-ctrl-btn:active {
+            transform: scale(0.95);
+        }
+
+        .map-zoom-level {
+            font-size: 10px;
+            font-weight: 800;
+            color: #047857;
+            text-align: center;
+            padding: 4px 0 2px;
+            user-select: none;
+        }
+
+        /* Mobile gesture hint badge */
+        .map-gesture-hint {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 90;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            white-space: nowrap;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
         }
 
         /* =========================================================
-           BUILDINGS
+           BUILDINGS ON MAP
         ========================================================= */
-
         .public-building {
             position: absolute;
-
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-
-            min-width: 25px;
-            min-height: 25px;
-
-            padding: 4px;
-
-            border: 2px solid #0f766e;
-
-            border-radius: 7px;
-
-            background: rgba(255, 255, 255, .92);
-
-            color: #115e59;
-
-            font-size: 11px;
+            min-width: 32px;
+            min-height: 28px;
+            padding: 6px 8px;
+            border: 2px solid #059669;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            color: #064e3b;
+            font-size: 12px;
             font-weight: 800;
-
             text-align: center;
-
+            line-height: 1.25;
             cursor: pointer;
-
-            box-shadow:
-                0 4px 10px rgba(0, 0, 0, .12);
-
-            transition:
-                background .15s ease,
-                transform .15s ease,
-                border-color .15s ease;
+            box-shadow: 0 4px 12px rgba(6, 78, 59, 0.12);
+            transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            user-select: none;
+            word-break: break-word;
         }
 
         .public-building:hover {
-            z-index: 20;
-
-            background: #ccfbf1;
-
-            border-color: #0f766e;
-
-            transform: scale(1.025);
+            z-index: 25;
+            background: #ecfdf5;
+            border-color: #047857;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 24px rgba(5, 150, 105, 0.3);
         }
 
         .public-building.selected {
-            z-index: 30;
-
-            background: #0f766e;
-
+            z-index: 35;
+            background: #047857;
             color: #ffffff;
-
-            border-color: #064e3b;
-
-            box-shadow:
-                0 0 0 4px rgba(15, 118, 110, .2);
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35), 0 8px 20px rgba(4, 120, 87, 0.3);
         }
 
         /* =========================================================
            CAMPUS AREAS
         ========================================================= */
-
         .public-campus-area {
             position: absolute;
-
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-
-            min-width: 30px;
-            min-height: 25px;
-
-            padding: 5px 7px;
-
+            min-width: 32px;
+            min-height: 28px;
+            padding: 6px 8px;
             border: 2px dashed #f59e0b;
-            border-radius: 99px;
-
-            background: rgba(245, 158, 11, .18);
-
+            border-radius: 999px;
+            background: rgba(254, 243, 199, 0.65);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             color: #92400e;
-
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 800;
-
             text-align: center;
-
             pointer-events: none;
-
             z-index: 5;
-
-            box-shadow:
-                0 3px 8px rgba(0, 0, 0, .08);
+            box-shadow: 0 3px 8px rgba(245, 158, 11, 0.15);
         }
 
         .public-campus-area-icon {
             display: block;
-
             font-size: 18px;
             line-height: 1;
-
-            margin-bottom: 3px;
+            margin-bottom: 2px;
         }
 
         .public-campus-area-name {
             display: block;
-
             line-height: 1.2;
-
             max-width: 100%;
-
             overflow: hidden;
             text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         /* =========================================================
-           NAVIGATION POINTS
+           NAVIGATION POINTS & PATHS
         ========================================================= */
-
         .navigation-layer {
             position: absolute;
-
             inset: 0;
-
+            width: 100%;
+            height: 100%;
             pointer-events: none;
+            overflow: visible;
         }
 
         .navigation-paths {
             position: absolute;
-
             inset: 0;
-
             width: 100%;
             height: 100%;
-
             overflow: visible;
-
             pointer-events: none;
         }
 
+        /* CAMPUS ROAD NETWORK STYLING (JALUR NAVIGASI SEBAGAI JALAN) */
         .navigation-path {
             stroke: #94a3b8;
-
             stroke-width: 4;
-
             stroke-linecap: round;
+            opacity: 0.65;
+        }
 
-            opacity: .6;
+        .campus-road-casing {
+            stroke: #94a3b8;
+            stroke-width: 14;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0.85;
+        }
+
+        .campus-road-surface {
+            stroke: #f8fafc;
+            stroke-width: 10;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .campus-road-marking {
+            stroke: #cbd5e1;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 4 6;
+            opacity: 0.75;
         }
 
         .navigation-point {
             position: absolute;
-
-            width: 30px;
-            height: 30px;
-
+            width: 28px;
+            height: 28px;
             transform: translate(-50%, -50%);
-
             display: flex;
             align-items: center;
             justify-content: center;
-
-            border: 3px solid #ffffff;
-
+            border: 2.5px solid #ffffff;
             border-radius: 50%;
-
             color: #ffffff;
-
             font-size: 13px;
             font-weight: 900;
-
-            box-shadow:
-                0 4px 10px rgba(0, 0, 0, .22);
-
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
             pointer-events: auto;
-
             cursor: pointer;
-
             z-index: 40;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
 
         .navigation-point:hover {
-            transform:
-                translate(-50%, -50%)
-                scale(1.12);
+            transform: translate(-50%, -50%) scale(1.18);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
         }
 
-        .navigation-point.type-campus_entrance {
-            background: #16a34a;
-        }
-
-        .navigation-point.type-campus_exit {
-            background: #dc2626;
-        }
-
-        .navigation-point.type-building_entrance {
-            background: #2563eb;
-        }
-
+        .navigation-point.type-campus_entrance { background: #16a34a; }
+        .navigation-point.type-campus_exit { background: #dc2626; }
+        .navigation-point.type-building_entrance { background: #2563eb; }
         .navigation-point.type-junction {
             background: #eab308;
-
             color: #111827;
+            width: 22px;
+            height: 22px;
+            font-size: 11px;
+            border-width: 2px;
         }
 
         .navigation-point-label {
             position: absolute;
-
-            top: 34px;
+            top: 32px;
             left: 50%;
-
             transform: translateX(-50%);
-
             width: max-content;
-            max-width: 150px;
-
-            padding: 4px 7px;
-
+            max-width: 140px;
+            padding: 3px 7px;
             border-radius: 6px;
-
-            background: rgba(17, 24, 39, .88);
-
+            background: rgba(15, 23, 42, 0.92);
             color: #ffffff;
-
             font-size: 10px;
             font-weight: 700;
-
             white-space: nowrap;
-
             pointer-events: none;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            z-index: 50;
+        }
+
+        /* HAPUS LABEL PERSIMPANGAN AGAR TIDAK MENUMPUK */
+        .navigation-point.type-junction .navigation-point-label,
+        .nav-route-marker.is-junction .nav-route-marker-label {
+            display: none !important;
+        }
+
+        /* NAMA PINTU MASUK GEDUNG: HANYA MUNCUL SAAT TERSENTUH / HOVER / KLIK */
+        .navigation-point.type-building_entrance .navigation-point-label,
+        .navigation-point .interactive-label {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(-50%) translateY(4px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        .navigation-point.type-building_entrance:hover .navigation-point-label,
+        .navigation-point.type-building_entrance:focus .navigation-point-label,
+        .navigation-point.type-building_entrance.is-active .navigation-point-label,
+        .navigation-point:hover .interactive-label,
+        .navigation-point.is-active .interactive-label {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        /* RESPONSIVE LABEL ADJUSTMENT ON MOBILE */
+        @media (max-width: 768px) {
+            .nav-route-marker.step .nav-route-marker-label {
+                display: none !important;
+            }
+            .nav-route-marker.step.is-active .nav-route-marker-label,
+            .nav-route-marker.step:hover .nav-route-marker-label {
+                display: block !important;
+                position: absolute;
+                top: 28px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 70;
+            }
+            .navigation-point-label {
+                max-width: 105px;
+                font-size: 9px;
+                padding: 2px 5px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+
+        /* FLOOR POINT ARCHITECTURAL GRAPHIC BOXES (PINTU, TANGGA, LIFT) */
+        .floor-point-container {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 34;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .floor-point-container:hover {
+            transform: translate(-50%, -50%) scale(1.12);
+            z-index: 45;
+        }
+
+        .floor-point-graphic {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+            border-radius: 4px;
+            background: #ffffff;
+            overflow: visible;
+        }
+
+        .floor-point-graphic.box-building-entrance {
+            border: 1.5px solid #0284c7;
+            background: #f0f9ff;
+        }
+
+        .floor-point-graphic.box-room-door {
+            border: 1.5px solid #b45309;
+            background: #fffbeb;
+        }
+
+        .floor-point-graphic.box-stair {
+            border: 1.5px solid #475569;
+            background: #f8fafc;
+        }
+
+        .floor-point-graphic.box-lift {
+            border: 1.5px solid #6d28d9;
+            background: #f5f3ff;
+        }
+
+        .floor-svg-asset {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 3px;
+        }
+
+        .floor-point-badge {
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.88);
+            color: #ffffff;
+            font-size: 8px;
+            font-weight: 700;
+            padding: 1px 4px;
+            border-radius: 3px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+            z-index: 50;
+        }
+
+        .floor-point-container:hover .floor-point-badge,
+        .floor-point-container.is-active .floor-point-badge {
+            opacity: 1;
+        }
+
+        .floor-point-container.on-route {
+            filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.75));
+        }
+
+        .floor-point-container.on-route .floor-point-graphic {
+            outline: 2px solid #2563eb;
+            outline-offset: 1px;
         }
 
         /* =========================================================
            LEGEND
         ========================================================= */
-
         .legend {
             display: flex;
             flex-wrap: wrap;
-
-            gap: 14px;
-
-            margin-top: 14px;
-
-            color: #4b5563;
-
-            font-size: 12px;
+            gap: 16px;
+            margin-top: 16px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: var(--text-sub);
+            font-size: 12.5px;
+            font-weight: 600;
         }
 
         .legend-item {
             display: inline-flex;
             align-items: center;
-
-            gap: 6px;
+            gap: 7px;
         }
 
         .legend-dot {
             width: 12px;
             height: 12px;
-
             border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
         }
 
-        .legend-green {
-            background: #16a34a;
-        }
-
-        .legend-red {
-            background: #dc2626;
-        }
-
-        .legend-blue {
-            background: #2563eb;
-        }
-
-        .legend-yellow {
-            background: #eab308;
-        }
+        .legend-green { background: #16a34a; }
+        .legend-red { background: #dc2626; }
+        .legend-blue { background: #2563eb; }
+        .legend-yellow { background: #eab308; }
 
         /* =========================================================
-           DETAIL PANEL
+           DETAIL GEDUNG
         ========================================================= */
-
         .detail-grid {
             display: grid;
-
-            grid-template-columns:
-                minmax(0, 1.1fr)
-                minmax(280px, .9fr);
-
-            gap: 18px;
+            grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+            gap: 20px;
         }
 
         .panel {
-            padding: 20px;
-
-            background: #ffffff;
-
-            border: 1px solid #e5e7eb;
-
-            border-radius: 18px;
-
-            box-shadow:
-                0 8px 25px rgba(0, 0, 0, .04);
+            padding: 22px;
+            background: var(--surface-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-card);
         }
 
         .panel h3 {
-            margin: 0 0 14px;
-
-            color: #12372f;
-
+            margin: 0 0 16px;
+            color: #064e3b;
             font-size: 19px;
+            font-weight: 800;
         }
 
         .building-image {
             width: 100%;
-
             aspect-ratio: 16 / 9;
-
             object-fit: cover;
-
-            border-radius: 12px;
-
-            background: #f3f4f6;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            background: #f1f5f9;
         }
 
         .no-image {
             width: 100%;
-
             aspect-ratio: 16 / 9;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
-            border-radius: 12px;
-
-            background: #f3f4f6;
-
-            color: #9ca3af;
-
+            border-radius: 14px;
+            background: #f1f5f9;
+            color: #94a3b8;
             font-size: 13px;
+            font-weight: 600;
         }
 
         .detail-list {
             display: grid;
-
             gap: 10px;
         }
 
         .detail-row {
-            padding: 12px 14px;
-
-            border-radius: 10px;
-
+            padding: 12px 16px;
+            border-radius: 12px;
             background: #f8fafc;
+            border: 1px solid #f1f5f9;
         }
 
         .detail-row span {
             display: block;
-
-            color: #6b7280;
-
+            color: var(--text-muted);
             font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
         }
 
         .detail-row strong {
             display: block;
-
             margin-top: 3px;
-
-            color: #17211d;
-
+            color: var(--text-main);
             font-size: 14px;
+            font-weight: 700;
         }
 
         /* =========================================================
-           FLOOR CARDS
+           FLOOR CARDS & FLOOR SWITCHER TABS
         ========================================================= */
-
         .floor-grid {
             display: grid;
-
-            grid-template-columns:
-                repeat(3, minmax(0, 1fr));
-
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 14px;
         }
 
         .floor-card {
             padding: 18px;
-
-            border: 1px solid #e5e7eb;
-
-            border-radius: 14px;
-
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
             background: #ffffff;
-
             cursor: pointer;
-
-            transition:
-                transform .15s ease,
-                border-color .15s ease,
-                box-shadow .15s ease;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
         }
 
         .floor-card:hover {
-            transform: translateY(-2px);
-
-            border-color: #8acdc3;
-
-            box-shadow:
-                0 10px 22px rgba(0, 0, 0, .06);
+            transform: translateY(-3px);
+            border-color: #059669;
+            box-shadow: 0 12px 24px -5px rgba(5, 150, 105, 0.15);
         }
 
         .floor-number {
             display: inline-flex;
-
-            width: 38px;
-            height: 38px;
-
+            width: 40px;
+            height: 40px;
             align-items: center;
             justify-content: center;
-
             margin-bottom: 12px;
-
-            border-radius: 10px;
-
-            background: #e6fffa;
-
-            color: #0f766e;
-
-            font-weight: 900;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border: 1px solid rgba(5, 150, 105, 0.2);
+            color: #047857;
+            font-weight: 800;
+            font-size: 16px;
         }
 
         .floor-card h4 {
             margin: 0;
-
-            color: #17211d;
-
+            color: var(--text-main);
             font-size: 16px;
+            font-weight: 800;
         }
 
         .floor-card p {
             margin: 5px 0 0;
+            color: var(--text-muted);
+            font-size: 12.5px;
+        }
 
-            color: #6b7280;
+        .floor-switcher-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+        }
 
-            font-size: 12px;
+        .floor-tab-btn {
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            padding: 7px 15px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .floor-tab-btn:hover {
+            border-color: #059669;
+            color: #047857;
+            background: #ecfdf5;
+        }
+
+        .floor-tab-btn.active {
+            background: #047857;
+            color: #ffffff;
+            border-color: #047857;
+            box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25);
         }
 
         /* =========================================================
-           FLOOR MAP & ROOM
+           ROOMS ON FLOOR MAP
         ========================================================= */
-
-        .floor-map-wrapper {
-            width: 100%;
-
-            overflow: hidden;
-
-            border: 1px solid #d8e1dd;
-
-            border-radius: 14px;
-
-            background: #f1f8f5;
-        }
-
-        .floor-map {
-            position: relative;
-
-            width: 100%;
-
-            aspect-ratio: 1000 / 600;
-
-            overflow: hidden;
-
-            background-color: #f1f8f5;
-
-            background-image:
-                linear-gradient(
-                    rgba(15, 118, 110, .09) 1px,
-                    transparent 1px
-                ),
-                linear-gradient(
-                    90deg,
-                    rgba(15, 118, 110, .09) 1px,
-                    transparent 1px
-                );
-
-            background-size: 25px 25px;
-        }
-
-        .navigation-floor-map {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 1000 / 600;
-            overflow: hidden;
-
-            border: 1px solid #d8e1dd;
-            border-radius: 14px;
-
-            background-color: #f1f8f5;
-
-            background-image:
-                linear-gradient(
-                    rgba(15, 118, 110, .09) 1px,
-                    transparent 1px
-                ),
-                linear-gradient(
-                    90deg,
-                    rgba(15, 118, 110, .09) 1px,
-                    transparent 1px
-                );
-
-            background-size: 25px 25px;
-        }
-
         .public-room {
             position: absolute;
-
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-
-            padding: 4px;
-
+            padding: 4px 6px;
             border: 2px solid #0f766e;
-
-            border-radius: 6px;
-
-            background: rgba(255, 255, 255, .9);
-
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             color: #115e59;
-
-            font-size: 10px;
-            font-weight: 800;
-
-            text-align: center;
-
             cursor: pointer;
-
-            transition:
-                background .15s ease,
-                transform .15s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+            user-select: none;
+            overflow: hidden;
+            z-index: 10;
         }
 
         .public-room:hover {
-            z-index: 20;
-
+            z-index: 25;
             background: #ccfbf1;
-
-            transform: scale(1.02);
+            border-color: #0d9488;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 6px 18px rgba(13, 148, 136, 0.25);
         }
 
         .public-room.target {
-            z-index: 30;
-
+            z-index: 35;
             background: #0f766e;
-
             color: #ffffff;
-
-            border-color: #064e3b;
-
-            box-shadow:
-                0 0 0 4px rgba(15, 118, 110, .2);
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
         }
 
         .room-number {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 800;
-            margin-bottom: 3px;
+            line-height: 1.1;
+            margin-bottom: 2px;
         }
 
         .room-name {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
+            line-height: 1.2;
+            opacity: 0.9;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* ===== FLOOR JUNCTION POINT (PERSIMPANGAN) ===== */
+        .floor-junction-point {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25);
+            z-index: 38;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            cursor: default;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            pointer-events: auto;
+        }
+
+        .floor-junction-point:hover {
+            transform: translate(-50%, -50%) scale(1.25);
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.5), 0 4px 10px rgba(0, 0, 0, 0.3);
+            z-index: 45;
+        }
+
+        .floor-junction-point.has-panorama {
+            width: 26px;
+            height: 26px;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.4), 0 4px 10px rgba(99, 102, 241, 0.4);
+            font-size: 13px;
+            cursor: pointer;
+            z-index: 40;
+            animation: junctionPulse 2s infinite ease-in-out;
+        }
+
+        @keyframes junctionPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.4), 0 4px 10px rgba(99, 102, 241, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 6px rgba(139, 92, 246, 0.2), 0 4px 14px rgba(99, 102, 241, 0.6);
+            }
+        }
+
+        .floor-junction-point.has-panorama:hover {
+            transform: translate(-50%, -50%) scale(1.3) !important;
+            box-shadow: 0 0 0 6px rgba(139, 92, 246, 0.5), 0 6px 16px rgba(0, 0, 0, 0.4) !important;
+            z-index: 50 !important;
+        }
+
+        .floor-junction-point.on-route {
+            box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #2563eb, 0 4px 12px rgba(37, 99, 235, 0.55) !important;
+            transform: translate(-50%, -50%) scale(1.2);
+            z-index: 44;
         }
 
         /* =========================================================
            ROOM DETAIL
         ========================================================= */
-
         .room-title {
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
-
             gap: 16px;
-
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
 
         .room-title h2 {
             margin: 0;
-
-            color: #12372f;
-
-            font-size: 27px;
+            color: #064e3b;
+            font-size: clamp(24px, 3.5vw, 30px);
+            font-weight: 800;
         }
 
         .room-title p {
             margin: 6px 0 0;
-
-            color: #6b7280;
+            color: var(--text-muted);
+            font-size: 14px;
         }
 
         .room-detail-grid {
             display: grid;
-
-            grid-template-columns:
-                minmax(0, 1.2fr)
-                minmax(280px, .8fr);
-
-            gap: 18px;
+            grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+            gap: 20px;
         }
 
         .room-main-image {
             width: 100%;
-
             aspect-ratio: 16 / 9;
-
             object-fit: cover;
-
-            border-radius: 14px;
-
-            background: #f3f4f6;
+            border-radius: 16px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            background: #f1f5f9;
         }
 
         .room-description {
             margin-top: 18px;
-
-            color: #4b5563;
-
+            color: #334155;
             line-height: 1.7;
+            font-size: 14px;
         }
 
         .room-media-grid {
             display: grid;
-
-            grid-template-columns:
-                repeat(2, minmax(0, 1fr));
-
-            gap: 10px;
-
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
             margin-top: 18px;
         }
 
         .room-media-item {
             overflow: hidden;
-
-            border-radius: 10px;
-
-            background: #f3f4f6;
+            border-radius: 12px;
+            background: #f1f5f9;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
         }
 
         .room-media-item img {
             display: block;
-
             width: 100%;
             height: 140px;
-
             object-fit: cover;
+            transition: transform 0.2s;
+        }
+
+        .room-media-item:hover img {
+            transform: scale(1.04);
         }
 
         /* =========================================================
-           NAVIGATION PANEL
+           NAVIGATION PANEL & FORMS
         ========================================================= */
-
         .navigation-panel {
-            padding: 22px;
-
-            border-radius: 18px;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #ecfdf5,
-                    #f0fdfa
-                );
-
+            padding: 24px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
             border: 1px solid #a7f3d0;
+            box-shadow: var(--shadow-card);
         }
 
         .navigation-panel h3 {
             margin: 0;
-
             color: #065f46;
-
             font-size: 20px;
+            font-weight: 800;
         }
 
         .navigation-panel p {
             margin: 8px 0 0;
-
-            color: #4b5563;
-
+            color: #334155;
             line-height: 1.6;
+            font-size: 14px;
         }
 
         .navigation-actions {
             display: flex;
             flex-wrap: wrap;
-
-            gap: 9px;
-
-            margin-top: 16px;
+            gap: 10px;
+            margin-top: 18px;
         }
-
-        /* =========================================================
-           START LOCATION FORM
-        ========================================================= */
 
         .start-form {
             margin-top: 18px;
-
-            padding: 20px;
-
+            padding: 22px;
             background: #ffffff;
-
-            border: 1px solid #d9e5e1;
-
-            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
         }
 
         .start-form h3 {
             margin: 0;
-
-            color: #12372f;
+            color: #064e3b;
+            font-size: 18px;
+            font-weight: 800;
         }
 
         .start-form > p {
             margin: 7px 0 18px;
-
-            color: #6b7280;
-
-            font-size: 13px;
+            color: var(--text-muted);
+            font-size: 13.5px;
             line-height: 1.5;
         }
 
@@ -1376,368 +1678,70 @@
 
         .form-group label {
             display: block;
-
             margin-bottom: 6px;
-
-            color: #374151;
-
+            color: #334155;
             font-size: 13px;
             font-weight: 800;
         }
 
         .form-control {
             width: 100%;
-
             min-height: 44px;
-
-            padding: 9px 12px;
-
-            border: 1px solid #d1d5db;
-
-            border-radius: 9px;
-
+            padding: 9px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
             background: #ffffff;
-
-            color: #17211d;
-
+            color: var(--text-main);
             outline: none;
+            transition: all 0.15s ease;
         }
 
         .form-control:focus {
-            border-color: #0f766e;
-
-            box-shadow:
-                0 0 0 3px rgba(15, 118, 110, .12);
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
         }
 
         .form-control:disabled {
-            background: #f3f4f6;
-
-            color: #9ca3af;
+            background: #f1f5f9;
+            color: #94a3b8;
         }
-
-        /* =========================================================
-           NAVIGATION INSTRUCTIONS
-        ========================================================= */
 
         .instruction-list {
             margin: 18px 0 0;
-
             padding: 0;
-
             list-style: none;
-
             counter-reset: instruction;
         }
 
         .instruction-list li {
             position: relative;
-
             display: flex;
-
-            gap: 12px;
-
-            padding: 12px 0;
-
-            border-bottom: 1px solid #e5e7eb;
-
-            color: #374151;
-
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
             line-height: 1.55;
-
+            font-size: 13.5px;
             counter-increment: instruction;
         }
 
         .instruction-list li::before {
             content: counter(instruction);
-
             flex: 0 0 28px;
-
             width: 28px;
             height: 28px;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             border-radius: 50%;
-
-            background: #e6fffa;
-
-            color: #0f766e;
-
-            font-size: 12px;
-            font-weight: 900;
-        }
-
-        /* =========================================================
-           MODAL
-        ========================================================= */
-
-        .modal {
-            position: fixed;
-
-            inset: 0;
-
-            z-index: 5000;
-
-            display: none;
-
-            align-items: center;
-            justify-content: center;
-
-            padding: 20px;
-
-            background: rgba(15, 23, 42, .65);
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            position: relative;
-
-            width: min(1050px, 100%);
-
-            max-height: 92vh;
-
-            overflow-y: auto;
-
-            padding: 24px;
-
-            border-radius: 18px;
-
-            background: #ffffff;
-
-            box-shadow:
-                0 30px 80px rgba(0, 0, 0, .25);
-        }
-
-        .modal-close {
-            position: absolute;
-
-            top: 15px;
-            right: 15px;
-
-            width: 38px;
-            height: 38px;
-
-            border: none;
-
-            border-radius: 50%;
-
-            background: #f3f4f6;
-
-            color: #374151;
-
-            font-size: 18px;
-        }
-
-        .modal-header {
-            padding-right: 48px;
-
-            margin-bottom: 18px;
-        }
-
-        .modal-header h2 {
-            margin: 0;
-
-            color: #12372f;
-        }
-
-        .modal-header p {
-            margin: 6px 0 0;
-
-            color: #6b7280;
-        }
-
-        /* =========================================================
-           PANORAMA / POINT PREVIEW
-        ========================================================= */
-
-        .point-preview {
-            width: 100%;
-
-            min-height: 400px;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            overflow: hidden;
-
-            border-radius: 14px;
-
-            background: #111827;
-
-            color: #d1d5db;
-
-            text-align: center;
-        }
-
-        .point-preview img {
-            display: block;
-
-            width: 100%;
-            max-height: 650px;
-
-            object-fit: contain;
-        }
-
-        .point-preview-placeholder {
-            padding: 30px;
-
-            line-height: 1.6;
-        }
-
-        /* =========================================================
-           PANNELLUM 360 VIEWER
-        ========================================================= */
-
-        #point-preview-content {
-            width: 100%;
-        }
-
-        #pannellum-viewer {
-            width: 100%;
-            height: 600px;
-            min-height: 400px;
-            border-radius: 12px;
-            overflow: hidden;
-            background: #111827;
-        }
-
-        .pnlm-container {
-            border-radius: 12px;
-        }
-
-        @media (max-width: 768px) {
-            #pannellum-viewer {
-                height: 450px;
-            }
-        }
-
-        /* =========================================================
-           STATUS
-        ========================================================= */
-
-        .status-box {
-            margin-bottom: 16px;
-
-            padding: 14px 16px;
-
-            border-radius: 12px;
-
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .status-info {
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid #bfdbfe;
-        }
-
-        .status-success {
             background: #ecfdf5;
             color: #047857;
-            border: 1px solid #a7f3d0;
+            font-size: 12px;
+            font-weight: 900;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.15);
         }
 
-        .status-warning {
-            background: #fffbeb;
-            color: #92400e;
-            border: 1px solid #fde68a;
-        }
-
-        .status-error {
-            background: #fef2f2;
-            color: #b91c1c;
-            border: 1px solid #fecaca;
-        }
-
-        /* =========================================================
-           RESPONSIVE
-        ========================================================= */
-
-        @media (max-width: 950px) {
-            .location-grid {
-                grid-template-columns:
-                    repeat(2, minmax(0, 1fr));
-            }
-
-            .floor-grid {
-                grid-template-columns:
-                    repeat(2, minmax(0, 1fr));
-            }
-
-            .detail-grid,
-            .room-detail-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 720px) {
-            .topbar-inner {
-                padding: 12px 0;
-
-                flex-direction: column;
-
-                align-items: stretch;
-            }
-
-            .search-area {
-                width: 100%;
-            }
-
-            .location-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .floor-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .section-header {
-                flex-direction: column;
-            }
-
-            .map-toolbar-info {
-                width: 100%;
-                margin-left: 0;
-            }
-
-            .main {
-                width: min(100% - 20px, 1200px);
-
-                padding-top: 20px;
-            }
-
-            .campus-map {
-                min-height: 320px;
-            }
-
-            .navigation-point {
-                width: 25px;
-                height: 25px;
-
-                font-size: 11px;
-            }
-
-            .navigation-point-label {
-                display: none;
-            }
-
-            .room-media-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* =========================================================
-           MANUAL START LOCATION
-        ========================================================= */
-
+        /* Manual Navigation & Start Form */
         .manual-navigation-form {
             display: grid;
             gap: 16px;
@@ -1746,7 +1750,7 @@
         .manual-navigation-title {
             font-size: 18px;
             font-weight: 800;
-            color: #12372f;
+            color: #064e3b;
         }
 
         .manual-navigation-field {
@@ -1755,13 +1759,13 @@
         }
 
         .manual-navigation-field label {
-            color: #374151;
+            color: #334155;
             font-size: 13px;
             font-weight: 800;
         }
 
         .optional-label {
-            color: #9ca3af;
+            color: #94a3b8;
             font-size: 11px;
             font-weight: 600;
         }
@@ -1769,111 +1773,68 @@
         .navigation-select {
             width: 100%;
             min-height: 44px;
-
-            padding: 0 12px;
-
-            border: 1px solid #d1d5db;
+            padding: 0 14px;
+            border: 1px solid #cbd5e1;
             border-radius: 10px;
-
             background: #ffffff;
-            color: #17211d;
-
+            color: var(--text-main);
             outline: none;
-
-            font-size: 13px;
+            font-size: 13.5px;
+            transition: all 0.15s ease;
         }
 
         .navigation-select:focus {
-            border-color: #0f766e;
-
-            box-shadow:
-                0 0 0 3px rgba(15, 118, 110, .10);
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
         }
-
-        .navigation-select:disabled {
-            background: #f3f4f6;
-            color: #9ca3af;
-            cursor: not-allowed;
-        }
-
-
-        /* =========================================================
-           START TYPE BUTTON
-        ========================================================= */
 
         .start-type-buttons {
             display: grid;
-
-            grid-template-columns:
-                repeat(2, minmax(0, 1fr));
-
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px;
         }
 
         .start-type-button {
             min-height: 48px;
-
             padding: 10px 14px;
-
-            border: 1px solid #d1d5db;
-            border-radius: 10px;
-
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
             background: #ffffff;
-            color: #374151;
-
+            color: #334155;
             font-size: 13px;
             font-weight: 800;
-
-            transition:
-                background .15s ease,
-                border-color .15s ease,
-                color .15s ease;
+            transition: all 0.15s ease;
         }
 
         .start-type-button:hover {
-            border-color: #0f766e;
+            border-color: #059669;
         }
 
         .start-type-button.active {
-            background: #e6fffa;
-            border-color: #0f766e;
-            color: #0f766e;
+            background: #ecfdf5;
+            border-color: #059669;
+            color: #047857;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.12);
         }
-
-
-        /* =========================================================
-           START POSITION SECTION
-        ========================================================= */
 
         .start-position-section {
             display: grid;
             gap: 14px;
-
-            padding: 16px;
-
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
-
+            padding: 18px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
             background: #f8fafc;
         }
 
         .start-area-info {
-            padding: 10px 12px;
-
-            border-radius: 8px;
-
+            padding: 10px 14px;
+            border-radius: 10px;
             background: #fffbeb;
-
+            border: 1px solid #fde68a;
             color: #92400e;
-
             font-size: 12px;
             line-height: 1.5;
         }
-
-
-        /* =========================================================
-           START CAMPUS MAP
-        ========================================================= */
 
         .start-campus-map-container {
             display: grid;
@@ -1881,135 +1842,121 @@
         }
 
         .start-campus-map-title {
-            color: #12372f;
-
+            color: #064e3b;
             font-size: 14px;
             font-weight: 800;
         }
 
-        .start-campus-map {
-            position: relative;
-
-            width: 100%;
-
-            aspect-ratio: 1000 / 600;
-
-            overflow: hidden;
-
-            border: 1px solid #d8e1dd;
-            border-radius: 12px;
-
-            background: #eef7f4;
-
-            background-image:
-                linear-gradient(
-                    rgba(15, 118, 110, .08) 1px,
-                    transparent 1px
-                ),
-                linear-gradient(
-                    90deg,
-                    rgba(15, 118, 110, .08) 1px,
-                    transparent 1px
-                );
-
-            background-size: 25px 25px;
-        }
-
-        .start-campus-map-empty {
-            position: absolute;
-
-            inset: 0;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            color: #6b7280;
-
-            font-size: 13px;
-        }
-
-
-        /* =========================================================
-           START MAP OBJECTS
-        ========================================================= */
-
         .start-map-building {
             position: absolute;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
-            padding: 4px;
-
-            border: 2px solid #0f766e;
-            border-radius: 7px;
-
-            background: rgba(255,255,255,.9);
-
-            color: #115e59;
-
-            font-size: 10px;
+            padding: 4px 6px;
+            border: 2px solid #059669;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.92);
+            color: #064e3b;
+            font-size: 11px;
             font-weight: 800;
-
             text-align: center;
-
-            pointer-events: none;
+            pointer-events: auto !important;
+            cursor: pointer;
             z-index: 20;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .start-map-building:hover {
+            transform: scale(1.03);
+            border-color: #047857;
+            background: #f0fdf4;
+            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);
+            z-index: 35;
+        }
+
+        .start-map-building.is-selected {
+            border-color: #047857 !important;
+            background: #d1fae5 !important;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.5), 0 6px 18px rgba(0, 0, 0, 0.18) !important;
+            transform: scale(1.04) !important;
+            z-index: 45 !important;
         }
 
         .start-map-area {
             position: absolute;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
-            padding: 4px;
-
+            padding: 4px 6px;
             border: 2px dashed #f59e0b;
             border-radius: 8px;
-
-            background: rgba(245,158,11,.18);
-
+            background: rgba(245, 158, 11, 0.18);
             color: #92400e;
-
-            font-size: 10px;
+            font-size: 10.5px;
             font-weight: 800;
-
             text-align: center;
+            pointer-events: auto !important;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
 
-            pointer-events: none;
-            z-index: 30;
+        .start-map-area:hover {
+            transform: scale(1.03);
+            border-color: #d97706;
+            background: rgba(245, 158, 11, 0.28);
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+            z-index: 35;
+        }
+
+        .start-map-area.is-selected {
+            border-color: #d97706 !important;
+            background: rgba(245, 158, 11, 0.38) !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.5), 0 6px 18px rgba(0, 0, 0, 0.18) !important;
+            transform: scale(1.04) !important;
+            z-index: 45 !important;
         }
 
         .start-map-point {
             position: absolute;
-
-            width: 22px;
-            height: 22px;
-
+            width: 26px;
+            height: 26px;
             transform: translate(-50%, -50%);
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             border: 2px solid #ffffff;
             border-radius: 50%;
-
             background: #2563eb;
             color: #ffffff;
-
-            font-size: 10px;
-
-            box-shadow:
-                0 3px 8px rgba(0,0,0,.2);
-
+            font-size: 12px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
             z-index: 50;
             pointer-events: auto !important;
             cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .start-map-point:hover {
+            transform: translate(-50%, -50%) scale(1.25);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+            z-index: 55;
+        }
+
+        .start-map-point.type-junction {
+            width: 18px;
+            height: 18px;
+            background: #eab308;
+            font-size: 10px;
+            color: #1e293b;
+        }
+
+        .start-map-point.is-selected {
+            background: #1d4ed8 !important;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.5), 0 6px 18px rgba(0, 0, 0, 0.3) !important;
+            transform: translate(-50%, -50%) scale(1.4) !important;
+            z-index: 60 !important;
         }
 
         .start-map-user-marker {
@@ -2020,7 +1967,7 @@
             flex-direction: column;
             align-items: center;
             pointer-events: none;
-            animation: startUserMarkerPop .2s ease-out;
+            animation: startUserMarkerPop 0.25s ease-out;
         }
 
         .start-map-user-marker-pin {
@@ -2034,63 +1981,37 @@
             background: #dc2626;
             color: #ffffff;
             font-size: 17px;
-            box-shadow: 0 4px 12px rgba(0,0,0,.25);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
         }
 
         .start-map-user-marker-label {
             margin-top: 4px;
             padding: 4px 8px;
             border-radius: 6px;
-            background: #12372f;
+            background: #064e3b;
             color: #ffffff;
             font-size: 10px;
             font-weight: 800;
             white-space: nowrap;
-            box-shadow: 0 2px 6px rgba(0,0,0,.18);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
         }
 
         @keyframes startUserMarkerPop {
-            from {
-                opacity: 0;
-                transform: translate(-50%, -100%) scale(.7);
-            }
-
-            to {
-                opacity: 1;
-                transform: translate(-50%, -100%) scale(1);
-            }
+            from { opacity: 0; transform: translate(-50%, -100%) scale(0.7); }
+            to { opacity: 1; transform: translate(-50%, -100%) scale(1); }
         }
-
-        /* =========================================================
-           GPS STATUS STYLE
-        ========================================================= */
 
         .start-gps-status {
             margin-top: 6px;
-            padding: 8px 10px;
+            padding: 8px 12px;
             border-radius: 8px;
             font-size: 11px;
             line-height: 1.5;
         }
 
-        .start-gps-status-loading {
-            background: #eff6ff;
-            color: #1d4ed8;
-        }
-
-        .start-gps-status-success {
-            background: #ecfdf5;
-            color: #047857;
-        }
-
-        .start-gps-status-warning {
-            background: #fffbeb;
-            color: #92400e;
-        }
-
-        /* =========================================================
-           JALUR NAVIGASI PADA DENAH POSISI AWAL
-        ========================================================= */
+        .start-gps-status-loading { background: #eff6ff; color: #1d4ed8; }
+        .start-gps-status-success { background: #ecfdf5; color: #047857; }
+        .start-gps-status-warning { background: #fffbeb; color: #92400e; }
 
         .start-map-navigation-layer {
             position: absolute;
@@ -2110,39 +2031,942 @@
             vector-effect: non-scaling-stroke;
         }
 
-        .start-map-point {
-            z-index: 50;
-        }
-
-        .start-map-area {
-            z-index: 30;
-        }
-
-        .start-map-building {
-            z-index: 20;
-        }
-
-        .start-map-user-marker {
-            z-index: 100;
-        }
-
         @keyframes navDash {
-            to {
-                stroke-dashoffset: -20;
-            }
+            to { stroke-dashoffset: -20; }
         }
 
         .nav-path-active {
             stroke-dasharray: 8 6;
             animation: navDash 1s linear infinite;
         }
+
+        /* =========================================================
+           MODAL & PANORAMA
+        ========================================================= */
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 5000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .modal.active {
+            display: flex;
+            animation: modalFadeIn 0.25s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-content {
+            position: relative;
+            width: min(1080px, 100%);
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 28px;
+            border-radius: 22px;
+            background: #ffffff;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .modal-close:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+            transform: scale(1.05);
+        }
+
+        .modal-header {
+            padding-right: 50px;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #064e3b;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .modal-header p {
+            margin: 6px 0 0;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .point-preview {
+            width: 100%;
+            min-height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 16px;
+            background: #0f172a;
+            color: #cbd5e1;
+            text-align: center;
+        }
+
+        .point-preview img {
+            display: block;
+            width: 100%;
+            max-height: 650px;
+            object-fit: contain;
+        }
+
+        .point-preview-placeholder {
+            padding: 30px;
+            line-height: 1.6;
+        }
+
+        #point-preview-content {
+            width: 100%;
+        }
+
+        #pannellum-viewer {
+            width: 100%;
+            height: 600px;
+            min-height: 400px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #0f172a;
+        }
+
+        .pnlm-container {
+            border-radius: 14px;
+        }
+
+        /* =========================================================
+           STATUS BOXES
+        ========================================================= */
+        .status-box {
+            margin-bottom: 16px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+
+        .status-info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .status-success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .status-warning { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .status-error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+        /* =========================================================
+           RESPONSIVE DESIGN (LAPTOP, TABLET, HP / SMARTPHONE)
+        ========================================================= */
+        /* Tablet & Small Laptop (<= 1024px) */
+        @media (max-width: 1024px) {
+            .location-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 18px;
+            }
+
+            .floor-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .detail-grid,
+            .room-detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .campus-map-wrapper,
+            .floor-map-wrapper,
+            .start-campus-map-wrapper {
+                height: 480px;
+            }
+        }
+
+        /* Mobile Phone & Small Tablet (<= 768px) */
+        @media (max-width: 768px) {
+            .topbar-inner {
+                padding: 10px 0;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+
+            .search-area {
+                width: 100%;
+            }
+
+            .brand {
+                justify-content: center;
+            }
+
+            #pannellum-viewer {
+                height: 420px;
+            }
+        }
+
+        /* Mobile Smartphone (<= 640px) */
+        @media (max-width: 640px) {
+            .main {
+                width: calc(100% - 20px);
+                padding: 16px 0 40px;
+            }
+
+            .location-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .floor-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .section-header-actions {
+                width: 100%;
+            }
+
+            .section-header-actions .btn {
+                flex: 1;
+            }
+
+            .map-card {
+                padding: 14px;
+                border-radius: 16px;
+            }
+
+            .map-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+
+            .map-toolbar .btn {
+                width: 100%;
+            }
+
+            .map-toolbar-info {
+                margin-left: 0;
+                width: 100%;
+                text-align: center;
+                justify-content: center;
+            }
+
+            .campus-map-wrapper,
+            .floor-map-wrapper,
+            .start-campus-map-wrapper {
+                height: 420px;
+                border-radius: 14px;
+            }
+
+            .map-floating-controls {
+                top: auto;
+                bottom: 12px;
+                right: 12px;
+                padding: 4px;
+                gap: 4px;
+            }
+
+            .map-ctrl-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+            }
+
+            .map-gesture-hint {
+                font-size: 10px;
+                padding: 5px 10px;
+                bottom: 8px;
+                left: 12px;
+                transform: none;
+                pointer-events: none;
+            }
+
+            .room-media-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .start-type-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 18px;
+                border-radius: 16px;
+            }
+
+            .modal-header h2 {
+                font-size: 20px;
+            }
+        }
+
+        /* =========================================================
+           INDOOR MULTI-FLOOR NAVIGATION & JOURNEY STYLES
+        ========================================================= */
+        .multi-floor-container {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            animation: fadeInNav 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeInNav {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .multi-stage-header {
+            background: linear-gradient(135deg, #064e3b 0%, #047857 60%, #0f766e 100%);
+            color: #ffffff;
+            padding: 20px 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .multi-stage-header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .multi-stage-header-title h3 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+
+        .multi-stage-header-title p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .multi-stage-header-badges {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stage-pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .stage-pill-badge.gold {
+            background: rgba(251, 191, 36, 0.22);
+            border-color: rgba(251, 191, 36, 0.45);
+            color: #fef3c7;
+        }
+
+        /* Stepper bar */
+        .floor-stepper-wrap {
+            overflow-x: auto;
+            padding: 4px 2px 10px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .floor-stepper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: max-content;
+        }
+
+        .floor-step-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+
+        .floor-step-item:hover {
+            border-color: #10b981;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(6, 78, 59, 0.08);
+        }
+
+        .floor-step-item.active {
+            background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+            border-color: #047857;
+            color: #ffffff;
+            box-shadow: 0 8px 22px rgba(4, 120, 87, 0.28);
+        }
+
+        .floor-step-item.completed {
+            background: #f0fdf4;
+            border-color: #86efac;
+            color: #166534;
+        }
+
+        .step-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            background: #f1f5f9;
+            color: #475569;
+            transition: all 0.2s;
+        }
+
+        .floor-step-item.active .step-circle {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        .floor-step-item.completed .step-circle {
+            background: #22c55e;
+            color: #ffffff;
+        }
+
+        .step-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .step-title {
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .step-subtitle {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .floor-step-item.active .step-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .step-connector {
+            width: 24px;
+            height: 2px;
+            background: #cbd5e1;
+            flex-shrink: 0;
+        }
+
+        /* Instruction Card */
+        .stage-instruction-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .instruction-badge-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .instruction-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .instruction-tag.stair-direct {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+
+        .instruction-main-text {
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.55;
+            color: #1e293b;
+        }
+
+        .instruction-callout-direct {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-radius: 12px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 13px;
+            color: #92400e;
+            line-height: 1.5;
+        }
+
+        /* Indoor route SVG overlay */
+        .indoor-route-overlay {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 26;
+            pointer-events: none;
+        }
+
+        /* 1. Glow Pulse Halos Luar */
+        .indoor-route-glow {
+            stroke: rgba(37, 99, 235, 0.35);
+            stroke-width: 14;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vector-effect: non-scaling-stroke;
+            animation: indoorRouteGlowPulse 1.8s ease-in-out infinite;
+        }
+
+        @keyframes indoorRouteGlowPulse {
+            0%, 100% {
+                stroke-width: 12;
+                stroke: rgba(37, 99, 235, 0.28);
+            }
+            50% {
+                stroke-width: 17;
+                stroke: rgba(37, 99, 235, 0.55);
+            }
+        }
+
+        /* 2. Solid Core Path (Garis Inti Kuat) */
+        .indoor-route-base {
+            stroke: #2563eb;
+            stroke-width: 6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vector-effect: non-scaling-stroke;
+            filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.45));
+        }
+
+        /* 3. Flowing Animated Dashes (Aliran Bergerak Menuju Ruangan Tujuan) */
+        .indoor-route-line {
+            stroke: #67e8f9;
+            stroke-width: 3.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 10 12;
+            animation: indoorRouteDash 0.9s linear infinite;
+            vector-effect: non-scaling-stroke;
+        }
+
+        @keyframes indoorRouteDash {
+            to { stroke-dashoffset: -22; }
+        }
+
+        .indoor-pulse-dot {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #ffffff;
+            font-weight: 800;
+            z-index: 38;
+            pointer-events: none;
+        }
+
+        .indoor-pulse-dot.start {
+            background: #2563eb;
+            border: 3px solid #ffffff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35);
+            animation: indoorPulseBlue 1.8s infinite;
+        }
+
+        .indoor-pulse-dot.target {
+            background: #dc2626;
+            border: 3px solid #ffffff;
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.35);
+            animation: indoorPulseRed 1.8s infinite;
+        }
+
+        @keyframes indoorPulseBlue {
+            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.6); }
+            70% { box-shadow: 0 0 0 14px rgba(37, 99, 235, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+        }
+
+        @keyframes indoorPulseRed {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); }
+            70% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        /* Cross Campus Journey Tracker */
+        .cross-campus-journey-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .journey-stepper-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+            background: #f8fafc;
+            padding: 8px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .journey-step-cell {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: transparent;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+
+        .journey-step-cell.active {
+            background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(4, 120, 87, 0.2);
+        }
+
+        .journey-step-cell.completed {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .journey-step-number {
+            font-size: 11px;
+            opacity: 0.85;
+        }
+
+        /* =========================================================
+           OUTDOOR NAVIGATION: HUD TOTAL JARAK & JARAK ANTAR POINT
+        ========================================================= */
+        .outdoor-nav-hud {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 45;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 14px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            color: #ffffff;
+            pointer-events: auto;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            animation: fadeInDown 0.3s ease-out;
+        }
+
+        .outdoor-nav-hud .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .outdoor-nav-hud .hud-icon {
+            font-size: 18px;
+        }
+
+        .outdoor-nav-hud .hud-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .outdoor-nav-hud .hud-label {
+            font-size: 9px;
+            font-weight: 700;
+            color: #94a3b8;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .outdoor-nav-hud .hud-val {
+            font-size: 14px;
+            font-weight: 800;
+            color: #38bdf8;
+            line-height: 1.2;
+        }
+
+        .outdoor-nav-hud .hud-val.emerald {
+            color: #34d399;
+        }
+
+        .outdoor-nav-hud .hud-divider {
+            width: 1px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 640px) {
+            .outdoor-nav-hud {
+                top: 8px;
+                left: 8px;
+                right: 8px;
+                padding: 6px 10px;
+                gap: 8px;
+                justify-content: space-around;
+            }
+            .outdoor-nav-hud .hud-val {
+                font-size: 12px;
+            }
+            .outdoor-nav-hud .hud-label {
+                font-size: 8px;
+            }
+        }
+
+        .outdoor-segments-card {
+            margin-top: 18px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+            text-align: left;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .outdoor-segments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .outdoor-segments-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #064e3b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .outdoor-segments-total-badge {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .outdoor-segments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .outdoor-segment-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+            border-radius: 10px;
+            font-size: 12.5px;
+            transition: all 0.2s;
+        }
+
+        .outdoor-segment-item:hover {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            transform: translateX(2px);
+        }
+
+        .outdoor-segment-endpoints {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .outdoor-segment-step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #0284c7;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .outdoor-segment-arrow {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .outdoor-segment-dist {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            border: 1px solid #bae6fd;
+        }
+
+        /* Marker aktif untuk rute outdoor */
+        .nav-route-marker {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            z-index: 38;
+            pointer-events: auto;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        .nav-route-marker:hover {
+            transform: translate(-50%, -105%) scale(1.1);
+            z-index: 50;
+        }
+        .nav-route-marker-pin {
+            width: 28px;
+            height: 28px;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+            border: 2px solid #ffffff;
+        }
+        .nav-route-marker-pin span {
+            transform: rotate(45deg);
+            font-size: 11px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .nav-route-marker.start .nav-route-marker-pin {
+            background: #10b981;
+        }
+        .nav-route-marker.step .nav-route-marker-pin {
+            background: #0284c7;
+        }
+        .nav-route-marker.target .nav-route-marker-pin {
+            background: #ef4444;
+        }
+        .nav-route-marker-label {
+            margin-top: 4px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Animasi garis rute aktif */
+        @keyframes navDashAnim {
+            to {
+                stroke-dashoffset: -32;
+            }
+        }
+        .nav-path-active-pulse {
+            stroke-dasharray: 10 6;
+            animation: navDashAnim 1.2s linear infinite;
+        }
     </style>
 </head>
 
 <body>
 
+
     <!-- =========================================================
-         HEADER
+         HEADER (STICKY & MODERN TOPBAR)
     ========================================================== -->
 
     <header class="topbar">
@@ -2152,13 +2976,13 @@
                 class="brand"
                 onclick="showLocations()"
             >
-                <div class="brand-icon">
-                    🗺️️
+                <div class="brand-logo-container">
+                    <img src="{{ asset('images/logo-uinssc_v2.png') }}" alt="Logo UINSSC" class="brand-logo-img">
                 </div>
 
                 <div class="brand-text">
-                    <strong>SiberMap</strong>
-                    <span>UIN Syekh Nurjati Cirebon</span>
+                    <strong>SiberMap UINSSC</strong>
+                    <span>Peta & Navigasi Kampus</span>
                 </div>
             </div>
 
@@ -2206,17 +3030,16 @@
             class="view active"
         >
 
-            <div class="page-title">
-
-                <h1>
-                    Peta Kampus UINSSC
+            <div class="hero-section">
+                <div class="hero-badge">
+                    <span class="hero-badge-dot"></span> Peta Digital & Navigasi Kampus UINSSC
+                </div>
+                <h1 class="hero-title">
+                    Jelajahi Kampus <span class="text-gradient">UINSSC</span>
                 </h1>
-
-                <p>
-                    Pilih lokasi kampus untuk melihat denah,
-                    gedung, lantai, dan ruangan.
+                <p class="hero-subtitle">
+                    SiberMap UINSSC Membantu memudahkan aktivitas civitas akademika dan pengunjung dalam menemukan lokasi gedung, ruangan, fasilitas, serta memberikan informasi Rute Terpendek antar lokasi.
                 </p>
-
             </div>
 
             <div
@@ -2290,24 +3113,35 @@
                     <button
                         type="button"
                         class="btn btn-light"
-                        onclick="resetCampusSelection()"
+                        onclick="resetCampusMapPosition()"
                     >
-                        ↺ Reset
+                        ↺ Reset Tampilan
                     </button>
 
                     <div class="map-toolbar-info">
-                        Klik gedung atau titik pada denah.
+                        💡 Sentuh & geser untuk panning • Cubit / Zoom untuk melihat detail
                     </div>
 
                 </div>
 
 
-                <div class="campus-map-wrapper">
+                <div class="campus-map-wrapper" id="campus-map-wrapper">
 
                     <div
                         id="campus-map"
                         class="campus-map"
                     ></div>
+
+                    <!-- Floating Zoom Controls -->
+                    <div class="map-floating-controls" id="campus-map-controls">
+                        <button type="button" class="map-ctrl-btn" title="Zoom In" onclick="campusPanZoom.zoomIn()">+</button>
+                        <div class="map-zoom-level" id="campus-zoom-level">100%</div>
+                        <button type="button" class="map-ctrl-btn" title="Zoom Out" onclick="campusPanZoom.zoomOut()">−</button>
+                        <button type="button" class="map-ctrl-btn" title="Reset" onclick="campusPanZoom.reset()" style="font-size:13px;">↺</button>
+                    </div>
+
+                    <!-- Touch Hint -->
+                    <div class="map-gesture-hint" id="campus-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
 
                 </div>
 
@@ -2432,6 +3266,8 @@
 
             </div>
 
+            <!-- Floor Switcher Bar -->
+            <div id="floor-switcher-bar" class="floor-switcher-bar" style="display:none;"></div>
 
             <div class="map-card">
 
@@ -2447,18 +3283,37 @@
 
                     <div id="floor-toolbar-actions"></div>
 
+                    <button
+                        type="button"
+                        class="btn btn-light"
+                        onclick="resetFloorMapPosition()"
+                    >
+                        ↺ Reset Tampilan
+                    </button>
+
                     <div class="map-toolbar-info">
-                        Klik ruangan untuk melihat detail.
+                        💡 Sentuh & geser untuk panning • Cubit / Zoom untuk melihat detail
                     </div>
 
                 </div>
 
-                <div class="floor-map-wrapper">
+                <div class="floor-map-wrapper" id="floor-map-wrapper">
 
                     <div
                         id="floor-map"
                         class="floor-map"
                     ></div>
+
+                    <!-- Floating Zoom Controls -->
+                    <div class="map-floating-controls" id="floor-map-controls">
+                        <button type="button" class="map-ctrl-btn" title="Zoom In" onclick="floorPanZoom.zoomIn()">+</button>
+                        <div class="map-zoom-level" id="floor-zoom-level">100%</div>
+                        <button type="button" class="map-ctrl-btn" title="Zoom Out" onclick="floorPanZoom.zoomOut()">−</button>
+                        <button type="button" class="map-ctrl-btn" title="Reset" onclick="floorPanZoom.reset()" style="font-size:13px;">↺</button>
+                    </div>
+
+                    <!-- Touch Hint -->
+                    <div class="map-gesture-hint" id="floor-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
 
                 </div>
 
@@ -2527,23 +3382,8 @@
             class="view"
         >
 
-            <div class="section-header">
-
+            <div class="section-header" style="justify-content:flex-end; margin-bottom:14px;">
                 <div>
-
-                    <h2>
-                        🧭 Navigasi SiberMap
-                    </h2>
-
-                    <p>
-                        Sistem membantu menentukan posisi kampus
-                        dan memberikan alur menuju tujuan.
-                    </p>
-
-                </div>
-
-                <div>
-
                     <button
                         type="button"
                         class="btn btn-light"
@@ -2551,9 +3391,7 @@
                     >
                         ← Kembali
                     </button>
-
                 </div>
-
             </div>
 
 
@@ -2666,6 +3504,8 @@
         const NAVIGATE_URL = @json(route('sibermap.navigate'));
         const PREVIEW_URL = @json(route('sibermap.preview'));
         const INTERNAL_PATH_URL = @json(route('sibermap.internal-path'));
+        const INDOOR_PATH_URL = @json(route('sibermap.indoor-path'));
+        const MULTI_FLOOR_PATH_URL = @json(route('sibermap.multi-floor-path'));
 
 
         /*
@@ -2686,6 +3526,12 @@
         let selectedStartLocation = null;
 
         let currentNavigationCampus = null;
+
+        /* State Navigasi Multi-Lantai & Antar Kampus */
+        let currentMultiFloorData = null;
+        let currentMultiFloorStageIndex = 0;
+        let currentCrossCampusState = null;
+        window.indoorMultiFloorPanZoom = null;
 
         /*
         |--------------------------------------------------------------------------
@@ -2778,6 +3624,262 @@
             }
 
             return floor.rooms;
+        }
+
+
+        function getFloorNavigationPoints(floor)
+        {
+            if (!floor) return [];
+            return Array.isArray(floor.floorNavigationPoints)
+                ? floor.floorNavigationPoints
+                : (Array.isArray(floor.floor_navigation_points)
+                    ? floor.floor_navigation_points
+                    : []);
+        }
+
+
+        function getFloorNavigationPaths(floor)
+        {
+            if (!floor) return [];
+            return Array.isArray(floor.floorNavigationPaths)
+                ? floor.floorNavigationPaths
+                : (Array.isArray(floor.floor_navigation_paths)
+                    ? floor.floor_navigation_paths
+                    : []);
+        }
+
+
+        function getFloorPathsSvgHtml(paths, points)
+        {
+            if (!Array.isArray(paths) || paths.length === 0 || !Array.isArray(points) || points.length === 0) {
+                return '';
+            }
+            const pointMap = new Map();
+            points.forEach(p => {
+                if (p && p.id) pointMap.set(Number(p.id), p);
+            });
+
+            let linesHtml = '';
+            paths.forEach(path => {
+                const p1 = pointMap.get(Number(path.from_point_id));
+                const p2 = pointMap.get(Number(path.to_point_id));
+                if (!p1 || !p2) return;
+                const x1 = Number(p1.position_x || 0);
+                const y1 = Number(p1.position_y || 0);
+                const x2 = Number(p2.position_x || 0);
+                const y2 = Number(p2.position_y || 0);
+
+                linesHtml += `
+                    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" 
+                          stroke="#cbd5e1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+                    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" 
+                          stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round" />
+                `;
+            });
+
+            if (!linesHtml) return '';
+
+            return `
+                <svg class="floor-corridors-svg" viewBox="0 0 1000 600" preserveAspectRatio="none"
+                     style="position:absolute; inset:0; width:1000px; height:600px; pointer-events:none; z-index:2;">
+                    ${linesHtml}
+                </svg>
+            `;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | GAMBAR KOTAK ARSITEKTURAL TITIK DENAH LANTAI (PINTU KACA, PINTU KAYU, TANGGA, LIFT)
+        |--------------------------------------------------------------------------
+        */
+        function getFloorPointGraphicBox(type, pt = {}) {
+            let width = 42;
+            let height = 32;
+            let svgContent = '';
+            let boxClass = '';
+            let label = pt.name || '';
+
+            switch (type) {
+                case 'building_entrance':
+                    width = 46;
+                    height = 34;
+                    boxClass = 'box-building-entrance';
+                    label = label || 'Pintu Masuk Gedung';
+                    svgContent = `<svg viewBox="0 0 48 38" class="floor-svg-asset" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="pubGlassGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.95"/>
+                                <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.8"/>
+                                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.9"/>
+                            </linearGradient>
+                            <linearGradient id="pubMetalFrame" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#334155"/>
+                                <stop offset="100%" stop-color="#0F172A"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="2" y="2" width="44" height="34" rx="2" fill="url(#pubMetalFrame)"/>
+                        <rect x="4" y="4" width="19" height="30" rx="1" fill="url(#pubGlassGrad)" stroke="#0284C7" stroke-width="0.75"/>
+                        <rect x="25" y="4" width="19" height="30" rx="1" fill="url(#pubGlassGrad)" stroke="#0284C7" stroke-width="0.75"/>
+                        <path d="M6 6 L18 6 L10 32 L4 32 Z" fill="#FFFFFF" opacity="0.4"/>
+                        <path d="M27 6 L39 6 L31 32 L25 32 Z" fill="#FFFFFF" opacity="0.4"/>
+                        <line x1="24" y1="3" x2="24" y2="35" stroke="#0F172A" stroke-width="1.5"/>
+                        <rect x="20.5" y="14" width="1.8" height="12" rx="0.9" fill="#F8FAFC" stroke="#64748B" stroke-width="0.5"/>
+                        <rect x="25.7" y="14" width="1.8" height="12" rx="0.9" fill="#F8FAFC" stroke="#64748B" stroke-width="0.5"/>
+                        <rect x="18" y="2" width="12" height="2" rx="1" fill="#0284C7"/>
+                    </svg>`;
+                    break;
+
+                case 'room_door':
+                    width = 40;
+                    height = 30;
+                    boxClass = 'box-room-door';
+                    label = label || 'Pintu Ruangan';
+                    svgContent = `<svg viewBox="0 0 48 38" class="floor-svg-asset" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="pubWoodPanel" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#B45309"/>
+                                <stop offset="50%" stop-color="#92400E"/>
+                                <stop offset="100%" stop-color="#78350F"/>
+                            </linearGradient>
+                            <linearGradient id="pubWoodFrame" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#451A03"/>
+                                <stop offset="100%" stop-color="#2D1102"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="5" y="2" width="38" height="34" rx="2" fill="url(#pubWoodFrame)"/>
+                        <rect x="8" y="4" width="32" height="30" rx="1" fill="url(#pubWoodPanel)"/>
+                        <rect x="12" y="7" width="24" height="11" rx="1" fill="#78350F" stroke="#D97706" stroke-width="0.8"/>
+                        <rect x="13.5" y="8.5" width="21" height="8" rx="0.5" fill="#92400E"/>
+                        <rect x="12" y="20" width="24" height="11" rx="1" fill="#78350F" stroke="#D97706" stroke-width="0.8"/>
+                        <rect x="13.5" y="21.5" width="21" height="8" rx="0.5" fill="#92400E"/>
+                        <rect x="34" y="17" width="3" height="6" rx="1" fill="#FDE047" stroke="#CA8A04" stroke-width="0.5"/>
+                        <circle cx="35.5" cy="18.5" r="1.2" fill="#EAB308"/>
+                        <line x1="33" y1="18.5" x2="35.5" y2="18.5" stroke="#EAB308" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>`;
+                    break;
+
+                case 'stair':
+                    width = 44;
+                    height = 34;
+                    boxClass = 'box-stair';
+                    label = label || 'Tangga Gedung';
+                    svgContent = `<svg viewBox="0 0 48 38" class="floor-svg-asset" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="pubStairConcrete" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#94A3B8"/>
+                                <stop offset="100%" stop-color="#475569"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="2" y="2" width="44" height="34" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+                        <path d="M6 32 L6 26 L12 26 L12 20 L18 20 L18 14 L24 14 L24 8 L32 8 L32 32 Z" fill="url(#pubStairConcrete)"/>
+                        <line x1="6" y1="26" x2="12" y2="26" stroke="#E2E8F0" stroke-width="2"/>
+                        <line x1="12" y1="20" x2="18" y2="20" stroke="#E2E8F0" stroke-width="2"/>
+                        <line x1="18" y1="14" x2="24" y2="14" stroke="#E2E8F0" stroke-width="2"/>
+                        <line x1="24" y1="8" x2="32" y2="8" stroke="#E2E8F0" stroke-width="2"/>
+                        <line x1="6" y1="26" x2="8" y2="26" stroke="#F59E0B" stroke-width="2.5"/>
+                        <line x1="12" y1="20" x2="14" y2="20" stroke="#F59E0B" stroke-width="2.5"/>
+                        <line x1="18" y1="14" x2="20" y2="14" stroke="#F59E0B" stroke-width="2.5"/>
+                        <line x1="24" y1="8" x2="26" y2="8" stroke="#F59E0B" stroke-width="2.5"/>
+                        <path d="M8 22 L26 4 L38 4" fill="none" stroke="#EA580C" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="9" y1="23" x2="9" y2="26" stroke="#9A3412" stroke-width="1.2"/>
+                        <line x1="15" y1="17" x2="15" y2="20" stroke="#9A3412" stroke-width="1.2"/>
+                        <line x1="21" y1="11" x2="21" y2="14" stroke="#9A3412" stroke-width="1.2"/>
+                        <line x1="30" y1="4" x2="30" y2="8" stroke="#9A3412" stroke-width="1.2"/>
+                        <path d="M38 28 L38 18 M35 21 L38 18 L41 21" fill="none" stroke="#EA580C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>`;
+                    break;
+
+                case 'lift':
+                    width = 42;
+                    height = 34;
+                    boxClass = 'box-lift';
+                    label = label || 'Lift Gedung';
+                    svgContent = `<svg viewBox="0 0 48 38" class="floor-svg-asset" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="pubLiftSteel" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#E2E8F0"/>
+                                <stop offset="40%" stop-color="#CBD5E1"/>
+                                <stop offset="100%" stop-color="#94A3B8"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="3" y="2" width="42" height="34" rx="2" fill="#334155" stroke="#1E293B" stroke-width="1"/>
+                        <rect x="7" y="4" width="34" height="6" rx="1.5" fill="#0F172A"/>
+                        <text x="14" y="9.2" fill="#22C55E" font-size="5" font-weight="900" font-family="monospace">L</text>
+                        <path d="M32 9 L34 6 L36 9 Z" fill="#22C55E"/>
+                        <path d="M32 9.5 L34 11.5 L36 9.5 Z" fill="#475569"/>
+                        <rect x="7" y="11" width="16" height="23" fill="url(#pubLiftSteel)"/>
+                        <rect x="25" y="11" width="16" height="23" fill="url(#pubLiftSteel)"/>
+                        <line x1="12" y1="12" x2="12" y2="33" stroke="#FFFFFF" stroke-width="1" opacity="0.6"/>
+                        <line x1="30" y1="12" x2="30" y2="33" stroke="#FFFFFF" stroke-width="1" opacity="0.6"/>
+                        <line x1="24" y1="11" x2="24" y2="34" stroke="#475569" stroke-width="1.8"/>
+                        <rect x="42" y="18" width="2" height="6" rx="0.8" fill="#F8FAFC"/>
+                        <circle cx="43" cy="20" r="0.6" fill="#7C3AED"/>
+                    </svg>`;
+                    break;
+
+                default:
+                    return null;
+            }
+
+            return {
+                width,
+                height,
+                boxClass,
+                svgContent,
+                label
+            };
+        }
+
+        function renderFloorPointBoxHtml(pt, isOnRoute = false) {
+            const graphic = getFloorPointGraphicBox(pt.type, pt);
+            const x = Number(pt.position_x || 0);
+            const y = Number(pt.position_y || 0);
+
+            if (!graphic) {
+                if (pt.type === 'junction') {
+                    const hasPanorama = !!(pt.panorama);
+                    const panoramaUrl = hasPanorama ? imageUrl(pt.panorama) : null;
+                    const clickAttr = hasPanorama
+                        ? `onclick="event.stopPropagation(); openMediaPreview('${escapeAttribute(panoramaUrl)}', '${escapeAttribute((pt.name || 'Persimpangan') + ' - Panorama 360°')}')"`
+                        : '';
+
+                    return `
+                        <div
+                            ${clickAttr}
+                            class="floor-junction-point ${hasPanorama ? 'has-panorama' : ''} ${isOnRoute ? 'on-route' : ''}"
+                            style="left: ${(x / 1000) * 100}%; top: ${(y / 600) * 100}%;"
+                            title="${escapeAttribute((pt.name || 'Persimpangan') + (hasPanorama ? ' (Klik untuk Panorama 360°)' : ''))}"
+                        >
+                            ${hasPanorama ? '🌀' : '<span style="color:#ffffff; font-weight:900; line-height:1; font-size:7px;">✦</span>'}
+                        </div>
+                    `;
+                }
+                return '';
+            }
+
+            const { width, height, boxClass, svgContent, label } = graphic;
+
+            return `
+                <div
+                    class="floor-point-container ${isOnRoute ? 'on-route' : ''}"
+                    style="
+                        left: ${(x / 1000) * 100}%;
+                        top: ${(y / 600) * 100}%;
+                        width: ${width}px;
+                        height: ${height}px;
+                    "
+                    onclick="event.stopPropagation(); this.classList.toggle('is-active');"
+                    title="${escapeAttribute(pt.name || label)}"
+                >
+                    <div class="floor-point-graphic ${boxClass}">
+                        ${svgContent}
+                    </div>
+                    <div class="floor-point-badge">
+                        ${escapeHtml(pt.name || label)}
+                    </div>
+                </div>
+            `;
         }
 
 
@@ -3139,7 +4241,7 @@
                 let icon = '📍';
 
                 if (area.type === 'parking') {
-                    icon = '🅿️';
+                    icon = '🅿️️';
                 } else if (area.type === 'garden') {
                     icon = '🌳';
                 } else if (area.type === 'field') {
@@ -3156,6 +4258,8 @@
                             top: ${(y / 600) * 100}%;
                             width: ${(width / 1000) * 100}%;
                             height: ${(height / 600) * 100}%;
+                            transform: rotate(${Number(area.rotation || 0)}deg);
+                            transform-origin: center center;
                         "
                         title="${escapeAttribute(area.name)}"
                     >
@@ -3201,6 +4305,8 @@
                             top: ${(y / 600) * 100}%;
                             width: ${(width / 1000) * 100}%;
                             height: ${(height / 600) * 100}%;
+                            transform: rotate(${Number(building.rotation || 0)}deg);
+                            transform-origin: center center;
                         "
                         onclick="event.stopPropagation(); openBuilding(${Number(building.id)})"
                         title="${escapeAttribute(building.name)}"
@@ -3213,7 +4319,7 @@
 
             /*
             |--------------------------------------------------------------------------
-            | SVG PATH
+            | SVG ROADS (JALUR NAVIGASI SEBAGAI JALAN RAYA / WALKWAY KAMPUS)
             |--------------------------------------------------------------------------
             */
 
@@ -3229,6 +4335,9 @@
                         >
                 `;
 
+                let roadCasings = '';
+                let roadSurfaces = '';
+                let roadMarkings = '';
 
                 navigationPaths.forEach(function (path) {
 
@@ -3244,23 +4353,24 @@
                             path.to_point_id
                         );
 
-
                     if (!from || !to) {
                         return;
                     }
 
+                    const x1 = Number(from.position_x || 0);
+                    const y1 = Number(from.position_y || 0);
+                    const x2 = Number(to.position_x || 0);
+                    const y2 = Number(to.position_y || 0);
 
-                    html += `
-                        <line
-                            class="navigation-path"
-                            x1="${Number(from.position_x || 0)}"
-                            y1="${Number(from.position_y || 0)}"
-                            x2="${Number(to.position_x || 0)}"
-                            y2="${Number(to.position_y || 0)}"
-                        />
-                    `;
+                    // 1. Casing / border luar jalan
+                    roadCasings += `<line class="campus-road-casing" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`;
+                    // 2. Permukaan jalan aspal/paving
+                    roadSurfaces += `<line class="campus-road-surface" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`;
+                    // 3. Marka garis tengah jalan
+                    roadMarkings += `<line class="campus-road-marking" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`;
                 });
 
+                html += roadCasings + roadSurfaces + roadMarkings;
 
                 html += `
                         </svg>
@@ -3283,10 +4393,21 @@
                 const y =
                     Number(point.position_y || 0);
 
-
                 const icon =
                     getNavigationPointIcon(point.type);
 
+                const isJunction = (point.type === 'junction');
+                const isBuildingEntrance = (point.type === 'building_entrance');
+
+                // Label persimpangan dihapus agar tidak menumpuk; label pintu gedung muncul saat tersentuh
+                let labelHtml = '';
+                if (!isJunction) {
+                    labelHtml = `
+                        <span class="navigation-point-label ${isBuildingEntrance ? 'interactive-label' : ''}">
+                            ${escapeHtml(point.name)}
+                        </span>
+                    `;
+                }
 
                 html += `
                     <div
@@ -3299,14 +4420,12 @@
                             top: ${(y / 600) * 100}%;
                         "
                         title="${escapeAttribute(point.name)}"
-                        onclick="event.stopPropagation(); openNavigationPoint(${Number(point.id)})"
+                        onclick="event.stopPropagation(); this.classList.toggle('is-active'); openNavigationPoint(${Number(point.id)})"
                     >
 
                         ${icon}
 
-                        <span class="navigation-point-label">
-                            ${escapeHtml(point.name)}
-                        </span>
+                        ${labelHtml}
 
                     </div>
                 `;
@@ -3888,31 +5007,81 @@
             }
 
 
-            const floorPanorama = imageUrl(currentFloor.panorama);
             const floorToolbarActions = document.getElementById('floor-toolbar-actions');
-
-            if (floorPanorama) {
-                floorToolbarActions.innerHTML = `
-                    <button
-                        type="button"
-                        class="btn btn-secondary"
-                        onclick="openMediaPreview(
-                            '${escapeAttribute(floorPanorama)}',
-                            '${escapeAttribute(
-                                formatFloorDisplayName(currentFloor)
-                            )}'
-                        )"
-                    >
-                        🌀 Lihat Panorama 360° Lantai
-                    </button>
-                `;
-            } else {
-                floorToolbarActions.innerHTML = '';
-            }
+            if (floorToolbarActions) floorToolbarActions.innerHTML = '';
 
             renderFloorMap(rooms);
         }
 
+
+        function getFloorBoundarySvgHtml(boundaryData, rooms = []) {
+            let points = [];
+            if (boundaryData) {
+                if (Array.isArray(boundaryData)) {
+                    points = boundaryData;
+                } else if (Array.isArray(boundaryData.points)) {
+                    points = boundaryData.points;
+                }
+            }
+
+            // Jika belum ada batas khusus dari admin, buat batas otomatis sesuai kontur ruangan atau persegi proporsional
+            if (!points || points.length < 3) {
+                if (Array.isArray(rooms) && rooms.length > 0) {
+                    let minX = 1000, minY = 600, maxX = 0, maxY = 0;
+                    rooms.forEach(r => {
+                        const rx = Number(r.position_x || 0);
+                        const ry = Number(r.position_y || 0);
+                        const rw = Number(r.width || 100);
+                        const rh = Number(r.height || 70);
+                        if (rx < minX) minX = rx;
+                        if (ry < minY) minY = ry;
+                        if (rx + rw > maxX) maxX = rx + rw;
+                        if (ry + rh > maxY) maxY = ry + rh;
+                    });
+                    const pad = 30;
+                    minX = Math.max(15, minX - pad);
+                    minY = Math.max(15, minY - pad);
+                    maxX = Math.min(985, maxX + pad);
+                    maxY = Math.min(585, maxY + pad);
+                    points = [
+                        { x: minX, y: minY },
+                        { x: maxX, y: minY },
+                        { x: maxX, y: maxY },
+                        { x: minX, y: maxY }
+                    ];
+                } else {
+                    points = [
+                        { x: 30, y: 30 },
+                        { x: 970, y: 30 },
+                        { x: 970, y: 570 },
+                        { x: 30, y: 570 }
+                    ];
+                }
+            }
+
+            const pointsStr = points.map(p => `${Math.round(p.x)},${Math.round(p.y)}`).join(' ');
+
+            return `
+                <svg class="floor-boundary-svg" viewBox="0 0 1000 600" preserveAspectRatio="none"
+                     style="position:absolute; inset:0; width:1000px; height:600px; pointer-events:none; z-index:0;">
+                    <!-- Garis Batas Denah Lantai (Outline Only) -->
+                    <polygon points="${pointsStr}"
+                             fill="none"
+                             stroke="#0f766e"
+                             stroke-width="4"
+                             stroke-linejoin="round"
+                             stroke-linecap="round" />
+                    <!-- Garis Dalam Sekunder Arsitektural -->
+                    <polygon points="${pointsStr}"
+                             fill="none"
+                             stroke="#34d399"
+                             stroke-width="1.5"
+                             stroke-dasharray="10 5"
+                             stroke-linejoin="round"
+                             stroke-linecap="round" />
+                </svg>
+            `;
+        }
 
         function renderFloorMap(rooms)
         {
@@ -3920,9 +5089,9 @@
                 return;
             }
 
+            const floorPoints = getFloorNavigationPoints(currentFloor);
 
-            if (rooms.length === 0) {
-
+            if ((!rooms || rooms.length === 0) && floorPoints.length === 0) {
                 floorMap.innerHTML = `
                     <div
                         style="
@@ -3934,30 +5103,30 @@
                             color:#6b7280;
                         "
                     >
-                        Belum ada ruangan pada lantai ini.
+                        Belum ada ruangan atau titik pada lantai ini.
                     </div>
                 `;
-
                 return;
             }
 
+            let html = '';
 
-            floorMap.innerHTML =
-                rooms
+            // Render Garis Batas Denah Lantai (Floor Boundary Outline)
+            const floorBoundaryData = currentFloor ? currentFloor.boundary : null;
+            html += getFloorBoundarySvgHtml(floorBoundaryData, rooms);
+
+            // Render Jalur Lorong Penghubung (Floor Navigation Paths)
+            const floorPaths = getFloorNavigationPaths(currentFloor);
+            html += getFloorPathsSvgHtml(floorPaths, floorPoints);
+
+            // Render Ruangan
+            if (Array.isArray(rooms) && rooms.length > 0) {
+                html += rooms
                     .map(function (room) {
-
-                        const x =
-                            Number(room.position_x || 0);
-
-                        const y =
-                            Number(room.position_y || 0);
-
-                        const width =
-                            Number(room.width || 100);
-
-                        const height =
-                            Number(room.height || 70);
-
+                        const x = Number(room.position_x || 0);
+                        const y = Number(room.position_y || 0);
+                        const width = Number(room.width || 100);
+                        const height = Number(room.height || 70);
 
                         return `
                             <div
@@ -3976,19 +5145,26 @@
                                     ''
                                 )}"
                             >
-
                                 <div class="room-number">
                                     ${escapeHtml(room.room_number || '-')}
                                 </div>
                                 <div class="room-name">
                                     ${escapeHtml(room.name || 'Ruangan')}
                                 </div>
-
                             </div>
                         `;
-
                     })
                     .join('');
+            }
+
+            // Render Kotak Visual Titik Navigasi (Pintu Masuk Gedung, Pintu Ruangan, Tangga, Lift)
+            if (floorPoints.length > 0) {
+                floorPoints.forEach(function (pt) {
+                    html += renderFloorPointBoxHtml(pt, false);
+                });
+            }
+
+            floorMap.innerHTML = html;
         }
 
 
@@ -4097,10 +5273,6 @@
                                (Array.isArray(room.room_images) ? room.room_images :
                                (Array.isArray(room.roomImages) ? room.roomImages : []));
 
-            const panoramasList = Array.isArray(room.panoramas) ? room.panoramas :
-                                  (Array.isArray(room.room_panoramas) ? room.room_panoramas :
-                                  (Array.isArray(room.roomPanoramas) ? room.roomPanoramas : []));
-
             let mainImage = room.image || room.photo || null;
             let usedFirstImageAsMain = false;
 
@@ -4155,50 +5327,6 @@
                 `;
             }
 
-            let panoramaUrl = null;
-
-            if (panoramasList.length > 0) {
-                panoramaUrl = imageUrl(panoramasList[0].panorama || panoramasList[0].path);
-            } else if (room.panorama) {
-                panoramaUrl = imageUrl(room.panorama);
-            }
-
-            let panoramaCardHtml = '';
-            let roomPanoramaBtn = '';
-
-            if (panoramaUrl) {
-                panoramaCardHtml = `
-                    <div style="margin-top: 18px; padding: 16px; background: #e6fffa; border: 1px solid #99d8cf; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-                        <div>
-                            <strong style="color: #0f766e; display: block; font-size: 14px;">🌀 Panorama 360° Dalam Ruangan</strong>
-                            <span style="color: #4b5563; font-size: 12px;">Lihat tampilan visual interaktif bagian dalam ruangan ini.</span>
-                        </div>
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            onclick="openMediaPreview(
-                                '${escapeAttribute(panoramaUrl)}',
-                                '${escapeAttribute(title + ' (Dalam Ruangan)')}'
-                            )"
-                        >
-                            Buka 360°
-                        </button>
-                    </div>
-                `;
-
-                roomPanoramaBtn = `
-                    <button
-                        type="button"
-                        class="btn btn-secondary"
-                        onclick="openMediaPreview(
-                            '${escapeAttribute(panoramaUrl)}',
-                            '${escapeAttribute(title + ' (Dalam Ruangan)')}'
-                        )"
-                    >
-                        🌀 Panorama 360°
-                    </button>
-                `;
-            }
 
             let descriptionHtml = '';
             if (room.description && room.description.trim().toLowerCase() !== 'tul' && room.description.trim() !== '') {
@@ -4214,8 +5342,6 @@
                     <h3>Foto & Visual Ruangan</h3>
                     
                     ${mainImageHtml}
-
-                    ${panoramaCardHtml}
 
                     ${mediaHtml}
 
@@ -4271,8 +5397,6 @@
                             >
                                 ← Denah Lantai
                             </button>
-
-                            ${roomPanoramaBtn}
 
                             <button
                                 type="button"
@@ -5550,13 +6674,26 @@
             🗺 Denah Lokasi Kampus
         </div>
 
-        <div
-            id="start-campus-map"
-            class="start-campus-map"
-        >
-            <div class="start-campus-map-empty">
-                Pilih lokasi kampus terlebih dahulu.
+        <div class="start-campus-map-wrapper" id="start-campus-map-wrapper">
+            <div
+                id="start-campus-map"
+                class="start-campus-map"
+            >
+                <div class="start-campus-map-empty">
+                    Pilih lokasi kampus terlebih dahulu.
+                </div>
             </div>
+
+            <!-- Floating Zoom Controls -->
+            <div class="map-floating-controls" id="start-campus-map-controls">
+                <button type="button" class="map-ctrl-btn" title="Zoom In" onclick="if(window.startCampusPanZoom){window.startCampusPanZoom.zoomIn();}">+</button>
+                <div class="map-zoom-level" id="start-campus-zoom-level">100%</div>
+                <button type="button" class="map-ctrl-btn" title="Zoom Out" onclick="if(window.startCampusPanZoom){window.startCampusPanZoom.zoomOut();}">−</button>
+                <button type="button" class="map-ctrl-btn" title="Reset" style="font-size:13px;" onclick="if(window.startCampusPanZoom){window.startCampusPanZoom.reset();}">↺</button>
+            </div>
+
+            <!-- Touch Hint -->
+            <div class="map-gesture-hint" id="start-campus-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
         </div>
 
     </div>
@@ -5950,13 +7087,9 @@ function setupStartLocationForm(campus)
     `;
 
     campusData.forEach(function(location) {
-
-        const option =
-            document.createElement('option');
-
+        const option = document.createElement('option');
         option.value = location.id;
         option.textContent = location.name;
-
         locationSelect.appendChild(option);
     });
 
@@ -5965,6 +7098,43 @@ function setupStartLocationForm(campus)
 | RENDER DENAH + PILIH POSISI USER
 |--------------------------------------------------------------------------
 */
+
+function highlightStartMapObject(type, id, posX, posY, label) {
+    const map = document.getElementById('start-campus-map');
+    if (!map) return;
+
+    map.querySelectorAll('.start-map-building, .start-map-area, .start-map-point').forEach(function(el) {
+        el.classList.remove('is-selected');
+    });
+
+    if (type === 'building') {
+        const el = map.querySelector(`.start-map-building[data-building-id="${id}"]`);
+        if (el) el.classList.add('is-selected');
+    } else if (type === 'area') {
+        const el = map.querySelector(`.start-map-area[data-area-id="${id}"]`);
+        if (el) el.classList.add('is-selected');
+    } else if (type === 'point') {
+        const el = map.querySelector(`.start-map-point[data-point-id="${id}"]`);
+        if (el) el.classList.add('is-selected');
+    }
+
+    if (posX !== undefined && posY !== undefined) {
+        let marker = map.querySelector('.start-map-user-marker');
+        if (!marker) {
+            marker = document.createElement('div');
+            marker.className = 'start-map-user-marker';
+            marker.innerHTML = `
+                <div class="start-map-user-marker-pin">📍</div>
+                <div class="start-map-user-marker-label"></div>
+            `;
+            map.appendChild(marker);
+        }
+        marker.style.left = `${(posX / 1000) * 100}%`;
+        marker.style.top = `${(posY / 600) * 100}%`;
+        const labelEl = marker.querySelector('.start-map-user-marker-label');
+        if (labelEl) labelEl.textContent = label || 'Posisi Anda';
+    }
+}
 
 function renderStartCampusMap()
 {
@@ -6055,6 +7225,9 @@ function renderStartCampusMap()
         element.className =
             'start-map-building';
 
+        element.dataset.buildingId =
+            building.id;
+
 
         element.style.left =
             `${(x / 1000) * 100}%`;
@@ -6067,6 +7240,12 @@ function renderStartCampusMap()
 
         element.style.height =
             `${(height / 600) * 100}%`;
+
+        element.style.transform =
+            `rotate(${Number(building.rotation || 0)}deg)`;
+
+        element.style.transformOrigin =
+            'center center';
 
 
         element.textContent =
@@ -6123,6 +7302,8 @@ function renderStartCampusMap()
                     position_y: y
                 };
 
+                highlightStartMapObject('building', building.id, x + width / 2, y + height / 2, building.name || 'Gedung');
+
 
                 setTimeout(function() {
 
@@ -6164,6 +7345,9 @@ function renderStartCampusMap()
         element.className =
             'start-map-area';
 
+        element.dataset.areaId =
+            area.id;
+
 
         element.style.left =
             `${(x / 1000) * 100}%`;
@@ -6176,6 +7360,12 @@ function renderStartCampusMap()
 
         element.style.height =
             `${(height / 600) * 100}%`;
+
+        element.style.transform =
+            `rotate(${Number(area.rotation || 0)}deg)`;
+
+        element.style.transformOrigin =
+            'center center';
 
 
         let icon = '📍';
@@ -6243,6 +7433,8 @@ function renderStartCampusMap()
                     position_y: y
                 };
 
+                highlightStartMapObject('area', area.id, x + width / 2, y + height / 2, area.name || 'Area');
+
 
                 setContinueButton();
             }
@@ -6272,7 +7464,7 @@ function renderStartCampusMap()
 
 
         element.className =
-            'start-map-point';
+            'start-map-point' + (point.type === 'junction' ? ' type-junction' : '');
 
 
         element.style.left =
@@ -6336,6 +7528,7 @@ function renderStartCampusMap()
             {
                 event.stopPropagation();
 
+
                 areaTypeButton?.classList.add(
                     'active'
                 );
@@ -6364,6 +7557,8 @@ function renderStartCampusMap()
                     position_y: y
                 };
 
+                highlightStartMapObject('point', point.id, x, y, point.name || 'Titik Navigasi');
+
 
                 setContinueButton();
             }
@@ -6391,6 +7586,12 @@ function renderStartCampusMap()
         map,
         currentNavigationCampus
     );
+
+    if (window.startCampusPanZoom && typeof window.startCampusPanZoom.fitView === 'function') {
+        requestAnimationFrame(function() {
+            window.startCampusPanZoom.fitView();
+        });
+    }
 }
 
     /*
@@ -6458,54 +7659,48 @@ function renderStartCampusMap()
             'none'
         );
 
+        // LAYER 1: ROAD CASING (Batas Luar / Aspal Gelap)
         navigationPaths.forEach(function (path) {
+            const fromPoint = navigationPoints.find(p => Number(p.id) === Number(path.from_point_id));
+            const toPoint = navigationPoints.find(p => Number(p.id) === Number(path.to_point_id));
+            if (!fromPoint || !toPoint) return;
 
-            const fromPoint =
-                navigationPoints.find(function (point) {
-                    return Number(point.id) ===
-                        Number(path.from_point_id);
-                });
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.classList.add('campus-road-casing');
+            line.setAttribute('x1', Number(fromPoint.position_x || 0));
+            line.setAttribute('y1', Number(fromPoint.position_y || 0));
+            line.setAttribute('x2', Number(toPoint.position_x || 0));
+            line.setAttribute('y2', Number(toPoint.position_y || 0));
+            svg.appendChild(line);
+        });
 
-            const toPoint =
-                navigationPoints.find(function (point) {
-                    return Number(point.id) ===
-                        Number(path.to_point_id);
-                });
+        // LAYER 2: ROAD SURFACE (Permukaan Jalan / Paving)
+        navigationPaths.forEach(function (path) {
+            const fromPoint = navigationPoints.find(p => Number(p.id) === Number(path.from_point_id));
+            const toPoint = navigationPoints.find(p => Number(p.id) === Number(path.to_point_id));
+            if (!fromPoint || !toPoint) return;
 
-            if (!fromPoint || !toPoint) {
-                return;
-            }
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.classList.add('campus-road-surface');
+            line.setAttribute('x1', Number(fromPoint.position_x || 0));
+            line.setAttribute('y1', Number(fromPoint.position_y || 0));
+            line.setAttribute('x2', Number(toPoint.position_x || 0));
+            line.setAttribute('y2', Number(toPoint.position_y || 0));
+            svg.appendChild(line);
+        });
 
-            const line =
-                document.createElementNS(
-                    'http://www.w3.org/2000/svg',
-                    'line'
-                );
+        // LAYER 3: ROAD MARKING (Garis Putus-putus Marka Jalan)
+        navigationPaths.forEach(function (path) {
+            const fromPoint = navigationPoints.find(p => Number(p.id) === Number(path.from_point_id));
+            const toPoint = navigationPoints.find(p => Number(p.id) === Number(path.to_point_id));
+            if (!fromPoint || !toPoint) return;
 
-            line.classList.add(
-                'start-map-navigation-path'
-            );
-
-            line.setAttribute(
-                'x1',
-                Number(fromPoint.position_x || 0)
-            );
-
-            line.setAttribute(
-                'y1',
-                Number(fromPoint.position_y || 0)
-            );
-
-            line.setAttribute(
-                'x2',
-                Number(toPoint.position_x || 0)
-            );
-
-            line.setAttribute(
-                'y2',
-                Number(toPoint.position_y || 0)
-            );
-
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.classList.add('campus-road-marking');
+            line.setAttribute('x1', Number(fromPoint.position_x || 0));
+            line.setAttribute('y1', Number(fromPoint.position_y || 0));
+            line.setAttribute('x2', Number(toPoint.position_x || 0));
+            line.setAttribute('y2', Number(toPoint.position_y || 0));
             svg.appendChild(line);
         });
 
@@ -6734,6 +7929,19 @@ function renderStartCampusMap()
 
             renderStartCampusMap();
 
+            if (!window.startCampusPanZoom || !window.startCampusPanZoom.exists()) {
+                window.startCampusPanZoom = createPanZoom(
+                    'start-campus-map-wrapper',
+                    'start-campus-map',
+                    'start-campus-zoom-level',
+                    'start-campus-gesture-hint'
+                );
+            } else {
+                requestAnimationFrame(function() {
+                    window.startCampusPanZoom.fitView();
+                });
+            }
+
 
             buildingTypeButton?.classList.add(
                 'active'
@@ -6859,6 +8067,11 @@ function renderStartCampusMap()
                 return;
             }
 
+            const bx = Number(building.position_x) || 0;
+            const by = Number(building.position_y) || 0;
+            const bw = Number(building.width) || 150;
+            const bh = Number(building.height) || 100;
+            highlightStartMapObject('building', building.id, bx + bw / 2, by + bh / 2, building.name || 'Gedung');
 
             const floors =
                 Array.isArray(building.floors)
@@ -7008,12 +8221,32 @@ function renderStartCampusMap()
                     type: 'area',
                     campus_area_id: areaId
                 };
+                const areas = Array.isArray(currentNavigationCampus?.campus_areas)
+                    ? currentNavigationCampus.campus_areas
+                    : (currentNavigationCampus?.campusAreas || []);
+                const a = areas.find(function(item) { return Number(item.id) === areaId; });
+                if (a) {
+                    const ax = Number(a.position_x) || 0;
+                    const ay = Number(a.position_y) || 0;
+                    const aw = Number(a.width) || 200;
+                    const ah = Number(a.height) || 100;
+                    highlightStartMapObject('area', a.id, ax + aw / 2, ay + ah / 2, a.name || 'Area');
+                }
             } else if (val.startsWith('point:')) {
                 const pointId = Number(val.replace('point:', ''));
                 window.selectedMapStartPosition = {
                     type: 'navigation_point',
                     navigation_point_id: pointId
                 };
+                const points = Array.isArray(currentNavigationCampus?.navigation_points)
+                    ? currentNavigationCampus.navigation_points
+                    : (currentNavigationCampus?.navigationPoints || []);
+                const pt = points.find(function(item) { return Number(item.id) === pointId; });
+                if (pt) {
+                    const px = Number(pt.position_x) || 0;
+                    const py = Number(pt.position_y) || 0;
+                    highlightStartMapObject('point', pt.id, px, py, pt.name || 'Titik Navigasi');
+                }
             }
             setContinueButton();
         }
@@ -7027,7 +8260,24 @@ function renderStartCampusMap()
     continueButton.disabled =
         true;
 
+    if (campus && campus.id) {
+        locationSelect.value = String(campus.id);
+        populateBuildings();
+        populateAreasAndPoints();
+    }
+
     renderStartCampusMap();
+
+    // Attach pan/zoom to the start campus map
+    if (window.startCampusPanZoom && typeof window.startCampusPanZoom.destroy === 'function') {
+        window.startCampusPanZoom.destroy();
+    }
+    window.startCampusPanZoom = createPanZoom(
+        'start-campus-map-wrapper',
+        'start-campus-map',
+        'start-campus-zoom-level',
+        'start-campus-gesture-hint'
+    );
 
     detectCampusFromGPS();
 }
@@ -7270,14 +8520,14 @@ function determineNavigationScenario()
         targetLocationId !==
         startLocationId
     ) {
-
         console.log(
             'Skenario: BEDA KAMPUS'
         );
 
-        showDifferentCampus(
+        startCrossCampusNavigation(
             selectedTarget,
-            currentNavigationCampus
+            currentNavigationCampus,
+            selectedStartLocation
         );
 
         return;
@@ -7332,130 +8582,314 @@ function determineNavigationScenario()
     }
 
     console.log(
-        'Skenario: JALUR INTERNAL KAMPUS'
+        'Skenario: JALUR INTERNAL KAMPUS (ANTAR GEDUNG)'
     );
 
-    showDifferentBuildingNavigation();
+    startInterBuildingNavigation();
 }
 
 
 /* =========================================================
-   SHOW DIFFERENT BUILDING NAVIGATION (BEDA GEDUNG)
+   INTER-BUILDING MULTI-STAGE NAVIGATION (BEDA GEDUNG)
    ========================================================= */
 
-async function showDifferentBuildingNavigation()
+let currentInterBuildingState = null;
+
+function startInterBuildingNavigation()
 {
     if (!selectedStartLocation || !selectedTarget) {
         alert('Data posisi awal atau tujuan belum lengkap.');
         return;
     }
 
-    const locationId = Number(selectedStartLocation.location_id);
-    const startType = selectedStartLocation.start_type || 'building';
     const startBuildingId = selectedStartLocation.building_id ? Number(selectedStartLocation.building_id) : null;
-    const startCampusAreaId = selectedStartLocation.campus_area_id ? Number(selectedStartLocation.campus_area_id) : null;
-    const startNavigationPointId = selectedStartLocation.navigation_point_id ? Number(selectedStartLocation.navigation_point_id) : null;
     const targetBuildingId = selectedTarget.building?.id ? Number(selectedTarget.building.id) : null;
-    const targetBuildingName = selectedTarget.building?.name || 'Gedung Tujuan';
+    const startFloorId = selectedStartLocation.floor_id ? Number(selectedStartLocation.floor_id) : null;
+    const startRoomId = selectedStartLocation.room_id ? Number(selectedStartLocation.room_id) : null;
 
-    if (!locationId || !targetBuildingId) {
-        alert('Data lokasi atau gedung tujuan tidak lengkap.');
+    // Cek apakah posisi awal user berada di dalam gedung (ruangan / lantai)
+    const hasIndoorStart = Boolean(startBuildingId && (startRoomId || startFloorId || selectedStartLocation.start_type === 'building'));
+    const hasIndoorTarget = Boolean(targetBuildingId && (selectedTarget.room?.id || selectedTarget.floor?.id || selectedTarget.type === 'room'));
+
+    const startBuilding = findBuildingById(currentNavigationCampus, startBuildingId);
+    const targetBuilding = findBuildingById(currentNavigationCampus, targetBuildingId);
+
+    const startBuildingName = startBuilding?.name || 'Gedung Asal';
+    const targetBuildingName = targetBuilding?.name || selectedTarget.building?.name || 'Gedung Tujuan';
+
+    currentInterBuildingState = {
+        hasIndoorStart: hasIndoorStart,
+        hasIndoorTarget: hasIndoorTarget,
+        step: hasIndoorStart ? 1 : 2,
+        startBuildingId: startBuildingId,
+        startFloorId: startFloorId,
+        startRoomId: startRoomId,
+        targetBuildingId: targetBuildingId,
+        targetFloorId: selectedTarget.floor?.id ? Number(selectedTarget.floor.id) : null,
+        targetRoomId: selectedTarget.room?.id ? Number(selectedTarget.room.id) : null,
+        startBuildingName: startBuildingName,
+        targetBuildingName: targetBuildingName,
+    };
+
+    renderInterBuildingStep(currentInterBuildingState.step);
+}
+
+function showDifferentBuildingNavigation()
+{
+    startInterBuildingNavigation();
+}
+
+function getInterBuildingStepperHtml(activeStep)
+{
+    const s = currentInterBuildingState;
+    if (!s) return '';
+
+    const steps = [];
+    if (s.hasIndoorStart) {
+        steps.push({ num: 1, label: '1. Keluar Gedung Asal', icon: '🚪' });
+        steps.push({ num: 2, label: '2. Rute Luar (Outdoor)', icon: '🚶' });
+        steps.push({ num: 3, label: '3. Masuk Gedung & Ruangan', icon: '🎯' });
+    } else {
+        steps.push({ num: 2, label: '1. Rute Luar (Outdoor)', icon: '🚶' });
+        steps.push({ num: 3, label: '2. Masuk Gedung & Ruangan', icon: '🎯' });
+    }
+
+    const currentIdx = steps.findIndex(st => st.num === activeStep);
+    const totalSteps = steps.length;
+
+    return `
+        <div class="inter-building-journey-header" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:18px; padding:18px 20px; margin-bottom:18px; box-shadow:0 4px 16px rgba(0,0,0,0.04);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                <div>
+                    <h3 style="margin:0 0 4px; font-size:17px; color:#064e3b; font-weight:800;">
+                        🧭 Navigasi Antar Gedung: ${escapeHtml(s.startBuildingName)} ➔ ${escapeHtml(s.targetBuildingName)}
+                    </h3>
+                    <p style="margin:0; font-size:12px; color:#64748b;">
+                        ${s.hasIndoorStart ? 'Denah Dalam Gedung Asal ➔ ' : ''}Jalur Outdoor Kampus ➔ ${s.hasIndoorTarget ? 'Denah Gedung Tujuan' : 'Gedung Tujuan'}
+                    </p>
+                </div>
+            </div>
+
+            <div class="journey-stepper-bar" style="margin:0;">
+                ${steps.map(cfg => {
+                    const isActive = cfg.num === activeStep;
+                    const isDone = cfg.num < activeStep;
+                    return `
+                        <div class="journey-step-cell ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''}" 
+                             onclick="renderInterBuildingStep(${cfg.num})" 
+                             style="cursor:pointer;" 
+                             title="Buka ${escapeAttribute(cfg.label)}">
+                            <span class="journey-step-number">${cfg.icon} ${isDone ? '✓' : ''}</span>
+                            <span>${escapeHtml(cfg.label)}</span>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        </div>
+    `;
+}
+
+async function renderInterBuildingStep(stepNumber)
+{
+    if (!currentInterBuildingState) {
+        startInterBuildingNavigation();
+        return;
+    }
+    const s = currentInterBuildingState;
+    s.step = stepNumber;
+
+    const navContent = document.getElementById('navigation-content');
+    if (!navContent) return;
+
+    const stepperHtml = getInterBuildingStepperHtml(stepNumber);
+
+    /* =======================================================
+       TAHAP 1: KELUAR GEDUNG ASAL (INDOOR MULTI-FLOOR EXIT)
+       ======================================================= */
+    if (stepNumber === 1 && s.hasIndoorStart) {
+        startIndoorMultiFloorNavigation({
+            building_id: s.startBuildingId,
+            start_floor_id: s.startFloorId,
+            start_room_id: s.startRoomId,
+            mode: 'to_exit',
+            fromOutdoor: false,
+            journeyHeaderHtml: stepperHtml,
+            onExitDone: function () {
+                renderInterBuildingStep(2);
+            }
+        });
         return;
     }
 
-    const navigationContent = document.getElementById('navigation-content');
-
-    if (navigationContent) {
-        navigationContent.innerHTML = `
-            <div class="navigation-panel">
-                <div style="text-align:center; padding:30px 10px;">
-                    <div style="font-size:40px; margin-bottom:12px;">🧭</div>
-                    <h3>Menghitung Jalur...</h3>
-                    <p>SiberMap sedang mencari jalur terdekat menuju ${escapeHtml(targetBuildingName)}.</p>
-                </div>
+    /* =======================================================
+       TAHAP 2: RUTE OUTDOOR KAMPUS MENUJU GEDUNG TUJUAN
+       ======================================================= */
+    if (stepNumber === 2) {
+        navContent.innerHTML = `
+            ${stepperHtml}
+            <div class="navigation-panel" style="text-align:center; padding:35px 15px;">
+                <div style="font-size:40px; margin-bottom:12px; animation: bounce 1s infinite;">🧭</div>
+                <h3 style="margin:0 0 8px; color:#064e3b; font-size:18px;">Menghitung Jalur Outdoor Antar Gedung...</h3>
+                <p style="color:#64748b; margin:0; font-size:13px;">SiberMap sedang mencari jalur terdekat dari ${escapeHtml(s.startBuildingName)} menuju ${escapeHtml(s.targetBuildingName)}.</p>
             </div>
         `;
-    }
 
-    const params = new URLSearchParams();
-    params.set('location_id', locationId);
-    params.set('start_type', startType);
-    if (startBuildingId) params.set('start_building_id', startBuildingId);
-    if (startCampusAreaId) params.set('start_campus_area_id', startCampusAreaId);
-    if (startNavigationPointId) params.set('start_navigation_point_id', startNavigationPointId);
-    params.set('target_building_id', targetBuildingId);
+        const locationId = Number(selectedStartLocation.location_id || currentNavigationCampus.id);
+        const params = new URLSearchParams();
+        params.set('location_id', locationId);
+        params.set('start_type', selectedStartLocation.start_type || 'building');
+        if (s.startBuildingId) params.set('start_building_id', s.startBuildingId);
+        if (selectedStartLocation.campus_area_id) params.set('start_campus_area_id', selectedStartLocation.campus_area_id);
+        if (selectedStartLocation.navigation_point_id) params.set('start_navigation_point_id', selectedStartLocation.navigation_point_id);
+        params.set('target_building_id', s.targetBuildingId);
 
-    const url = INTERNAL_PATH_URL + '?' + params.toString();
+        try {
+            const response = await fetch(INTERNAL_PATH_URL + '?' + params.toString(), {
+                method: 'GET',
+                headers: { 'Accept': 'application/json' }
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Gagal menghitung jalur outdoor.');
+            }
 
-    try {
-        const response = await fetch(url, {
-            method: 'GET',
-            headers: { 'Accept': 'application/json' }
-        });
+            // Simpan ID pintu masuk gedung tujuan dari hasil routing outdoor
+            if (data.target_entrance_point_id) {
+                s.targetEntrancePointId = data.target_entrance_point_id;
+            }
 
-        const data = await response.json();
+            const path = Array.isArray(data.path) ? data.path : [];
+            const dist = Number(data.total_distance || 0);
+            const segments = Array.isArray(data.segments) ? data.segments : [];
 
-        if (!response.ok || !data.success) {
-            throw new Error(data.message || 'Gagal menghitung jalur navigasi.');
-        }
-
-        selectedTarget.internalPath = Array.isArray(data.path) ? data.path : [];
-        selectedTarget.internalPathDistance = Number(data.total_distance || 0);
-
-        // --- FORMAT SPESIFIK RUANGAN & LANTAI ---
-        const targetRoomName = selectedTarget.room 
-            ? (selectedTarget.room.room_number || selectedTarget.room.name || 'ruangan tujuan')
-            : null;
-
-        const targetFloorName = selectedTarget.floor 
-            ? formatFloorDisplayName(selectedTarget.floor)
-            : null;
-
-        let lastStepInstruction = 'Masuk ke dalam gedung ' + targetBuildingName + '.';
-
-        if (targetFloorName && targetRoomName) {
-            lastStepInstruction = 'Lanjutkan menuju ' + targetFloorName + ' lalu cari ruangan ' + targetRoomName + ' di ' + targetBuildingName + '.';
-        } else if (targetFloorName) {
-            lastStepInstruction = 'Lanjutkan menuju ' + targetFloorName + ' di ' + targetBuildingName + '.';
-        } else if (targetRoomName) {
-            lastStepInstruction = 'Masuk gedung dan temukan ruangan ' + targetRoomName + ' di ' + targetBuildingName + '.';
-        }
-
-        const instructions = [
-            'Tinggalkan posisi awal Anda.',
-            'Menuju jalur navigasi kampus.',
-            'Ikuti jalur SiberMap menuju gedung tujuan.',
-            'Ikuti titik belok atau persimpangan yang ditampilkan.',
-            'Masuk melalui pintu masuk gedung ' + targetBuildingName + '.',
-            lastStepInstruction
-        ];
-
-        showNavigationInstructionPage(
-            'different-building',
-            '🧭 Jalur Menuju Gedung Tujuan',
-            'Jalur internal kampus berhasil dihitung.',
-            instructions,
-            data.path || [],
-            data.total_distance || 0
-        );
-
-    } catch (error) {
-        console.error('Internal path error:', error);
-        if (navigationContent) {
-            navigationContent.innerHTML = `
+            navContent.innerHTML = `
+                ${stepperHtml}
                 <div class="navigation-panel">
-                    <div class="status-box status-warning">
-                        <strong>⚠️ Jalur belum tersedia</strong><br><br>
-                        ${escapeHtml(error.message || 'Jalur belum dapat dihitung.')}
+                    <div style="margin-bottom:16px;">
+                        <h3 style="margin:0 0 4px; color:#064e3b; font-size:18px;">🚶 Jalur Outdoor Menuju ${escapeHtml(s.targetBuildingName)}</h3>
+                        <p style="margin:0; font-size:13px; color:#64748b;">
+                            Dari <strong>${escapeHtml(s.startBuildingName)}</strong> menuju <strong>${escapeHtml(s.targetBuildingName)}</strong>
+                        </p>
                     </div>
-                    <div class="navigation-actions" style="margin-top:16px;">
-                        <button type="button" class="btn btn-secondary" onclick="showDifferentBuildingNavigation()">
-                            🔄 Coba Lagi
+
+                    <div class="status-box status-info" style="margin-bottom:18px; text-align:left;">
+                        <strong>🚶 Panduan Perjalanan:</strong><br>
+                        1. ${s.hasIndoorStart ? `Keluar melalui pintu keluar gedung ${escapeHtml(s.startBuildingName)}.` : 'Berjalan dari posisi awal Anda.'}<br>
+                        2. Ikuti garis biru pada denah peta kampus menuju gedung ${escapeHtml(s.targetBuildingName)}.<br>
+                        3. Setibanya di ${escapeHtml(s.targetBuildingName)}, masuk melalui <strong>Pintu Masuk Gedung</strong> ${s.hasIndoorTarget ? 'untuk menuju ruangan yang dituju' : ''}.
+                    </div>
+
+                    <!-- Denah Peta Kampus -->
+                    <div style="margin-top:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <h4 style="margin:0; color:#12372f; font-size:15px; font-weight:800;">🗺 Denah Jalur Navigasi Kampus</h4>
+                            <button type="button" class="btn btn-light" style="padding:4px 10px; font-size:11px;" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺ Reset</button>
+                        </div>
+                        <div class="campus-map-wrapper" id="nav-instruction-map-wrapper">
+                            <div id="nav-instruction-map" class="campus-map"></div>
+                            <div class="map-floating-controls" id="nav-instruction-map-controls">
+                                <button type="button" class="map-ctrl-btn" title="Zoom In" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomIn();}">+</button>
+                                <div class="map-zoom-level" id="nav-instruction-zoom-level">100%</div>
+                                <button type="button" class="map-ctrl-btn" title="Zoom Out" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomOut();}">−</button>
+                                <button type="button" class="map-ctrl-btn" title="Reset" style="font-size:13px;" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺</button>
+                            </div>
+                            <div class="map-gesture-hint" id="nav-instruction-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi -->
+                    <div class="navigation-actions" style="margin-top:20px; flex-wrap:wrap; gap:10px;">
+                        ${
+                            s.hasIndoorTarget
+                                ? `
+                                     <button
+                                         type="button"
+                                         class="btn btn-primary"
+                                         onclick="renderInterBuildingStep(3)"
+                                         style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); border:none; box-shadow: 0 4px 14px rgba(4,120,87,0.35); font-weight:800; display:inline-flex; align-items:center; gap:8px;"
+                                     >
+                                         🏢 Sudah Sampai di ${escapeHtml(s.targetBuildingName)}? Masuk & Navigasi ke Ruangan (Indoor) →
+                                     </button>
+                                 `
+                                : `
+                                     <button
+                                         type="button"
+                                         class="btn btn-primary"
+                                         onclick="openTargetFromNavigation()"
+                                         style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;"
+                                     >
+                                         📍 Tiba di ${escapeHtml(s.targetBuildingName)} (Lihat Info)
+                                     </button>
+                                 `
+                        }
+
+                        ${
+                            s.hasIndoorStart
+                                ? `
+                                     <button type="button" class="btn btn-secondary" onclick="renderInterBuildingStep(1)">
+                                         ← Lihat Kembali Denah Keluar ${escapeHtml(s.startBuildingName)}
+                                     </button>
+                                 `
+                                : ''
+                        }
+
+                        <button type="button" class="btn btn-light" onclick="returnFromNavigation()">
+                            ← Selesai Navigasi
                         </button>
                     </div>
                 </div>
             `;
+
+            setTimeout(function () {
+                renderNavInstructionMap('nav-instruction-map', path, dist, segments);
+            }, 60);
+
+        } catch (err) {
+            console.error('Outdoor route error:', err);
+            navContent.innerHTML = `
+                ${stepperHtml}
+                <div class="navigation-panel">
+                    <div class="status-box status-warning">
+                        <strong>⚠️ Jalur Luar Belum Tersedia</strong><br><br>
+                        ${escapeHtml(err.message || 'Jalur outdoor belum dapat dihitung.')}
+                    </div>
+                    <div class="navigation-actions" style="margin-top:16px;">
+                        <button type="button" class="btn btn-secondary" onclick="renderInterBuildingStep(2)">
+                            🔄 Coba Lagi
+                        </button>
+                        ${
+                            s.hasIndoorTarget
+                                ? `
+                                    <button type="button" class="btn btn-primary" onclick="renderInterBuildingStep(3)">
+                                        Langsung ke Navigasi Ruangan Tujuan →
+                                    </button>
+                                `
+                                : ''
+                        }
+                    </div>
+                </div>
+            `;
         }
+        return;
+    }
+
+    /* =======================================================
+       TAHAP 3: MASUK GEDUNG TUJUAN & MENUJU RUANGAN (INDOOR)
+       ======================================================= */
+    if (stepNumber === 3) {
+        startIndoorMultiFloorNavigation({
+            building_id: s.targetBuildingId,
+            target_floor_id: s.targetFloorId,
+            target_room_id: s.targetRoomId,
+            outdoor_point_id: s.targetEntrancePointId || null,
+            mode: 'to_room',
+            fromOutdoor: true,
+            journeyHeaderHtml: stepperHtml,
+            onBackToOutdoor: function () {
+                renderInterBuildingStep(2);
+            }
+        });
+        return;
     }
 }
 
@@ -7498,129 +8932,21 @@ function showSameBuildingNavigation()
         return;
     }
 
-    const startFloorId = Number(selectedStartLocation.floor_id);
-    const targetFloorId = Number(selectedTarget.floor?.id);
-
-    const startFloor = findFloorById(startBuilding, startFloorId);
-    const targetFloor = findFloorById(targetBuilding, targetFloorId);
-
-    if (!startFloor || !targetFloor) {
-        showNavigationError('Lantai awal atau tujuan tidak ditemukan.');
-        return;
-    }
-
+    const startFloorId = selectedStartLocation.floor_id ? Number(selectedStartLocation.floor_id) : null;
+    const targetFloorId = selectedTarget.floor?.id ? Number(selectedTarget.floor.id) : null;
     const startRoomId = selectedStartLocation.room_id ? Number(selectedStartLocation.room_id) : null;
     const targetRoomId = selectedTarget.room?.id ? Number(selectedTarget.room.id) : null;
 
-    const startRoom = startRoomId ? findRoomById(startFloor, startRoomId) : null;
-    const targetRoom = targetRoomId ? findRoomById(targetFloor, targetRoomId) : null;
-
-    const sameFloor = startFloorId === targetFloorId;
-
-    const startRoomName = startRoom ? (startRoom.room_number || startRoom.name) : 'posisi awal';
-    const targetRoomName = targetRoom ? (targetRoom.room_number || targetRoom.name) : 'ruangan tujuan';
-
-    // Format nama lantai menggunakan helper
-    const startFloorName = formatFloorDisplayName(startFloor);
-    const targetFloorName = formatFloorDisplayName(targetFloor);
-
-    /* --- LOGIKA DINAMIS NAIK / TURUN LANTAI --- */
-    const startNum = Number(startFloor.floor_number ?? 0);
-    const targetNum = Number(targetFloor.floor_number ?? 0);
-
-    let directionAction = 'Gunakan tangga atau lift menuju ' + targetFloorName + '.';
-    if (targetNum > startNum) {
-        directionAction = 'Naik ke ' + targetFloorName + ' menggunakan tangga atau lift.';
-    } else if (targetNum < startNum) {
-        directionAction = 'Turun ke ' + targetFloorName + ' menggunakan tangga atau lift.';
-    }
-
-    let instructions = [];
-
-    if (sameFloor) {
-        instructions = [
-            startRoom ? 'Keluar dari ' + startRoomName + '.' : 'Posisi awal berada di ' + startFloorName + '.',
-            'Ruangan tujuan berada di lantai yang sama (' + startFloorName + ').',
-            'Ikuti denah lantai interaktif di bawah menuju ' + targetRoomName + '.'
-        ];
-    } else {
-        instructions = [
-            startRoom ? 'Keluar dari ' + startRoomName + ' di ' + startFloorName + '.' : 'Posisi Anda sekarang berada di ' + startFloorName + '.',
-            'Cari tangga atau lift terdekat di gedung ' + startBuilding.name + '.',
-            directionAction,
-            'Setelah sampai di ' + targetFloorName + ', ikuti denah untuk menemukan ' + targetRoomName + '.'
-        ];
-    }
-
-    const navigationContent = document.getElementById('navigation-content');
-    if (!navigationContent) return;
-
-    navigationContent.innerHTML = `
-        <div class="navigation-panel">
-            <h3>
-                ${sameFloor ? '🏢 Tujuan di Lantai yang Sama' : '🏢 Tujuan di Lantai Berbeda'}
-            </h3>
-
-            <p>
-                ${
-                    sameFloor
-                        ? 'Anda dan ruangan tujuan berada di ' + escapeHtml(startFloorName) + ' gedung ' + escapeHtml(startBuilding.name) + '.'
-                        : 'Anda berada di gedung ' + escapeHtml(startBuilding.name) + ', berlanjut dari ' + escapeHtml(startFloorName) + ' menuju ' + escapeHtml(targetFloorName) + '.'
-                }
-            </p>
-
-            <ol class="instruction-list">
-                ${instructions.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
-            </ol>
-
-            ${
-                sameFloor
-                    ? `
-                        <div class="navigation-floor-section" style="margin-top:24px;">
-                            <h4 style="margin:0 0 10px; color:#12372f;">
-                                🗺️ Denah Lantai (${escapeHtml(startFloorName)})
-                            </h4>
-                            <div id="navigation-floor-current"></div>
-                        </div>
-                    `
-                    : `
-                        <div class="navigation-floor-section" style="margin-top:24px;">
-                            <h4 style="margin:0 0 10px; color:#12372f;">
-                                📍 Denah Lantai Asal (${escapeHtml(startFloorName)})
-                            </h4>
-                            <div id="navigation-floor-start"></div>
-
-                            <h4 style="margin:24px 0 10px; color:#12372f;">
-                                🎯 Denah Lantai Tujuan (${escapeHtml(targetFloorName)})
-                            </h4>
-                            <div id="navigation-floor-target"></div>
-                        </div>
-                    `
-            }
-
-            <div class="navigation-actions" style="margin-top:20px;">
-                ${
-                    targetRoom
-                        ? `
-                            <button type="button" class="btn btn-primary" onclick="openTargetFromNavigation()">
-                                🎯 Buka Detail Ruangan Tujuan
-                            </button>
-                        `
-                        : ''
-                }
-                <button type="button" class="btn btn-light" onclick="returnFromNavigation()">
-                    ← Kembali
-                </button>
-            </div>
-        </div>
-    `;
-
-    if (sameFloor) {
-        renderNavigationFloorMap('navigation-floor-current', startFloor, startRoomId, targetRoomId);
-    } else {
-        renderNavigationFloorMap('navigation-floor-start', startFloor, startRoomId, null);
-        renderNavigationFloorMap('navigation-floor-target', targetFloor, null, targetRoomId);
-    }
+    // Jalankan Navigasi Multi-Lantai Indoor dengan Algoritma Dijkstra
+    startIndoorMultiFloorNavigation({
+        building_id: startBuildingId,
+        start_floor_id: startFloorId,
+        start_room_id: startRoomId,
+        target_floor_id: targetFloorId,
+        target_room_id: targetRoomId,
+        mode: 'to_room',
+        fromOutdoor: false
+    });
 }
 
 
@@ -7771,15 +9097,20 @@ function renderNavigationFloorMap(
                 ((height / 600) * 100) + '%';
 
 
+            const sizeMetric = Math.min(width, height * 1.5);
+            const numSize = Math.max(10, Math.min(20, Math.round(10 + (sizeMetric / 100) * 4)));
+            const nameSize = Math.max(9, Math.min(15, Math.round(8.5 + (sizeMetric / 100) * 3)));
+            const isTall = height >= 90;
+
             roomElement.innerHTML = `
 
-                <div class="room-number">
+                <div class="room-number" style="font-size: ${numSize}px; line-height: 1.2;">
                     ${escapeHtml(
                         room.room_number || '-'
                     )}
                 </div>
 
-                <div class="room-name">
+                <div class="room-name" style="font-size: ${nameSize}px; line-height: 1.25; ${isTall ? 'white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;' : ''}">
                     ${escapeHtml(
                         room.name ||
                         'Ruangan'
@@ -7960,8 +9291,47 @@ function renderNavigationFloorMap(
 
     container.innerHTML = '';
 
-    container.appendChild(
-        map
+    // Build a wrapper div for pan/zoom
+    const wrapperEl = document.createElement('div');
+    const wrapperId = containerId + '-wrapper';
+    const canvasId  = containerId + '-canvas';
+    const labelId   = containerId + '-zoom-label';
+    wrapperEl.id        = wrapperId;
+    wrapperEl.className = 'floor-map-wrapper';
+    wrapperEl.style.marginTop = '8px';
+
+    // Give the map canvas a unique ID so createPanZoom can find it
+    map.id = canvasId;
+
+    // Floating zoom controls
+    const controlsEl = document.createElement('div');
+    controlsEl.className = 'map-floating-controls';
+    controlsEl.innerHTML = `
+        <button type="button" class="map-ctrl-btn" title="Zoom In"
+            onclick="(window['_navPZ_${containerId}'] || {zoomIn:function(){}}).zoomIn()">+</button>
+        <div class="map-zoom-level" id="${labelId}">100%</div>
+        <button type="button" class="map-ctrl-btn" title="Zoom Out"
+            onclick="(window['_navPZ_${containerId}'] || {zoomOut:function(){}}).zoomOut()">−</button>
+        <button type="button" class="map-ctrl-btn" title="Reset" style="font-size:13px;"
+            onclick="(window['_navPZ_${containerId}'] || {reset:function(){}}).reset()">↺</button>
+    `;
+
+    const hintEl = document.createElement('div');
+    hintEl.className = 'map-gesture-hint';
+    hintEl.textContent = '👆 Geser & cubit untuk zoom';
+    hintEl.style.opacity = '0';
+
+    wrapperEl.appendChild(map);
+    wrapperEl.appendChild(controlsEl);
+    wrapperEl.appendChild(hintEl);
+    container.appendChild(wrapperEl);
+
+    // Init pan/zoom (store on window so onclick can reach it)
+    window['_navPZ_' + containerId] = createPanZoom(
+        wrapperId,
+        canvasId,
+        labelId,
+        null
     );
 }
 
@@ -8038,19 +9408,38 @@ function showNavigationInstructionPage(
                         <!-- DENAH DAN GARIS NAVIGASI DITAMPILKAN DI SINI -->
                         <div style="margin-top: 24px;">
                             <h4 style="margin-bottom: 10px; color: #12372f;">🗺 Denah Jalur Navigasi</h4>
-                            <div class="campus-map-wrapper">
+                            <div class="campus-map-wrapper" id="nav-instruction-map-wrapper">
                                 <div id="nav-instruction-map" class="campus-map"></div>
+
+                                <!-- Floating Zoom Controls -->
+                                <div class="map-floating-controls" id="nav-instruction-map-controls">
+                                    <button type="button" class="map-ctrl-btn" title="Zoom In" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomIn();}">+</button>
+                                    <div class="map-zoom-level" id="nav-instruction-zoom-level">100%</div>
+                                    <button type="button" class="map-ctrl-btn" title="Zoom Out" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomOut();}">−</button>
+                                    <button type="button" class="map-ctrl-btn" title="Reset" style="font-size:13px;" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺</button>
+                                </div>
+
+                                <!-- Touch Hint -->
+                                <div class="map-gesture-hint" id="nav-instruction-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
                             </div>
                         </div>
                     `
                     : ''
             }
 
-            <div class="navigation-actions" style="margin-top: 20px;">
+            <div class="navigation-actions" style="margin-top: 20px; flex-wrap: wrap; gap: 10px;">
 
                 ${
                     selectedTarget?.type === 'room'
                         ? `
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                onclick="launchIndoorNavigationForTarget()"
+                                style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); border:none; box-shadow: 0 4px 14px rgba(4,120,87,0.35); font-weight:800; display:inline-flex; align-items:center; gap:8px;"
+                            >
+                                🏢 Sudah Sampai Gedung? Lanjut Navigasi Dalam Gedung (Indoor) →
+                            </button>
                             <button
                                 type="button"
                                 class="btn btn-secondary"
@@ -8064,10 +9453,10 @@ function showNavigationInstructionPage(
 
                 <button
                     type="button"
-                    class="btn btn-primary"
+                    class="btn btn-light"
                     onclick="openTargetFromNavigation()"
                 >
-                    📍 Buka Lokasi Tujuan
+                    📍 Buka Informasi Lokasi Tujuan
                 </button>
 
             </div>
@@ -8077,17 +9466,80 @@ function showNavigationInstructionPage(
 
     if (type === 'different-building' && Array.isArray(path) && path.length > 0) {
         setTimeout(function () {
-            renderNavInstructionMap('nav-instruction-map', path);
+            renderNavInstructionMap('nav-instruction-map', path, totalDistance);
         }, 100);
     }
 }
 
 
 /* =========================================================
-   RENDER MAP PADA INSTRUCTION PAGE (INTERAKTIF & JALUR LENGKAP)
+   HELPER JARAK SEGMEN OUTDOOR ANTAR DUA TITIK
    ========================================================= */
 
-function renderNavInstructionMap(containerId, path)
+function getOutdoorSegmentDistance(from, to, segments = [], navigationPaths = [])
+{
+    if (!from || !to) return 0;
+
+    // 1. Cek dari array segments (hasil kalkulasi Dijkstra backend)
+    if (Array.isArray(segments) && segments.length > 0) {
+        const seg = segments.find(function (s) {
+            return (
+                (Number(s.from_id) === Number(from.id) && Number(s.to_id) === Number(to.id)) ||
+                (Number(s.from_id) === Number(to.id) && Number(s.to_id) === Number(from.id))
+            );
+        });
+        if (seg && seg.distance !== undefined && seg.distance !== null && Number(seg.distance) >= 0) {
+            return Number(seg.distance);
+        }
+    }
+
+    // 2. Cek properti segment_distance langsung dari titik backend
+    if (from.segment_distance !== undefined && from.segment_distance !== null && Number(from.segment_distance) > 0) {
+        return Number(from.segment_distance);
+    }
+
+    // 3. Cek dari daftar relasi navigation_paths yang ada di database kampus
+    const paths = (Array.isArray(navigationPaths) && navigationPaths.length > 0)
+        ? navigationPaths
+        : (currentNavigationCampus?.navigation_paths || currentNavigationCampus?.navigationPaths || []);
+
+    if (Array.isArray(paths)) {
+        const edge = paths.find(function (p) {
+            return (
+                (Number(p.from_point_id) === Number(from.id) && Number(p.to_point_id) === Number(to.id)) ||
+                (Number(p.from_point_id) === Number(to.id) && Number(p.to_point_id) === Number(from.id))
+            );
+        });
+        if (edge && edge.distance !== undefined && edge.distance !== null && Number(edge.distance) > 0) {
+            return Number(edge.distance);
+        }
+    }
+
+    // 4. Hitung menggunakan Haversine jika koordinat GPS latitude/longitude tersedia
+    if (from.latitude && from.longitude && to.latitude && to.longitude && typeof calculateDistanceMeters === 'function') {
+        const d = calculateDistanceMeters(
+            Number(from.latitude),
+            Number(from.longitude),
+            Number(to.latitude),
+            Number(to.longitude)
+        );
+        if (d > 0) return Math.round(d * 10) / 10;
+    }
+
+    // 5. Fallback Euclidean berbasis skala kanvas denah SVG (1000 x 600 px)
+    const dx = Number(to.position_x || 0) - Number(from.position_x || 0);
+    const dy = Number(to.position_y || 0) - Number(from.position_y || 0);
+    const pxDist = Math.hypot(dx, dy);
+    return Math.round(pxDist * 0.45 * 10) / 10;
+}
+
+
+/* =========================================================
+   RENDER MAP PADA INSTRUCTION PAGE (INTERAKTIF & JALUR LENGKAP)
+   MENAMPILKAN JARAK ANTAR POINT & TOTAL JARAK YANG DITEMPUH
+   ========================================================= */
+
+function renderNavInstructionMap(containerId, path, totalDistance = null, segments = null)
 {
     const mapElement = document.getElementById(containerId);
     if (!mapElement || !currentNavigationCampus) return;
@@ -8099,18 +9551,20 @@ function renderNavInstructionMap(containerId, path)
 
     let html = '';
 
+    // Render Area Kampus
     campusAreas.forEach(function (area) {
         const x = Number(area.position_x || 0);
         const y = Number(area.position_y || 0);
         const width = Number(area.width || 200);
         const height = Number(area.height || 100);
         html += `
-            <div class="public-campus-area" style="left:${(x/1000)*100}%; top:${(y/600)*100}%; width:${(width/1000)*100}%; height:${(height/600)*100}%;">
+            <div class="public-campus-area" style="left:${(x/1000)*100}%; top:${(y/600)*100}%; width:${(width/1000)*100}%; height:${(height/600)*100}%; transform: rotate(${Number(area.rotation || 0)}deg); transform-origin: center center;">
                 <span class="public-campus-area-name">${escapeHtml(area.name)}</span>
             </div>
         `;
     });
 
+    // Render Gedung Kampus
     buildings.forEach(function (building) {
         const x = Number(building.position_x || 0);
         const y = Number(building.position_y || 0);
@@ -8118,186 +9572,1287 @@ function renderNavInstructionMap(containerId, path)
         const height = Number(building.height || 80);
         const isTarget = selectedTarget?.building?.id === building.id;
         html += `
-            <div class="public-building ${isTarget ? 'selected' : ''}" style="left:${(x/1000)*100}%; top:${(y/600)*100}%; width:${(width/1000)*100}%; height:${(height/600)*100}%;">
+            <div class="public-building ${isTarget ? 'selected' : ''}" style="left:${(x/1000)*100}%; top:${(y/600)*100}%; width:${(width/1000)*100}%; height:${(height/600)*100}%; transform: rotate(${Number(building.rotation || 0)}deg); transform-origin: center center;">
                 ${escapeHtml(building.name)}
             </div>
         `;
     });
 
+    // Render Titik Navigasi Dasar
     navigationPoints.forEach(function (point) {
         const x = Number(point.position_x || 0);
         const y = Number(point.position_y || 0);
         const icon = getNavigationPointIcon(point.type);
+        const isJunction = (point.type === 'junction');
+        const isBuildingEntrance = (point.type === 'building_entrance');
+
+        let labelHtml = '';
+        if (!isJunction) {
+            labelHtml = `<span class="navigation-point-label ${isBuildingEntrance ? 'interactive-label' : ''}">${escapeHtml(point.name)}</span>`;
+        }
+
         html += `
             <div 
                 class="navigation-point type-${escapeAttribute(point.type)}" 
                 style="left:${(x/1000)*100}%; top:${(y/600)*100}%; pointer-events: auto; cursor: pointer;"
                 title="${escapeAttribute(point.name || 'Titik Navigasi')}"
-                onclick="event.stopPropagation(); openNavigationPoint(${Number(point.id)})"
+                onclick="event.stopPropagation(); this.classList.toggle('is-active'); openNavigationPoint(${Number(point.id)})"
             >
                 ${icon}
-                <span class="navigation-point-label">${escapeHtml(point.name)}</span>
+                ${labelHtml}
             </div>
         `;
     });
 
     mapElement.innerHTML = html;
 
+    // Inisialisasi Elemen SVG
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 1000 600');
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:35;';
 
+    // 1. Gambar Seluruh Jalur Dasar Sebagai Jalan (Road Network Casing)
     navigationPaths.forEach(function (p) {
         const fromPoint = navigationPoints.find(item => Number(item.id) === Number(p.from_point_id));
         const toPoint = navigationPoints.find(item => Number(item.id) === Number(p.to_point_id));
 
         if (fromPoint && toPoint) {
-            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            line.setAttribute('x1', Number(fromPoint.position_x));
-            line.setAttribute('y1', Number(fromPoint.position_y));
-            line.setAttribute('x2', Number(toPoint.position_x));
-            line.setAttribute('y2', Number(toPoint.position_y));
-            line.setAttribute('stroke', '#cbd5e1');
-            line.setAttribute('stroke-width', '4');
-            line.setAttribute('stroke-linecap', 'round');
-            line.setAttribute('opacity', '0.6');
-            svg.appendChild(line);
+            const casing = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            casing.setAttribute('x1', Number(fromPoint.position_x));
+            casing.setAttribute('y1', Number(fromPoint.position_y));
+            casing.setAttribute('x2', Number(toPoint.position_x));
+            casing.setAttribute('y2', Number(toPoint.position_y));
+            casing.setAttribute('stroke', '#94a3b8');
+            casing.setAttribute('stroke-width', '14');
+            casing.setAttribute('stroke-linecap', 'round');
+            casing.setAttribute('stroke-linejoin', 'round');
+            casing.setAttribute('opacity', '0.85');
+            svg.appendChild(casing);
         }
     });
+
+    // 2. Permukaan Jalan (Road Surface Aspal/Paving Halus)
+    navigationPaths.forEach(function (p) {
+        const fromPoint = navigationPoints.find(item => Number(item.id) === Number(p.from_point_id));
+        const toPoint = navigationPoints.find(item => Number(item.id) === Number(p.to_point_id));
+
+        if (fromPoint && toPoint) {
+            const surface = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            surface.setAttribute('x1', Number(fromPoint.position_x));
+            surface.setAttribute('y1', Number(fromPoint.position_y));
+            surface.setAttribute('x2', Number(toPoint.position_x));
+            surface.setAttribute('y2', Number(toPoint.position_y));
+            surface.setAttribute('stroke', '#f8fafc');
+            surface.setAttribute('stroke-width', '10');
+            surface.setAttribute('stroke-linecap', 'round');
+            surface.setAttribute('stroke-linejoin', 'round');
+            svg.appendChild(surface);
+        }
+    });
+
+    // 3. Marka Garis Tengah Jalan (Road Centerline)
+    navigationPaths.forEach(function (p) {
+        const fromPoint = navigationPoints.find(item => Number(item.id) === Number(p.from_point_id));
+        const toPoint = navigationPoints.find(item => Number(item.id) === Number(p.to_point_id));
+
+        if (fromPoint && toPoint) {
+            const mark = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            mark.setAttribute('x1', Number(fromPoint.position_x));
+            mark.setAttribute('y1', Number(fromPoint.position_y));
+            mark.setAttribute('x2', Number(toPoint.position_x));
+            mark.setAttribute('y2', Number(toPoint.position_y));
+            mark.setAttribute('stroke', '#cbd5e1');
+            mark.setAttribute('stroke-width', '1.5');
+            mark.setAttribute('stroke-linecap', 'round');
+            mark.setAttribute('stroke-dasharray', '4 6');
+            mark.setAttribute('opacity', '0.75');
+            svg.appendChild(mark);
+        }
+    });
+
+    // Kalkulasi Jarak Per Segmen & Total Jarak
+    let computedTotalDistance = 0;
+    const resolvedSegments = [];
 
     if (Array.isArray(path) && path.length > 1) {
         for (let i = 0; i < path.length - 1; i++) {
             const from = path[i];
             const to = path[i + 1];
+            const segDist = getOutdoorSegmentDistance(from, to, segments, navigationPaths);
+            computedTotalDistance += segDist;
+
+            resolvedSegments.push({
+                step: i + 1,
+                from: from,
+                to: to,
+                distance: segDist
+            });
+        }
+    }
+
+    const finalTotalDistance = (totalDistance !== null && totalDistance !== undefined && Number(totalDistance) > 0)
+        ? Number(totalDistance)
+        : computedTotalDistance;
+
+    // Render Garis Rute Aktif & Badge Jarak Antar Point pada SVG (Garis Biru di Atas Jalan)
+    if (resolvedSegments.length > 0) {
+        resolvedSegments.forEach(function (seg) {
+            const from = seg.from;
+            const to = seg.to;
+
+            // 1. Garis Glow Luar (Aura Biru Muda pada Jalan)
+            const glowLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            glowLine.setAttribute('x1', Number(from.position_x));
+            glowLine.setAttribute('y1', Number(from.position_y));
+            glowLine.setAttribute('x2', Number(to.position_x));
+            glowLine.setAttribute('y2', Number(to.position_y));
+            glowLine.setAttribute('stroke', '#38bdf8');
+            glowLine.setAttribute('stroke-width', '16');
+            glowLine.setAttribute('stroke-linecap', 'round');
+            glowLine.setAttribute('stroke-linejoin', 'round');
+            glowLine.setAttribute('opacity', '0.45');
+            svg.appendChild(glowLine);
+
+            // 2. Garis Utama Rute (Biru dengan Animasi Pulse di Atas Permukaan Jalan)
             const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
             line.setAttribute('x1', Number(from.position_x));
             line.setAttribute('y1', Number(from.position_y));
             line.setAttribute('x2', Number(to.position_x));
             line.setAttribute('y2', Number(to.position_y));
-            line.setAttribute('stroke', '#2563eb');
-            line.setAttribute('stroke-width', '8');
+            line.setAttribute('stroke', '#0284c7');
+            line.setAttribute('stroke-width', '7');
             line.setAttribute('stroke-linecap', 'round');
             line.setAttribute('stroke-linejoin', 'round');
-            line.setAttribute('class', 'nav-path-active');
-            line.setAttribute('opacity', '0.95');
+            line.setAttribute('class', 'nav-path-active nav-path-active-pulse');
+            line.setAttribute('opacity', '0.98');
             svg.appendChild(line);
-        }
+
+            // 3. BADGE JARAK ANTAR POINT (Tengah-Tengah Segmen)
+            const midX = (Number(from.position_x) + Number(to.position_x)) / 2;
+            const midY = (Number(from.position_y) + Number(to.position_y)) / 2;
+            const distStr = formatNavigationDistance(seg.distance);
+
+            const badgeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            badgeGroup.setAttribute('class', 'nav-segment-dist-badge');
+            badgeGroup.style.pointerEvents = 'auto';
+            badgeGroup.style.cursor = 'default';
+
+            const textLen = distStr.length;
+            const pillW = Math.max(54, textLen * 9 + 20);
+            const pillH = 22;
+            const rectX = midX - (pillW / 2);
+            const rectY = midY - (pillH / 2);
+
+            // Kotak Pill Badge
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', rectX);
+            rect.setAttribute('y', rectY);
+            rect.setAttribute('width', pillW);
+            rect.setAttribute('height', pillH);
+            rect.setAttribute('rx', '11');
+            rect.setAttribute('ry', '11');
+            rect.setAttribute('fill', '#064e3b');
+            rect.setAttribute('stroke', '#34d399');
+            rect.setAttribute('stroke-width', '1.5');
+            badgeGroup.appendChild(rect);
+
+            // Teks Jarak
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', midX);
+            text.setAttribute('y', midY + 4);
+            text.setAttribute('text-anchor', 'middle');
+            text.setAttribute('fill', '#ffffff');
+            text.setAttribute('font-size', '11');
+            text.setAttribute('font-weight', '800');
+            text.setAttribute('font-family', "'Plus Jakarta Sans', system-ui, sans-serif");
+            text.textContent = distStr;
+            badgeGroup.appendChild(text);
+
+            svg.appendChild(badgeGroup);
+        });
     }
 
     mapElement.appendChild(svg);
+
+    // Render Marker Khusus Tiap Titik Rute (Awal 🟢, Urutan Langkah 2..n, Tujuan 🎯)
+    if (Array.isArray(path) && path.length > 0) {
+        path.forEach(function (pt, idx) {
+            const isStart = (idx === 0);
+            const isTarget = (idx === path.length - 1);
+            const isJunction = (pt.type === 'junction');
+            const x = Number(pt.position_x || 0);
+            const y = Number(pt.position_y || 0);
+
+            let markerType = 'step';
+            let markerSymbol = (idx + 1).toString();
+            let markerLabel = pt.name || ('Titik ' + (idx + 1));
+
+            if (isStart) {
+                markerType = 'start';
+                markerSymbol = '🟢';
+                markerLabel = 'Mulai: ' + (pt.name || 'Titik Awal');
+            } else if (isTarget) {
+                markerType = 'target';
+                markerSymbol = '🎯';
+                markerLabel = 'Tujuan: ' + (pt.name || 'Gedung Tujuan');
+            }
+
+            const markerEl = document.createElement('div');
+            markerEl.className = `nav-route-marker ${markerType} ${isJunction ? 'is-junction' : ''}`;
+            markerEl.style.left = `${(x / 1000) * 100}%`;
+            markerEl.style.top = `${(y / 600) * 100}%`;
+
+            // Tampilkan teks nama hanya untuk Mulai & Tujuan, sembunyikan untuk persimpangan & langkah perantara agar tidak menumpuk di mobile
+            const showLabel = !isJunction && (isStart || isTarget);
+
+            markerEl.innerHTML = `
+                <div class="nav-route-marker-pin" title="${escapeAttribute(markerLabel)}" onclick="event.stopPropagation(); this.closest('.nav-route-marker').classList.toggle('is-active');">
+                    <span>${markerSymbol}</span>
+                </div>
+                ${!isJunction ? `<div class="nav-route-marker-label ${showLabel ? 'always-visible' : 'on-touch-only'}">${escapeHtml(markerLabel)}</div>` : ''}
+            `;
+            mapElement.appendChild(markerEl);
+        });
+    }
+
+    // FLOATING HUD TOTAL JARAK & ESTIMASI WAKTU PADA DENAH PETA
+    const wrapper = mapElement.closest('.campus-map-wrapper') || mapElement.parentElement;
+    if (wrapper) {
+        const oldHud = wrapper.querySelector('.outdoor-nav-hud');
+        if (oldHud) oldHud.remove();
+
+        if (Array.isArray(path) && path.length > 1) {
+            const estMinutes = Math.max(1, Math.round(finalTotalDistance / 75)); // Asumsi ~75 meter per menit berjalan santai
+            const hud = document.createElement('div');
+            hud.className = 'outdoor-nav-hud';
+            hud.innerHTML = `
+                <div class="hud-item" title="Total Jarak Tempuh Rute Outdoor">
+                    <span class="hud-icon">📏</span>
+                    <div class="hud-text">
+                        <span class="hud-label">Total Jarak</span>
+                        <span class="hud-val emerald">${formatNavigationDistance(finalTotalDistance)}</span>
+                    </div>
+                </div>
+                <div class="hud-divider"></div>
+                <div class="hud-item" title="Estimasi Waktu Tempuh Jalan Kaki">
+                    <span class="hud-icon">⏱️</span>
+                    <div class="hud-text">
+                        <span class="hud-label">Est. Waktu</span>
+                        <span class="hud-val">~${estMinutes} Mnt</span>
+                    </div>
+                </div>
+                <div class="hud-divider"></div>
+                <div class="hud-item" title="Jumlah Titik Navigasi & Segmen Jalur">
+                    <span class="hud-icon">📍</span>
+                    <div class="hud-text">
+                        <span class="hud-label">Rute</span>
+                        <span class="hud-val">${path.length} Titik (${resolvedSegments.length} Segmen)</span>
+                    </div>
+                </div>
+            `;
+            wrapper.appendChild(hud);
+        }
+    }
+
+    // KARTU BREAKDOWN DETAIL JARAK ANTAR TITIK DI BAWAH PETA
+    if (wrapper && Array.isArray(resolvedSegments) && resolvedSegments.length > 0) {
+        let detailCard = wrapper.parentElement.querySelector('.outdoor-segments-card');
+        if (!detailCard) {
+            detailCard = document.createElement('div');
+            detailCard.className = 'outdoor-segments-card';
+            wrapper.insertAdjacentElement('afterend', detailCard);
+        }
+
+        let segmentsListHtml = '';
+        let runningTotal = 0;
+        resolvedSegments.forEach(function (s) {
+            runningTotal += s.distance;
+            segmentsListHtml += `
+                <div class="outdoor-segment-item">
+                    <div class="outdoor-segment-endpoints">
+                        <span class="outdoor-segment-step-num">${s.step}</span>
+                        <span>${escapeHtml(s.from.name || 'Titik ' + s.from.id)}</span>
+                        <span class="outdoor-segment-arrow">➔</span>
+                        <span>${escapeHtml(s.to.name || 'Titik ' + s.to.id)}</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="outdoor-segment-dist">📏 ${formatNavigationDistance(s.distance)}</span>
+                        <span style="font-size:11px; color:#64748b; font-weight:600;">(Kumulatif: ${formatNavigationDistance(runningTotal)})</span>
+                    </div>
+                </div>
+            `;
+        });
+
+        detailCard.innerHTML = `
+            <div class="outdoor-segments-header">
+                <div class="outdoor-segments-title">
+                    <span>📊</span>
+                    <span>Rincian Jarak Antar Titik Jalur Outdoor</span>
+                </div>
+                <div class="outdoor-segments-total-badge">
+                    Total Jarak Tempuh: ${formatNavigationDistance(finalTotalDistance)}
+                </div>
+            </div>
+            <div class="outdoor-segments-list">
+                ${segmentsListHtml}
+            </div>
+        `;
+    }
+
+    // Inisialisasi Pan & Zoom pada denah rute navigasi
+    const wrapperId = wrapper ? wrapper.id : 'nav-instruction-map-wrapper';
+    const zoomLevelId = wrapper ? (wrapper.querySelector('.map-zoom-level')?.id || 'nav-instruction-zoom-level') : 'nav-instruction-zoom-level';
+    const gestureHintId = wrapper ? (wrapper.querySelector('.map-gesture-hint')?.id || 'nav-instruction-gesture-hint') : 'nav-instruction-gesture-hint';
+
+    if (window.navInstructionPanZoom && typeof window.navInstructionPanZoom.destroy === 'function') {
+        window.navInstructionPanZoom.destroy();
+    }
+    window.navInstructionPanZoom = createPanZoom(
+        wrapperId,
+        containerId,
+        zoomLevelId,
+        gestureHintId
+    );
 }
 
 
 /* =========================================================
-   BEDA KAMPUS
+   LAUNCH INDOOR NAVIGATION (DARI OUTDOOR / RUANGAN)
    ========================================================= */
 
-function showDifferentCampus(
-    target,
-    currentCampus
-)
+function launchIndoorNavigationForTarget()
 {
-    const targetLocation =
-        target.location;
+    if (!selectedTarget) return;
 
-
-    if (!targetLocation) {
+    if (currentInterBuildingState) {
+        renderInterBuildingStep(3);
         return;
     }
 
+    const buildingId = selectedTarget.building?.id || (selectedTarget.type === 'building' ? selectedTarget.id : null);
+    if (!buildingId) {
+        alert('Gedung tujuan tidak ditemukan.');
+        return;
+    }
 
-    const destination =
-        Number(targetLocation.latitude) +
-        ',' +
-        Number(targetLocation.longitude);
+    const targetRoomId = selectedTarget.room?.id || (selectedTarget.type === 'room' ? selectedTarget.id : null);
+    const targetFloorId = selectedTarget.floor?.id || null;
 
-
-    const googleMapsUrl =
-        'https://www.google.com/maps/dir/?api=1' +
-        '&destination=' +
-        encodeURIComponent(destination);
-
-
-    document.getElementById(
-        'navigation-content'
-    ).innerHTML = `
-
-        <div class="navigation-panel">
-
-            <h3>
-                🗺️ Tujuan Berada di Kampus Lain
-            </h3>
-
-            <p>
-                Anda terdeteksi berada di:
-                <strong>
-                    ${escapeHtml(
-                        currentCampus?.name ||
-                        'kampus lain'
-                    )}
-                </strong>
-            </p>
-
-            <p>
-                Tujuan Anda:
-                <strong>
-                    ${escapeHtml(
-                        targetLocation.name
-                    )}
-                </strong>
-            </p>
+    startIndoorMultiFloorNavigation({
+        building_id: buildingId,
+        target_room_id: targetRoomId,
+        target_floor_id: targetFloorId,
+        mode: 'to_room',
+        fromOutdoor: true
+    });
+}
 
 
-            <div class="status-box status-warning">
+/* =========================================================
+   START INDOOR MULTI-FLOOR NAVIGATION (DIJKSTRA MULTI-LANTAI)
+   ========================================================= */
 
-                Google Maps digunakan hanya untuk
-                perjalanan antar-lokasi kampus.
+async function startIndoorMultiFloorNavigation(options = {})
+{
+    const buildingId = options.building_id || selectedTarget?.building?.id;
+    if (!buildingId) {
+        alert('Gedung tujuan belum dipilih.');
+        return;
+    }
 
-                <br><br>
+    // Pastikan currentBuilding dan currentLocation selalu sinkron dengan buildingId rute
+    if (Array.isArray(campusData)) {
+        for (const loc of campusData) {
+            const b = (loc.buildings || []).find(bld => Number(bld.id) === Number(buildingId));
+            if (b) {
+                currentLocation = loc;
+                currentBuilding = b;
+                break;
+            }
+        }
+    }
 
-                Setelah sampai di kampus tujuan,
-                kembali ke SiberMap lalu pilih
-                <strong>
-                    "Saya Sudah Sampai"
-                </strong>
-                untuk melanjutkan navigasi internal.
+    const startFloorId = options.start_floor_id || selectedStartLocation?.floor_id || null;
+    const startRoomId = options.start_room_id || selectedStartLocation?.room_id || null;
+    const startPointId = options.start_point_id || selectedStartLocation?.navigation_point_id || null;
+    const targetFloorId = options.target_floor_id || selectedTarget?.floor?.id || null;
+    const targetRoomId = options.target_room_id || selectedTarget?.room?.id || null;
+    const targetPointId = options.target_point_id || null;
+    const mode = options.mode || 'auto';
 
+    const navigationContent = document.getElementById('navigation-content');
+    if (navigationContent) {
+        navigationContent.innerHTML = `
+            <div class="navigation-panel" style="text-align:center; padding: 45px 20px;">
+                <div style="font-size:44px; margin-bottom:14px; animation: bounce 1s infinite;">🪜</div>
+                <h3 style="margin:0 0 10px; color:#064e3b; font-size:20px;">Menghitung Navigasi Dalam Gedung...</h3>
+                <p style="color:#64748b; margin:0; font-size:14px;">
+                    SiberMap sedang menganalisis denah lantai, posisi tangga, dan mencari rute terpendek dengan Dijkstra...
+                </p>
+            </div>
+        `;
+    }
+
+    const outdoorPointId = options.outdoor_point_id || null;
+
+    const params = new URLSearchParams();
+    params.set('building_id', buildingId);
+    if (startFloorId) params.set('start_floor_id', startFloorId);
+    if (startRoomId) params.set('start_room_id', startRoomId);
+    if (startPointId) params.set('start_point_id', startPointId);
+    if (targetFloorId) params.set('target_floor_id', targetFloorId);
+    if (targetRoomId) params.set('target_room_id', targetRoomId);
+    if (targetPointId) params.set('target_point_id', targetPointId);
+    if (outdoorPointId) params.set('outdoor_point_id', outdoorPointId);
+    params.set('mode', mode);
+
+    try {
+        const response = await fetch(MULTI_FLOOR_PATH_URL + '?' + params.toString(), {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || 'Gagal memuat rute navigasi dalam gedung.');
+        }
+
+        currentMultiFloorData = data;
+        currentMultiFloorData._options = options;
+        currentMultiFloorStageIndex = 0;
+
+        renderMultiFloorNavigationUI();
+
+    } catch (err) {
+        console.error('Multi floor path error:', err);
+        if (navigationContent) {
+            navigationContent.innerHTML = `
+                <div class="navigation-panel">
+                    <div class="status-box status-warning">
+                        <strong>⚠️ Jalur Dalam Gedung Belum Tersedia</strong><br><br>
+                        ${escapeHtml(err.message || 'Data navigasi pada denah lantai gedung ini belum lengkap.')}
+                    </div>
+                    <div class="navigation-actions" style="margin-top:20px;">
+                        ${
+                            options.fromOutdoor
+                                ? `
+                                    <button type="button" class="btn btn-secondary" onclick="showDifferentBuildingNavigation()">
+                                        ← Kembali ke Denah Kampus
+                                    </button>
+                                `
+                                : `
+                                    <button type="button" class="btn btn-light" onclick="returnFromNavigation()">
+                                        ← Kembali
+                                    </button>
+                                `
+                        }
+                    </div>
+                </div>
+            `;
+        }
+    }
+}
+
+
+/* =========================================================
+   RENDER MULTI-FLOOR NAVIGATION UI (STEPPER & STAGE)
+   ========================================================= */
+
+function renderMultiFloorNavigationUI()
+{
+    const navContent = document.getElementById('navigation-content');
+    if (!navContent || !currentMultiFloorData) return;
+
+    const data = currentMultiFloorData;
+    const stages = Array.isArray(data.stages) ? data.stages : [];
+
+    if (stages.length === 0) {
+        navContent.innerHTML = `
+            <div class="navigation-panel">
+                <div class="status-box status-warning">
+                    Tidak ada denah lantai yang tersedia untuk navigasi gedung ini.
+                </div>
+                <div class="navigation-actions" style="margin-top:16px;">
+                    <button type="button" class="btn btn-light" onclick="returnFromNavigation()">← Kembali</button>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    const currentStage = stages[currentMultiFloorStageIndex] || stages[0];
+    const isFirstStage = currentMultiFloorStageIndex === 0;
+    const isLastStage = currentMultiFloorStageIndex === stages.length - 1;
+    const options = data._options || {};
+
+    let stepperHtml = '';
+    stages.forEach((stage, idx) => {
+        const isActive = idx === currentMultiFloorStageIndex;
+        const isCompleted = idx < currentMultiFloorStageIndex;
+        let subtitleText = '';
+        if (stage.same_stair_skip) {
+            subtitleText = '🪜 Tangga Menerus';
+        } else if (stage.stage_type === 'start_floor') {
+            subtitleText = '📍 Titik Awal ➔ Tangga';
+        } else if (stage.stage_type === 'transfer_floor_walk') {
+            subtitleText = '🚶 Berpindah Tangga';
+        } else if (stage.stage_type === 'target_floor') {
+            subtitleText = '🎯 Tangga ➔ Tujuan';
+        } else if (stage.stage_type === 'same_floor') {
+            subtitleText = '🎯 Rute 1 Lantai';
+        } else {
+            subtitleText = 'Lantai ' + stage.floor_number;
+        }
+
+        stepperHtml += `
+            <div class="floor-step-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}" onclick="goToMultiFloorStage(${idx})" title="Buka Tahap ${idx + 1}">
+                <div class="step-circle">${isCompleted ? '✓' : (idx + 1)}</div>
+                <div class="step-info">
+                    <span class="step-title">${escapeHtml(stage.floor_name || ('Lantai ' + stage.floor_number))}</span>
+                    <span class="step-subtitle">${escapeHtml(subtitleText)}</span>
+                </div>
+            </div>
+            ${idx < stages.length - 1 ? '<div class="step-connector"></div>' : ''}
+        `;
+    });
+
+    navContent.innerHTML = `
+        ${options.journeyHeaderHtml ? options.journeyHeaderHtml : ''}
+        <div class="multi-floor-container">
+
+            <!-- HEADER GEDUNG & RINGKASAN RUTE -->
+            <div class="multi-stage-header">
+                <div class="multi-stage-header-title">
+                    <div style="font-size:32px;">🏢</div>
+                    <div>
+                        <h3>Navigasi Dalam Gedung: ${escapeHtml(data.building?.name || 'Gedung')}</h3>
+                        <p>
+                            ${escapeHtml(data.building?.location_name || 'Kampus')} • 
+                            ${options.mode === 'to_exit' ? 'Rute Menuju Pintu Keluar Gedung' : (selectedTarget?.room ? 'Menuju ' + escapeHtml(selectedTarget.room.room_number || selectedTarget.room.name) : 'Menuju Tujuan')}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="multi-stage-header-badges">
+                    <span class="stage-pill-badge">
+                        🪜 Tahap ${currentMultiFloorStageIndex + 1} dari ${stages.length}
+                    </span>
+                    <span class="stage-pill-badge gold">
+                        📏 Jarak Rute: ${formatNavigationDistance(data.total_distance)}
+                    </span>
+                </div>
             </div>
 
+            <!-- STEPPER BAR HORIZONTAL (KLIK UNTUK PINDAH TAHAP) -->
+            <div class="floor-stepper-wrap">
+                <div class="floor-stepper">
+                    ${stepperHtml}
+                </div>
+            </div>
 
-            <div class="navigation-actions">
+            <!-- DETAIL INSTRUKSI TAHAP AKTIF -->
+            <div class="stage-instruction-card">
+                <div class="instruction-badge-row">
+                    <span class="instruction-tag ${currentStage.same_stair_skip ? 'stair-direct' : ''}">
+                        ${currentStage.same_stair_skip ? '🪜 Tangga Menerus (Posisi Sama)' : '🗺️ Denah Lantai ' + currentStage.floor_number}
+                    </span>
+                    <span style="font-size:12px; font-weight:700; color:#64748b;">
+                        Jarak tahap ini: ${formatNavigationDistance(currentStage.distance)}
+                    </span>
+                </div>
 
-                <a
-                    href="${escapeAttribute(
-                        googleMapsUrl
-                    )}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn btn-primary"
-                    style="
-                        text-decoration:none;
-                        display:inline-flex;
-                        align-items:center;
-                    "
-                >
-                    🗺️ Navigasi ke Kampus Tujuan
-                </a>
+                <div class="instruction-main-text">
+                    ${escapeHtml(currentStage.instruction)}
+                </div>
 
+                ${
+                    currentStage.same_stair_skip
+                        ? `
+                            <div class="instruction-callout-direct">
+                                <span style="font-size:24px;">💡</span>
+                                <div>
+                                    <strong>Tangga Terhubung Langsung:</strong>
+                                    Posisi tangga dari lantai sebelumnya ke lantai berikutnya berada pada titik yang sama persis.
+                                    Anda tidak perlu berjalan menyusuri lorong pada denah lantai ini, cukup lanjutkan naik/turun langsung menggunakan tangga tersebut!
+                                </div>
+                            </div>
+                        `
+                        : ''
+                }
+            </div>
 
-                <button
-                    type="button"
-                    class="btn btn-secondary"
-                    onclick="verifyArrivalAtTargetCampus()"
-                >
-                    ✅ Saya Sudah Sampai
-                </button>
+            <!-- DENAH LANTAI AKTIF DENGAN DIJKSTRA ROUTE LINE -->
+            <div class="map-card" style="margin-top:4px;">
+                <div class="map-toolbar">
+                    <div style="font-weight:800; color:#064e3b; display:flex; align-items:center; gap:8px;">
+                        <span>🗺️ Denah ${escapeHtml(currentStage.floor_name || ('Lantai ' + currentStage.floor_number))}</span>
+                        ${currentStage.same_stair_skip ? '<span style="font-size:11px; padding:2px 8px; border-radius:999px; background:#fef3c7; color:#92400e;">Tangga Menerus</span>' : ''}
+                    </div>
 
+                    <button type="button" class="btn btn-light" onclick="if(window.indoorMultiFloorPanZoom){window.indoorMultiFloorPanZoom.reset();}">
+                        ↺ Reset Tampilan
+                    </button>
+
+                    <div class="map-toolbar-info">
+                        💡 Sentuh & geser untuk panning • Cubit / Zoom untuk melihat detail rute
+                    </div>
+                </div>
+
+                <div class="floor-map-wrapper" id="indoor-multifloor-wrapper" style="margin-top:0;">
+                    <div id="indoor-multifloor-map" class="floor-map"></div>
+
+                    <!-- Floating Zoom Controls -->
+                    <div class="map-floating-controls" id="indoor-multifloor-controls">
+                        <button type="button" class="map-ctrl-btn" title="Zoom In" onclick="if(window.indoorMultiFloorPanZoom){window.indoorMultiFloorPanZoom.zoomIn();}">+</button>
+                        <div class="map-zoom-level" id="indoor-multifloor-zoom-level">100%</div>
+                        <button type="button" class="map-ctrl-btn" title="Zoom Out" onclick="if(window.indoorMultiFloorPanZoom){window.indoorMultiFloorPanZoom.zoomOut();}">−</button>
+                        <button type="button" class="map-ctrl-btn" title="Reset" style="font-size:13px;" onclick="if(window.indoorMultiFloorPanZoom){window.indoorMultiFloorPanZoom.reset();}">↺</button>
+                    </div>
+
+                    <!-- Touch Hint -->
+                    <div class="map-gesture-hint" id="indoor-multifloor-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
+                </div>
+            </div>
+
+            <!-- ACTION BUTTONS BAWAH -->
+            <div class="navigation-actions" style="margin-top: 8px; flex-wrap: wrap; gap: 10px;">
+                ${
+                    !isFirstStage
+                        ? `
+                            <button type="button" class="btn btn-secondary" onclick="goToMultiFloorStage(${currentMultiFloorStageIndex - 1})">
+                                ← Lantai Sebelumnya
+                            </button>
+                        `
+                        : ''
+                }
+
+                ${
+                    !isLastStage
+                        ? `
+                            <button type="button" class="btn btn-primary" onclick="goToMultiFloorStage(${currentMultiFloorStageIndex + 1})" style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%);">
+                                Lanjut Lantai Berikutnya →
+                            </button>
+                            ${
+                                options.mode === 'to_exit' && typeof currentMultiFloorData._options?.onExitDone === 'function'
+                                    ? `
+                                        <button type="button" class="btn btn-secondary" onclick="currentMultiFloorData._options.onExitDone()">
+                                            🚶 Lewati Langsung ke Rute Outdoor →
+                                        </button>
+                                    `
+                                    : ''
+                            }
+                        `
+                        : (
+                            options.mode === 'to_exit'
+                                ? `
+                                    <button type="button" class="btn btn-primary" onclick="if(typeof currentMultiFloorData._options?.onExitDone === 'function'){ currentMultiFloorData._options.onExitDone(); } else { returnFromNavigation(); }" style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;">
+                                        🚶 Sudah di Luar Gedung? Lanjut Navigasi Kampus →
+                                    </button>
+                                `
+                                : `
+                                    <button type="button" class="btn btn-primary" onclick="openTargetFromNavigation()" style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;">
+                                        🎯 Buka Detail Ruangan Tujuan
+                                    </button>
+                                `
+                        )
+                }
+
+                ${
+                    currentStage.panorama
+                        ? `
+                            <button type="button" class="btn btn-secondary" onclick="openPanoramaModal('${escapeAttribute(currentStage.panorama)}', '${escapeAttribute(currentStage.floor_name || 'Lantai')}')">
+                                👁 Panorama 360°
+                            </button>
+                        `
+                        : ''
+                }
+
+                ${
+                    typeof options.onBackToOutdoor === 'function'
+                        ? `
+                            <button type="button" class="btn btn-secondary" onclick="if(typeof currentMultiFloorData._options?.onBackToOutdoor === 'function'){ currentMultiFloorData._options.onBackToOutdoor(); }">
+                                ← Denah Kampus (Outdoor)
+                            </button>
+                        `
+                        : (options.fromOutdoor
+                            ? `
+                                <button type="button" class="btn btn-secondary" onclick="showDifferentBuildingNavigation()">
+                                    ← Denah Kampus (Outdoor)
+                                </button>
+                            `
+                            : `
+                                <button type="button" class="btn btn-light" onclick="returnFromNavigation()">
+                                    ← Selesai
+                                </button>
+                            `
+                        )
+                }
             </div>
 
         </div>
-
     `;
+
+    setTimeout(function () {
+        renderIndoorFloorMapDOM('indoor-multifloor-map', currentStage);
+    }, 50);
+}
+
+
+function goToMultiFloorStage(stageIndex)
+{
+    if (!currentMultiFloorData || !Array.isArray(currentMultiFloorData.stages)) return;
+    if (stageIndex < 0 || stageIndex >= currentMultiFloorData.stages.length) return;
+    currentMultiFloorStageIndex = stageIndex;
+    renderMultiFloorNavigationUI();
+}
+
+
+/* =========================================================
+   RENDER INDOOR FLOOR MAP DOM (RUANGAN, POINT, & SVG ROUTE)
+   ========================================================= */
+
+function renderIndoorFloorMapDOM(containerId, stage)
+{
+    const mapElement = document.getElementById(containerId);
+    if (!mapElement || !stage) return;
+
+    const rooms = Array.isArray(stage.rooms) ? stage.rooms : [];
+    const path = Array.isArray(stage.path) ? stage.path : [];
+    const startPoint = stage.start_point || null;
+    const targetPoint = stage.target_point || null;
+
+    let html = '';
+
+    // Render Garis Batas Denah Lantai (Floor Boundary Outline)
+    const floorBoundaryData = stage ? stage.boundary : null;
+    html += getFloorBoundarySvgHtml(floorBoundaryData, rooms);
+
+    // Render Ruangan
+    rooms.forEach(function (room) {
+        const x = Number(room.position_x || 0);
+        const y = Number(room.position_y || 0);
+        const width = Number(room.width || 100);
+        const height = Number(room.height || 70);
+        const roomId = Number(room.id);
+
+        const isStartRoom = startPoint && (Number(startPoint.room_id) === roomId);
+        const isTargetRoom = targetPoint && (Number(targetPoint.room_id) === roomId);
+
+        html += `
+            <div
+                class="public-room ${isTargetRoom ? 'target' : ''}"
+                style="
+                    left: ${(x / 1000) * 100}%;
+                    top: ${(y / 600) * 100}%;
+                    width: ${(width / 1000) * 100}%;
+                    height: ${(height / 600) * 100}%;
+                    ${isStartRoom ? 'background:#dbeafe; border-color:#2563eb; color:#1d4ed8; box-shadow:0 0 0 4px rgba(37,99,235,.20);' : ''}
+                "
+                title="${escapeAttribute(room.room_number || room.name || '')}"
+            >
+                <div class="room-number">${escapeHtml(room.room_number || '-')}</div>
+                <div class="room-name">${escapeHtml(room.name || 'Ruangan')}</div>
+                ${isStartRoom ? '<div style="margin-top:2px; font-size:9px; color:#2563eb; font-weight:900;">📍 AWAL</div>' : ''}
+                ${isTargetRoom ? '<div style="margin-top:2px; font-size:9px; color:#ffffff; font-weight:900;">🎯 TUJUAN</div>' : ''}
+            </div>
+        `;
+    });
+
+    // Render Titik Denah Lantai Sebagai Kotak Arsitektural (Pintu Masuk Gedung, Tangga/Lift, Pintu Ruangan)
+    const pathPointIds = new Set(path.map(function(p) { return Number(p.id); }));
+
+    let pointsToRender = [];
+    if (Array.isArray(stage.all_points) && stage.all_points.length > 0) {
+        pointsToRender = stage.all_points;
+    } else {
+        const floorObj = currentBuilding ? findFloorById(currentBuilding, stage.floor_id) : null;
+        if (floorObj) {
+            pointsToRender = getFloorNavigationPoints(floorObj);
+        }
+        if (pointsToRender.length === 0) {
+            const ptMap = new Map();
+            path.forEach(function(p) { ptMap.set(Number(p.id), p); });
+            if (startPoint && startPoint.id) ptMap.set(Number(startPoint.id), startPoint);
+            if (targetPoint && targetPoint.id) ptMap.set(Number(targetPoint.id), targetPoint);
+            pointsToRender = Array.from(ptMap.values());
+        }
+    }
+
+    // Render Jalur Lorong Penghubung Latar Belakang (Floor Navigation Paths)
+    const currentFloorObj = currentBuilding ? findFloorById(currentBuilding, stage.floor_id) : null;
+    let allFloorPaths = (Array.isArray(stage.paths) && stage.paths.length > 0)
+        ? stage.paths
+        : (currentFloorObj ? getFloorNavigationPaths(currentFloorObj) : []);
+
+    // Fallback: Jika allFloorPaths kosong, telusuri campusData untuk mendapatkan data lorong lantai ini
+    if (allFloorPaths.length === 0 && Array.isArray(campusData)) {
+        for (const loc of campusData) {
+            for (const b of (loc.buildings || [])) {
+                const f = (b.floors || []).find(fl => Number(fl.id) === Number(stage.floor_id));
+                if (f) {
+                    allFloorPaths = getFloorNavigationPaths(f);
+                    if (pointsToRender.length === 0) {
+                        pointsToRender = getFloorNavigationPoints(f);
+                    }
+                    break;
+                }
+            }
+            if (allFloorPaths.length > 0) break;
+        }
+    }
+
+    html += getFloorPathsSvgHtml(allFloorPaths, pointsToRender);
+
+    pointsToRender.forEach(function (pt) {
+        const isOnRoute = pathPointIds.has(Number(pt.id));
+        html += renderFloorPointBoxHtml(pt, isOnRoute);
+    });
+
+    // Render Pulsing Dots for Start & Target
+    if (startPoint) {
+        const sx = Number(startPoint.position_x || 0);
+        const sy = Number(startPoint.position_y || 0);
+        html += `
+            <div class="indoor-pulse-dot start" style="left:${(sx / 1000) * 100}%; top:${(sy / 600) * 100}%;" title="Mulai: ${escapeAttribute(startPoint.name || '')}">
+                📍
+            </div>
+        `;
+    }
+
+    if (targetPoint) {
+        const tx = Number(targetPoint.position_x || 0);
+        const ty = Number(targetPoint.position_y || 0);
+        html += `
+            <div class="indoor-pulse-dot target" style="left:${(tx / 1000) * 100}%; top:${(ty / 600) * 100}%;" title="Tujuan: ${escapeAttribute(targetPoint.name || '')}">
+                🎯
+            </div>
+        `;
+    }
+
+    mapElement.innerHTML = html;
+
+    // Render SVG Dijkstra Route (3-Layer: Glow Pulse Halo + Solid Core + Flowing Animated Line)
+    if (path.length > 1) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 1000 600');
+        svg.setAttribute('preserveAspectRatio', 'none');
+        svg.setAttribute('class', 'indoor-route-overlay');
+
+        const pointsStr = path.map(p => `${Number(p.position_x)},${Number(p.position_y)}`).join(' ');
+
+        // 1. Layer Pendaran (Glow Pulse) Luar - Menyorot rute secara mencolok
+        const polylineGlow = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        polylineGlow.setAttribute('points', pointsStr);
+        polylineGlow.setAttribute('class', 'indoor-route-glow');
+        polylineGlow.setAttribute('fill', 'none');
+        svg.appendChild(polylineGlow);
+
+        // 2. Layer Garis Inti Solid (Biru Royal Tegas)
+        const polylineBase = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        polylineBase.setAttribute('points', pointsStr);
+        polylineBase.setAttribute('class', 'indoor-route-base');
+        polylineBase.setAttribute('fill', 'none');
+        svg.appendChild(polylineBase);
+
+        // 3. Layer Aliran Animasi (Flowing Dashes) Menuju Ruangan Tujuan
+        const polylineDash = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        polylineDash.setAttribute('points', pointsStr);
+        polylineDash.setAttribute('class', 'indoor-route-line');
+        polylineDash.setAttribute('fill', 'none');
+        svg.appendChild(polylineDash);
+
+        mapElement.appendChild(svg);
+    }
+
+    // Attach Pan & Zoom
+    if (window.indoorMultiFloorPanZoom && typeof window.indoorMultiFloorPanZoom.destroy === 'function') {
+        window.indoorMultiFloorPanZoom.destroy();
+    }
+
+    window.indoorMultiFloorPanZoom = createPanZoom(
+        'indoor-multifloor-wrapper',
+        'indoor-multifloor-map',
+        'indoor-multifloor-zoom-level',
+        'indoor-multifloor-gesture-hint'
+    );
+}
+
+
+/* =========================================================
+   CROSS-CAMPUS MULTI-STAGE NAVIGATION (KAMPUS 1 ➔ KAMPUS 2)
+   ========================================================= */
+
+function startCrossCampusNavigation(target, currentCampus, startLoc)
+{
+    console.log('=== MEMULAI NAVIGASI ANTAR KAMPUS ===');
+    const startBuildingId = startLoc?.building_id ? Number(startLoc.building_id) : null;
+    const targetCampusId = Number(target.location?.id);
+    const targetBuildingId = Number(target.building?.id);
+    const targetRoomId = target.room?.id ? Number(target.room.id) : null;
+
+    currentCrossCampusState = {
+        step: startBuildingId ? 1 : 2,
+        target: target,
+        currentCampus: currentCampus,
+        startLoc: startLoc,
+        startBuildingId: startBuildingId,
+        startFloorId: startLoc?.floor_id ? Number(startLoc.floor_id) : null,
+        startRoomId: startLoc?.room_id ? Number(startLoc.room_id) : null,
+        targetCampusId: targetCampusId,
+        targetBuildingId: targetBuildingId,
+        targetRoomId: targetRoomId
+    };
+
+    renderCrossCampusStep(currentCrossCampusState.step);
+}
+
+
+async function renderCrossCampusStep(stepNumber)
+{
+    if (!currentCrossCampusState) return;
+    currentCrossCampusState.step = stepNumber;
+    const s = currentCrossCampusState;
+    const navContent = document.getElementById('navigation-content');
+    if (!navContent) return;
+
+    const targetCampus = findLocationById(s.targetCampusId) || s.target.location;
+    const originCampus = s.currentCampus;
+
+    // STEPPER HEADER 5 TAHAP
+    const stepsConfig = [
+        { num: 1, label: '1. Keluar Gedung', icon: '🏢' },
+        { num: 2, label: '2. Gerbang Keluar', icon: '🚶' },
+        { num: 3, label: '3. Google Maps', icon: '🗺️' },
+        { num: 4, label: '4. Menuju Gedung Tujuan', icon: '📍' },
+        { num: 5, label: '5. Ruangan Tujuan', icon: '🪜' }
+    ];
+
+    let stepperBarHtml = `
+        <div class="cross-campus-journey-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <h3 style="margin:0 0 4px; font-size:18px; color:#064e3b;">
+                        🗺️ Navigasi Antar Kampus: ${escapeHtml(originCampus?.name || 'Kampus Asal')} ➔ ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}
+                    </h3>
+                    <p style="margin:0; font-size:13px; color:#64748b;">
+                        Target: ${escapeHtml(s.target.building?.name || 'Gedung')} ${s.target.room ? '• ' + escapeHtml(s.target.room.room_number || s.target.room.name) : ''}
+                    </p>
+                </div>
+                <div class="stage-pill-badge gold">
+                    Tahap ${stepNumber} dari 5
+                </div>
+            </div>
+
+            <div class="journey-stepper-bar">
+                ${stepsConfig.map(cfg => {
+                    const isActive = cfg.num === stepNumber;
+                    const isDone = cfg.num < stepNumber;
+                    return `
+                        <div class="journey-step-cell ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''}">
+                            <span class="journey-step-number">${cfg.icon} ${isDone ? '✓' : ''}</span>
+                            <span>${escapeHtml(cfg.label)}</span>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+
+            <div id="cross-campus-step-container"></div>
+        </div>
+    `;
+
+    navContent.innerHTML = stepperBarHtml;
+    const stepContainer = document.getElementById('cross-campus-step-container');
+    if (!stepContainer) return;
+
+    /* TAHAP 1: KELUAR GEDUNG KAMPUS 1 (INDOOR MULTI-FLOOR EXIT) */
+    if (stepNumber === 1) {
+        stepContainer.innerHTML = `
+            <div style="margin-top:10px;">
+                <div class="status-box status-info" style="margin-bottom:16px;">
+                    <strong>Tahap 1: Keluar dari Gedung di ${escapeHtml(originCampus?.name || 'Kampus Asal')}</strong><br>
+                    Ikuti denah lantai dan tangga di bawah ini menuju pintu keluar gedung. Setelah berada di luar gedung, klik tombol lanjut untuk menuju pintu gerbang keluar kampus.
+                </div>
+                <div id="cross-campus-indoor-container"></div>
+            </div>
+        `;
+
+        startIndoorMultiFloorNavigation({
+            building_id: s.startBuildingId,
+            start_floor_id: s.startFloorId,
+            start_room_id: s.startRoomId,
+            mode: 'to_exit',
+            onExitDone: function () {
+                renderCrossCampusStep(2);
+            }
+        });
+        return;
+    }
+
+    /* TAHAP 2: OUTDOOR MENUJU PINTU KELUAR KAMPUS 1 */
+    if (stepNumber === 2) {
+        stepContainer.innerHTML = `
+            <div style="margin-top:10px;">
+                <div class="status-box status-info">
+                    <strong>Tahap 2: Menuju Pintu Gerbang Keluar ${escapeHtml(originCampus?.name || 'Kampus Asal')}</strong><br>
+                    SiberMap sedang menghitung jalur terdekat menuju gerbang keluar kampus...
+                </div>
+            </div>
+        `;
+
+        // Ambil jalur outdoor menuju campus_exit
+        const params = new URLSearchParams();
+        params.set('location_id', originCampus.id);
+        params.set('start_type', s.startLoc?.start_type || (s.startBuildingId ? 'building' : 'area'));
+        if (s.startBuildingId) params.set('start_building_id', s.startBuildingId);
+        if (s.startLoc?.campus_area_id) params.set('start_campus_area_id', s.startLoc.campus_area_id);
+        if (s.startLoc?.navigation_point_id) params.set('start_navigation_point_id', s.startLoc.navigation_point_id);
+        params.set('target_type', 'campus_exit');
+
+        try {
+            const res = await fetch(INTERNAL_PATH_URL + '?' + params.toString(), {
+                headers: { 'Accept': 'application/json' }
+            });
+            const data = await res.json();
+
+            const path = (data.success && Array.isArray(data.path)) ? data.path : [];
+            const dist = data.total_distance || 0;
+
+            const destination = Number(targetCampus.latitude) + ',' + Number(targetCampus.longitude);
+            const googleMapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination);
+
+            stepContainer.innerHTML = `
+                <div style="margin-top:10px; display:flex; flex-direction:column; gap:16px;">
+                    <div class="status-box" style="text-align:left;">
+                        <strong>🚶 Jalur Menuju Gerbang Keluar ${escapeHtml(originCampus?.name || 'Kampus Asal')}</strong><br>
+                        Jarak ke gerbang keluar: <strong>${formatNavigationDistance(dist)}</strong>.<br>
+                        Ikuti garis navigasi biru di denah kampus untuk menuju pintu keluar kawasan kampus.
+                    </div>
+
+                    <div class="map-card">
+                        <div class="map-toolbar">
+                            <span style="font-weight:700; color:#064e3b;">Denah Rute Menuju Gerbang Keluar</span>
+                            <button type="button" class="btn btn-light" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺ Reset</button>
+                        </div>
+                        <div class="campus-map-wrapper" id="cross-campus-map-wrapper">
+                            <div id="cross-campus-outdoor-map" class="campus-map"></div>
+                            <div class="map-floating-controls">
+                                <button type="button" class="map-ctrl-btn" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomIn();}">+</button>
+                                <div class="map-zoom-level" id="cross-campus-zoom-level">100%</div>
+                                <button type="button" class="map-ctrl-btn" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomOut();}">−</button>
+                                <button type="button" class="map-ctrl-btn" style="font-size:13px;" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺</button>
+                            </div>
+                            <div class="map-gesture-hint" id="cross-campus-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
+                        </div>
+                    </div>
+
+                    <div class="navigation-actions" style="flex-wrap:wrap; gap:10px;">
+                        <a
+                            href="${escapeAttribute(googleMapsUrl)}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-primary"
+                            onclick="setTimeout(function(){ renderCrossCampusStep(3); }, 500);"
+                            style="text-decoration:none; display:inline-flex; align-items:center; gap:8px; font-weight:800; background: linear-gradient(135deg, #047857 0%, #064e3b 100%);"
+                        >
+                            🗺️ Sudah di Gerbang? Buka Google Maps ke ${escapeHtml(targetCampus?.name || 'Kampus 2')} →
+                        </a>
+                        ${
+                            s.startBuildingId
+                                ? `
+                                    <button type="button" class="btn btn-secondary" onclick="renderCrossCampusStep(1)">
+                                        ← Kembali ke Denah Gedung
+                                    </button>
+                                `
+                                : ''
+                        }
+                    </div>
+                </div>
+            `;
+
+            setTimeout(function () {
+                currentNavigationCampus = originCampus;
+                renderNavInstructionMap('cross-campus-outdoor-map', path, dist, data.segments);
+            }, 60);
+
+        } catch (e) {
+            console.error('Cross campus outdoor step 2 error:', e);
+            renderCrossCampusStep(3);
+        }
+        return;
+    }
+
+    /* TAHAP 3: DALAM PERJALANAN VIA GOOGLE MAPS (TRANSIT) */
+    if (stepNumber === 3) {
+        const destination = Number(targetCampus.latitude) + ',' + Number(targetCampus.longitude);
+        const googleMapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination);
+
+        stepContainer.innerHTML = `
+            <div style="margin-top:14px; text-align:center; padding: 25px 15px;">
+                <div style="font-size:48px; margin-bottom:12px; animation: bounce 1.2s infinite;">🚗</div>
+                <h3 style="margin:0 0 10px; color:#064e3b;">Perjalanan Menuju ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}</h3>
+                <p style="color:#475569; max-width:540px; margin:0 auto 20px; line-height:1.6;">
+                    Gunakan panduan Google Maps saat di jalan raya. Setelah Anda tiba di gerbang atau area <strong>${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}</strong>, tekan tombol di bawah untuk melanjutkan navigasi SiberMap menuju gedung & ruangan tujuan.
+                </p>
+
+                <div class="navigation-actions" style="justify-content:center; gap:14px; flex-wrap:wrap;">
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        onclick="renderCrossCampusStep(4)"
+                        style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800; padding:14px 28px; font-size:15px; box-shadow:0 8px 24px rgba(4,120,87,0.35);"
+                    >
+                        ✅ Saya Sudah di Lokasi ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}
+                    </button>
+
+                    <a
+                        href="${escapeAttribute(googleMapsUrl)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-secondary"
+                        style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;"
+                    >
+                        🗺️ Buka Kembali Google Maps
+                    </a>
+
+                    <button type="button" class="btn btn-light" onclick="renderCrossCampusStep(2)">
+                        ← Kembali ke Gerbang Kampus Asal
+                    </button>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    /* TAHAP 4: TIBA DI KAMPUS 2 - OUTDOOR MENUJU GEDUNG TUJUAN */
+    if (stepNumber === 4) {
+        currentNavigationCampus = targetCampus;
+        currentLocation = targetCampus;
+
+        stepContainer.innerHTML = `
+            <div style="margin-top:10px;">
+                <div class="status-box status-info">
+                    <strong>Tahap 4: Menuju Gedung Tujuan di ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}</strong><br>
+                    Menghitung jalur Dijkstra dari gerbang masuk menuju ${escapeHtml(s.target.building?.name || 'Gedung Tujuan')}...
+                </div>
+            </div>
+        `;
+
+        // Cari entrance point di Kampus 2
+        const campus2Points = Array.isArray(targetCampus.navigation_points) ? targetCampus.navigation_points : (Array.isArray(targetCampus.navigationPoints) ? targetCampus.navigationPoints : []);
+        let startPoint = campus2Points.find(p => p.type === 'campus_entrance') || campus2Points[0] || null;
+
+        const params = new URLSearchParams();
+        params.set('location_id', targetCampus.id);
+        params.set('start_type', 'navigation_point');
+        if (startPoint) params.set('start_navigation_point_id', startPoint.id);
+        params.set('target_building_id', s.targetBuildingId);
+
+        try {
+            const res = await fetch(INTERNAL_PATH_URL + '?' + params.toString(), {
+                headers: { 'Accept': 'application/json' }
+            });
+            const data = await res.json();
+            const path = (data.success && Array.isArray(data.path)) ? data.path : [];
+            const dist = data.total_distance || 0;
+
+            stepContainer.innerHTML = `
+                <div style="margin-top:10px; display:flex; flex-direction:column; gap:16px;">
+                    <div class="status-box" style="text-align:left;">
+                        <strong>🎉 Selamat Datang di ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}!</strong><br>
+                        Rute menuju gedung <strong>${escapeHtml(s.target.building?.name || 'Tujuan')}</strong>: Jarak <strong>${formatNavigationDistance(dist)}</strong>.<br>
+                        Ikuti garis navigasi pada denah kampus menuju gedung tujuan.
+                    </div>
+
+                    <div class="map-card">
+                        <div class="map-toolbar">
+                            <span style="font-weight:700; color:#064e3b;">Denah ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')} (Gerbang ➔ Gedung)</span>
+                            <button type="button" class="btn btn-light" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺ Reset</button>
+                        </div>
+                        <div class="campus-map-wrapper" id="cross-campus-c2-wrapper">
+                            <div id="cross-campus-c2-map" class="campus-map"></div>
+                            <div class="map-floating-controls">
+                                <button type="button" class="map-ctrl-btn" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomIn();}">+</button>
+                                <div class="map-zoom-level" id="cross-campus-c2-zoom-level">100%</div>
+                                <button type="button" class="map-ctrl-btn" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomOut();}">−</button>
+                                <button type="button" class="map-ctrl-btn" style="font-size:13px;" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺</button>
+                            </div>
+                            <div class="map-gesture-hint" id="cross-campus-c2-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
+                        </div>
+                    </div>
+
+                    <div class="navigation-actions" style="flex-wrap:wrap; gap:10px;">
+                        ${
+                            s.target.type === 'room' || s.targetRoomId
+                                ? `
+                                    <button
+                                        type="button"
+                                        class="btn btn-primary"
+                                        onclick="renderCrossCampusStep(5)"
+                                        style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800; display:inline-flex; align-items:center; gap:8px;"
+                                    >
+                                        🏢 Sudah Sampai di Gedung? Lanjut Navigasi Ruangan (Indoor) →
+                                    </button>
+                                `
+                                : `
+                                    <button
+                                        type="button"
+                                        class="btn btn-primary"
+                                        onclick="openPreviewBuildingResult(s.target)"
+                                        style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;"
+                                    >
+                                        🏢 Buka Detail Gedung Tujuan
+                                    </button>
+                                `
+                        }
+                        <button type="button" class="btn btn-secondary" onclick="renderCrossCampusStep(3)">
+                            ← Perjalanan Antar-Kampus
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            setTimeout(function () {
+                renderNavInstructionMap('cross-campus-c2-map', path, dist, data.segments);
+            }, 60);
+
+        } catch (err) {
+            console.error('Cross campus step 4 error:', err);
+            if (s.target.type === 'room' || s.targetRoomId) {
+                renderCrossCampusStep(5);
+            }
+        }
+        return;
+    }
+
+    /* TAHAP 5: INDOOR MULTI-LANTAI DI KAMPUS 2 MENUJU RUANGAN */
+    if (stepNumber === 5) {
+        stepContainer.innerHTML = `
+            <div style="margin-top:10px;">
+                <div class="status-box status-info" style="margin-bottom:16px;">
+                    <strong>Tahap 5: Navigasi Ruangan di ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}</strong><br>
+                    Ikuti denah lantai dan jalur tangga di bawah ini menuju ruangan yang Anda cari.
+                </div>
+                <div id="cross-campus-indoor-c2-container"></div>
+            </div>
+        `;
+
+        startIndoorMultiFloorNavigation({
+            building_id: s.targetBuildingId,
+            target_floor_id: s.target.floor?.id || null,
+            target_room_id: s.targetRoomId,
+            mode: 'to_room',
+            fromOutdoor: false
+        });
+        return;
+    }
+}
+
+
+/* Wrapper kompatibilitas showDifferentCampus */
+function showDifferentCampus(target, currentCampus)
+{
+    startCrossCampusNavigation(target, currentCampus, selectedStartLocation);
 }
 
 
@@ -8494,196 +11049,215 @@ function showCampusNavigationMap()
     }, 300);
 }
 
-function drawInternalNavigationPath(path)
+function drawInternalNavigationPath(path, totalDistance = null, segments = null)
 {
-    if (
-        !Array.isArray(path) ||
-        path.length === 0
-    ) {
-        console.warn(
-            'Tidak ada jalur internal untuk ditampilkan.'
-        );
-
+    if (!Array.isArray(path) || path.length === 0) {
+        console.warn('Tidak ada jalur internal untuk ditampilkan.');
         return;
     }
 
-    const mapElement =
-        document.getElementById(
-            'campus-map'
-        );
-
-
+    const mapElement = document.getElementById('campus-map');
     if (!mapElement) {
-
-        console.warn(
-            'Elemen campus-map tidak ditemukan.'
-        );
-
+        console.warn('Elemen campus-map tidak ditemukan.');
         return;
-
     }
 
-
-    const oldRoute =
-        mapElement.querySelector(
-            '.sibermap-route-overlay'
-        );
-
-
+    // Bersihkan rute dan marker lama
+    const oldRoute = mapElement.querySelector('.sibermap-route-overlay');
     if (oldRoute) {
         oldRoute.remove();
     }
+    mapElement.querySelectorAll('.nav-route-marker').forEach(el => el.remove());
 
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.classList.add('sibermap-route-overlay');
+    svg.setAttribute('viewBox', '0 0 1000 600');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.style.position = 'absolute';
+    svg.style.left = '0';
+    svg.style.top = '0';
+    svg.style.width = '100%';
+    svg.style.height = '100%';
+    svg.style.pointerEvents = 'none';
+    svg.style.zIndex = '50';
 
-    const svg =
-        document.createElementNS(
-            'http://www.w3.org/2000/svg',
-            'svg'
-        );
+    // Kalkulasi jarak per segmen dan total jarak
+    let computedTotal = 0;
+    const resolvedSegments = [];
 
-
-    svg.classList.add(
-        'sibermap-route-overlay'
-    );
-
-
-    svg.setAttribute(
-        'viewBox',
-        '0 0 1000 600'
-    );
-
-
-    svg.setAttribute(
-        'preserveAspectRatio',
-        'none'
-    );
-
-
-    svg.style.position =
-        'absolute';
-
-    svg.style.left =
-        '0';
-
-    svg.style.top =
-        '0';
-
-    svg.style.width =
-        '100%';
-
-    svg.style.height =
-        '100%';
-
-    svg.style.pointerEvents =
-        'none';
-
-    svg.style.zIndex =
-        '50';
-
-
-    for (
-        let index = 0;
-        index < path.length - 1;
-        index++
-    ) {
-
-        const from =
-            path[index];
-
-        const to =
-            path[index + 1];
-
-
-        const line =
-            document.createElementNS(
-                'http://www.w3.org/2000/svg',
-                'line'
-            );
-
-
-        line.setAttribute(
-            'x1',
-            Number(from.position_x)
-        );
-
-        line.setAttribute(
-            'y1',
-            Number(from.position_y)
-        );
-
-        line.setAttribute(
-            'x2',
-            Number(to.position_x)
-        );
-
-        line.setAttribute(
-            'y2',
-            Number(to.position_y)
-        );
-
-
-        line.setAttribute(
-            'stroke',
-            '#2563eb'
-        );
-
-        line.setAttribute(
-            'stroke-width',
-            '8'
-        );
-
-        line.setAttribute(
-            'stroke-linecap',
-            'round'
-        );
-
-        line.setAttribute(
-            'stroke-linejoin',
-            'round'
-        );
-
-        line.setAttribute(
-            'opacity',
-            '0.85'
-        );
-
-
-        svg.appendChild(
-            line
-        );
-
+    if (path.length > 1) {
+        for (let i = 0; i < path.length - 1; i++) {
+            const from = path[i];
+            const to = path[i + 1];
+            const segDist = typeof getOutdoorSegmentDistance === 'function'
+                ? getOutdoorSegmentDistance(from, to, segments)
+                : (from.segment_distance || 0);
+            computedTotal += segDist;
+            resolvedSegments.push({
+                step: i + 1,
+                from: from,
+                to: to,
+                distance: segDist
+            });
+        }
     }
 
+    const finalTotalDistance = (totalDistance !== null && totalDistance !== undefined && Number(totalDistance) > 0)
+        ? Number(totalDistance)
+        : computedTotal;
 
-    mapElement.appendChild(
-        svg
-    );
+    // Render garis glow, garis utama, dan badge jarak antar point
+    resolvedSegments.forEach(function (seg) {
+        const from = seg.from;
+        const to = seg.to;
 
+        // Glow line
+        const glowLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        glowLine.setAttribute('x1', Number(from.position_x));
+        glowLine.setAttribute('y1', Number(from.position_y));
+        glowLine.setAttribute('x2', Number(to.position_x));
+        glowLine.setAttribute('y2', Number(to.position_y));
+        glowLine.setAttribute('stroke', '#38bdf8');
+        glowLine.setAttribute('stroke-width', '14');
+        glowLine.setAttribute('stroke-linecap', 'round');
+        glowLine.setAttribute('opacity', '0.35');
+        svg.appendChild(glowLine);
 
-    path.forEach(function (point) {
+        // Garis utama dengan animasi
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', Number(from.position_x));
+        line.setAttribute('y1', Number(from.position_y));
+        line.setAttribute('x2', Number(to.position_x));
+        line.setAttribute('y2', Number(to.position_y));
+        line.setAttribute('stroke', '#0284c7');
+        line.setAttribute('stroke-width', '7');
+        line.setAttribute('stroke-linecap', 'round');
+        line.setAttribute('stroke-linejoin', 'round');
+        line.setAttribute('class', 'nav-path-active nav-path-active-pulse');
+        line.setAttribute('opacity', '0.95');
+        svg.appendChild(line);
 
-        const pointElement =
-            document.querySelector(
-                `.navigation-point[data-id="${point.id}"]`
-            );
+        // Badge jarak antar point
+        const midX = (Number(from.position_x) + Number(to.position_x)) / 2;
+        const midY = (Number(from.position_y) + Number(to.position_y)) / 2;
+        const distStr = formatNavigationDistance(seg.distance);
 
+        const badgeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        badgeGroup.setAttribute('class', 'nav-segment-dist-badge');
+        badgeGroup.style.pointerEvents = 'auto';
+        badgeGroup.style.cursor = 'default';
 
-        if (pointElement) {
+        const textLen = distStr.length;
+        const pillW = Math.max(54, textLen * 9 + 20);
+        const pillH = 22;
+        const rectX = midX - (pillW / 2);
+        const rectY = midY - (pillH / 2);
 
-            pointElement.classList.add(
-                'sibermap-route-point'
-            );
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', rectX);
+        rect.setAttribute('y', rectY);
+        rect.setAttribute('width', pillW);
+        rect.setAttribute('height', pillH);
+        rect.setAttribute('rx', '11');
+        rect.setAttribute('ry', '11');
+        rect.setAttribute('fill', '#064e3b');
+        rect.setAttribute('stroke', '#34d399');
+        rect.setAttribute('stroke-width', '1.5');
+        badgeGroup.appendChild(rect);
 
-        }
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', midX);
+        text.setAttribute('y', midY + 4);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('fill', '#ffffff');
+        text.setAttribute('font-size', '11');
+        text.setAttribute('font-weight', '800');
+        text.setAttribute('font-family', "'Plus Jakarta Sans', system-ui, sans-serif");
+        text.textContent = distStr;
+        badgeGroup.appendChild(text);
 
+        svg.appendChild(badgeGroup);
     });
 
+    mapElement.appendChild(svg);
+
+    // Render Marker Khusus Tiap Titik Rute
+    path.forEach(function (pt, idx) {
+        const isStart = (idx === 0);
+        const isTarget = (idx === path.length - 1);
+        const x = Number(pt.position_x || 0);
+        const y = Number(pt.position_y || 0);
+
+        let markerType = 'step';
+        let markerSymbol = (idx + 1).toString();
+        let markerLabel = pt.name || ('Titik ' + (idx + 1));
+
+        if (isStart) {
+            markerType = 'start';
+            markerSymbol = '🟢';
+            markerLabel = 'Mulai: ' + (pt.name || 'Titik Awal');
+        } else if (isTarget) {
+            markerType = 'target';
+            markerSymbol = '🎯';
+            markerLabel = 'Tujuan: ' + (pt.name || 'Tujuan');
+        }
+
+        const markerEl = document.createElement('div');
+        markerEl.className = `nav-route-marker ${markerType}`;
+        markerEl.style.left = `${(x / 1000) * 100}%`;
+        markerEl.style.top = `${(y / 600) * 100}%`;
+        markerEl.innerHTML = `
+            <div class="nav-route-marker-pin" title="${escapeAttribute(markerLabel)}">
+                <span>${markerSymbol}</span>
+            </div>
+            <div class="nav-route-marker-label">${escapeHtml(markerLabel)}</div>
+        `;
+        mapElement.appendChild(markerEl);
+    });
+
+    // Pasang Floating HUD Total Jarak pada wrapper campus-map
+    const wrapper = mapElement.closest('.campus-map-wrapper') || mapElement.parentElement;
+    if (wrapper) {
+        const oldHud = wrapper.querySelector('.outdoor-nav-hud');
+        if (oldHud) oldHud.remove();
+
+        if (path.length > 1) {
+            const estMinutes = Math.max(1, Math.round(finalTotalDistance / 75));
+            const hud = document.createElement('div');
+            hud.className = 'outdoor-nav-hud';
+            hud.innerHTML = `
+                <div class="hud-item" title="Total Jarak Tempuh Rute Outdoor">
+                    <span class="hud-icon">📏</span>
+                    <div class="hud-text">
+                        <span class="hud-label">Total Jarak</span>
+                        <span class="hud-val emerald">${formatNavigationDistance(finalTotalDistance)}</span>
+                    </div>
+                </div>
+                <div class="hud-divider"></div>
+                <div class="hud-item" title="Estimasi Waktu Tempuh Jalan Kaki">
+                    <span class="hud-icon">⏱️</span>
+                    <div class="hud-text">
+                        <span class="hud-label">Est. Waktu</span>
+                        <span class="hud-val">~${estMinutes} Mnt</span>
+                    </div>
+                </div>
+                <div class="hud-divider"></div>
+                <div class="hud-item" title="Jumlah Titik Navigasi & Segmen Jalur">
+                    <span class="hud-icon">📍</span>
+                    <div class="hud-text">
+                        <span class="hud-label">Rute</span>
+                        <span class="hud-val">${path.length} Titik (${resolvedSegments.length} Segmen)</span>
+                    </div>
+                </div>
+            `;
+            wrapper.appendChild(hud);
+        }
+    }
 
     mapElement.scrollIntoView({
         behavior: 'smooth',
         block: 'center'
     });
-
 }
 
 function showNavigationError(message)
@@ -8709,6 +11283,318 @@ function returnFromNavigation()
     }
 }
 
+
+/* =========================================================
+   PAN & ZOOM ENGINE
+   ========================================================= */
+
+/**
+ * createPanZoom(wrapperId, canvasId, zoomLabelId, hintId)
+ * Returns a controller with: zoomIn(), zoomOut(), reset(), fitView()
+ */
+function createPanZoom(wrapperId, canvasId, zoomLabelId, hintId) {
+    const wrapper = typeof wrapperId === 'string' ? document.getElementById(wrapperId) : wrapperId;
+    const canvas  = typeof canvasId  === 'string' ? document.getElementById(canvasId)  : canvasId;
+    const label   = typeof zoomLabelId === 'string' ? document.getElementById(zoomLabelId) : zoomLabelId;
+    const hint    = typeof hintId    === 'string' ? document.getElementById(hintId)    : hintId;
+
+    if (!wrapper || !canvas) {
+        return {
+            zoomIn(){},
+            zoomOut(){},
+            reset(){},
+            fitView(){},
+            exists(){ return false; },
+            destroy(){}
+        };
+    }
+
+    const CANVAS_W = 1000;
+    const CANVAS_H = 600;
+    const MIN_SCALE = 0.25;
+    const MAX_SCALE = 4.0;
+    const ZOOM_STEP = 0.2;
+
+    let scale = 1;
+    let tx = 0;   // translateX
+    let ty = 0;   // translateY
+
+    // Drag state
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragStartTx = 0;
+    let dragStartTy = 0;
+    let hasMoved = false;
+
+    // Pinch state
+    let lastPinchDist = 0;
+
+    // ---- helpers ----
+    function clampTranslate(ntx, nty, s) {
+        const ww = wrapper.clientWidth  || 350;
+        const wh = wrapper.clientHeight || 350;
+        const minX = Math.min(0, ww - CANVAS_W * s);
+        const minY = Math.min(0, wh - CANVAS_H * s);
+        const maxX = Math.max(0, ww - CANVAS_W * s);
+        const maxY = Math.max(0, wh - CANVAS_H * s);
+        return [
+            Math.min(maxX, Math.max(minX, ntx)),
+            Math.min(maxY, Math.max(minY, nty))
+        ];
+    }
+
+    function applyTransform() {
+        canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+        if (label) label.textContent = Math.round(scale * 100) + '%';
+    }
+
+    function fitView() {
+        const ww = wrapper.clientWidth;
+        const wh = wrapper.clientHeight;
+        if (!ww || !wh) {
+            setTimeout(fitView, 100);
+            return;
+        }
+        const scaleX = ww / CANVAS_W;
+        const scaleY = wh / CANVAS_H;
+        scale = Math.min(scaleX, scaleY, 1);
+        tx = (ww - CANVAS_W * scale) / 2;
+        ty = (wh - CANVAS_H * scale) / 2;
+        applyTransform();
+    }
+
+    function reset() {
+        fitView();
+    }
+
+    function zoomAt(clientX, clientY, newScale) {
+        const rect = wrapper.getBoundingClientRect();
+        const pxCanvas = (clientX - rect.left - tx) / scale;
+        const pyCanvas = (clientY - rect.top  - ty) / scale;
+        scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, newScale));
+        let ntx = clientX - rect.left - pxCanvas * scale;
+        let nty = clientY - rect.top  - pyCanvas * scale;
+        [tx, ty] = clampTranslate(ntx, nty, scale);
+        applyTransform();
+    }
+
+    function zoomIn() {
+        const rect = wrapper.getBoundingClientRect();
+        zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, scale + ZOOM_STEP);
+    }
+
+    function zoomOut() {
+        const rect = wrapper.getBoundingClientRect();
+        zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, scale - ZOOM_STEP);
+    }
+
+    // ---- Gesture hint ----
+    let hintTimer = null;
+    function showHint() {
+        if (!hint) return;
+        hint.style.opacity = '1';
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(function() {
+            if (hint) hint.style.opacity = '0';
+        }, 2000);
+    }
+
+    // ---- Mouse events ----
+    function onMouseDown(e) {
+        if (e.button !== 0) return;
+        if (e.target.closest('.map-floating-controls')) return;
+        isDragging = true;
+        hasMoved = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragStartTx = tx;
+        dragStartTy = ty;
+        wrapper.style.cursor = 'grabbing';
+    }
+
+    function onMouseMove(e) {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+            hasMoved = true;
+            [tx, ty] = clampTranslate(dragStartTx + dx, dragStartTy + dy, scale);
+            applyTransform();
+        }
+    }
+
+    function onMouseUp() {
+        if (isDragging) {
+            isDragging = false;
+            wrapper.style.cursor = 'grab';
+        }
+    }
+
+    function onClickCapture(e) {
+        if (hasMoved) {
+            e.stopPropagation();
+            e.preventDefault();
+            hasMoved = false;
+        }
+    }
+
+    function onWheel(e) {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP;
+        zoomAt(e.clientX, e.clientY, scale + delta);
+    }
+
+    wrapper.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+    wrapper.addEventListener('click', onClickCapture, true);
+    wrapper.addEventListener('wheel', onWheel, { passive: false });
+
+    // ---- Touch events ----
+    function onTouchStart(e) {
+        if (e.target.closest('.map-floating-controls')) return;
+        showHint();
+        if (e.touches.length === 1) {
+            isDragging = true;
+            hasMoved = false;
+            dragStartX = e.touches[0].clientX;
+            dragStartY = e.touches[0].clientY;
+            dragStartTx = tx;
+            dragStartTy = ty;
+        } else if (e.touches.length === 2) {
+            isDragging = false;
+            lastPinchDist = getPinchDist(e.touches);
+        }
+    }
+
+    function onTouchMove(e) {
+        if (e.touches.length === 1 && isDragging) {
+            const dx = e.touches[0].clientX - dragStartX;
+            const dy = e.touches[0].clientY - dragStartY;
+            if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+                hasMoved = true;
+                if (e.cancelable) e.preventDefault();
+                [tx, ty] = clampTranslate(dragStartTx + dx, dragStartTy + dy, scale);
+                applyTransform();
+            }
+        } else if (e.touches.length === 2) {
+            if (e.cancelable) e.preventDefault();
+            const dist = getPinchDist(e.touches);
+            if (lastPinchDist > 0) {
+                const ratio = dist / lastPinchDist;
+                const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+                const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+                zoomAt(midX, midY, scale * ratio);
+            }
+            lastPinchDist = dist;
+        }
+    }
+
+    function onTouchEnd(e) {
+        if (e.touches.length < 2) {
+            lastPinchDist = 0;
+        }
+        if (e.touches.length === 0) {
+            isDragging = false;
+        }
+    }
+
+    wrapper.addEventListener('touchstart', onTouchStart, { passive: true });
+    wrapper.addEventListener('touchmove', onTouchMove, { passive: false });
+    wrapper.addEventListener('touchend', onTouchEnd, { passive: true });
+
+    function getPinchDist(touches) {
+        const dx = touches[0].clientX - touches[1].clientX;
+        const dy = touches[0].clientY - touches[1].clientY;
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    // Init: fit map to wrapper
+    requestAnimationFrame(function() {
+        fitView();
+        if (hint) { hint.style.opacity = '0'; }
+    });
+
+    const onResize = function() { fitView(); };
+    window.addEventListener('resize', onResize);
+
+    function destroy() {
+        wrapper.removeEventListener('mousedown', onMouseDown);
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+        wrapper.removeEventListener('click', onClickCapture, true);
+        wrapper.removeEventListener('wheel', onWheel);
+        wrapper.removeEventListener('touchstart', onTouchStart);
+        wrapper.removeEventListener('touchmove', onTouchMove);
+        wrapper.removeEventListener('touchend', onTouchEnd);
+        window.removeEventListener('resize', onResize);
+    }
+
+    return {
+        zoomIn,
+        zoomOut,
+        reset,
+        fitView,
+        destroy,
+        exists() { return !!(wrapper && wrapper.isConnected); }
+    };
+}
+
+// Instantiate controllers
+const campusPanZoom = createPanZoom(
+    'campus-map-wrapper',
+    'campus-map',
+    'campus-zoom-level',
+    'campus-gesture-hint'
+);
+
+const floorPanZoom = createPanZoom(
+    'floor-map-wrapper',
+    'floor-map',
+    'floor-zoom-level',
+    'floor-gesture-hint'
+);
+
+// Global placeholders for dynamically mounted pan-zoom controllers
+window.startCampusPanZoom = null;
+window.navInstructionPanZoom = null;
+
+// Expose reset helpers called by existing toolbar buttons
+function resetCampusMapPosition() { campusPanZoom.reset(); }
+function resetFloorMapPosition()  { floorPanZoom.reset(); }
+function resetStartCampusMapPosition() { if (window.startCampusPanZoom) window.startCampusPanZoom.reset(); }
+function resetNavInstructionMapPosition() { if (window.navInstructionPanZoom) window.navInstructionPanZoom.reset(); }
+
+// Hook showView to auto-reset the correct map after the view is shown
+(function() {
+    const _origShowView = showView;
+    showView = function(id) {
+        _origShowView(id);
+        if (id === 'campus-view') {
+            requestAnimationFrame(function() { campusPanZoom.reset(); });
+        } else if (id === 'floor-view') {
+            requestAnimationFrame(function() { floorPanZoom.reset(); });
+        } else if (id === 'navigation-view') {
+            requestAnimationFrame(function() {
+                if (window.startCampusPanZoom) window.startCampusPanZoom.reset();
+                if (window.navInstructionPanZoom) window.navInstructionPanZoom.reset();
+            });
+        }
+    };
+})();
+
+/* =========================================================
+   INTERACTION: DISMISS LABELS ON OUTSIDE TOUCH
+   ========================================================= */
+
+document.addEventListener('click', function (e) {
+    if (!e.target.closest('.navigation-point') && !e.target.closest('.nav-route-marker') && !e.target.closest('.floor-point-container')) {
+        document.querySelectorAll('.navigation-point.is-active, .nav-route-marker.is-active, .floor-point-container.is-active').forEach(function (el) {
+            el.classList.remove('is-active');
+        });
+    }
+});
 
 /* =========================================================
    INIT

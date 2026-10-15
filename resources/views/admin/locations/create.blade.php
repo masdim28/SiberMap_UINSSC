@@ -84,7 +84,7 @@
                             <span>Terdapat kesalahan pada pengisian form:</span>
                         </p>
                         <ul class="list-disc pl-5 space-y-1">
-                           @foreach($items as $item)
+                            @foreach($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
                         </ul>
@@ -132,13 +132,76 @@
 
                     {{-- PETA --}}
                     <div class="bg-white rounded-2xl shadow-xs border border-gray-200/70 p-5 sm:p-6 mb-6">
-                        <h2 class="text-base sm:text-lg font-bold text-[#2D3B32] mb-1">
-                            Pilih Titik Lokasi Kampus
-                        </h2>
-                        <p class="text-xs text-gray-500 mb-4">
-                            Klik pada peta untuk menentukan pusat titik lokasi kampus.
-                        </p>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-[#2D3B32]">
+                                    Pilih Titik Lokasi Kampus
+                                </h2>
+                                <p class="text-xs text-gray-500">
+                                    Cari lokasi atau klik pada peta untuk menentukan titik koordinat kampus. Geser penanda untuk menyesuaikan dengan presisi.
+                                </p>
+                            </div>
+                        </div>
 
+                        {{-- PENCARIAN LOKASI --}}
+                        <div class="relative mb-3.5">
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <div class="relative flex-1">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                        </svg>
+                                    </div>
+                                    <input type="text"
+                                           id="location-search-input"
+                                           class="w-full pl-9 pr-8 py-2.5 text-xs sm:text-sm rounded-xl border-gray-300 focus:border-[#84A98C] focus:ring-[#84A98C] transition"
+                                           placeholder="Ketik nama lokasi, gedung, atau alamat kampus (misal: UIN Siber Syekh Nurjati Cirebon)..."
+                                           autocomplete="off">
+                                    <button type="button"
+                                            id="btn-clear-search"
+                                            class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none"
+                                            title="Hapus pencarian">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                        </svg>
+                                    </button>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <button type="button"
+                                            id="btn-search-location"
+                                            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#84A98C] hover:bg-[#52796F] text-white rounded-xl text-xs font-semibold transition shadow-xs">
+                                        <svg id="icon-search" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                        </svg>
+                                        <svg id="icon-loading" class="w-4 h-4 animate-spin hidden" fill="none" viewBox="0 0 24 24">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                        </svg>
+                                        <span>Cari</span>
+                                    </button>
+
+                                    <button type="button"
+                                            id="btn-current-location"
+                                            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold transition border border-gray-200"
+                                            title="Gunakan lokasi perangkat saat ini">
+                                        <svg class="w-4 h-4 text-[#52796F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        </svg>
+                                        <span class="hidden sm:inline">Lokasi Saya</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {{-- HASIL PENCARIAN DROPDOWN --}}
+                            <div id="search-results-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 z-30 bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden">
+                                <div id="search-results-list" class="max-h-64 overflow-y-auto divide-y divide-gray-100 text-xs">
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- MAP --}}
                         <div id="map" class="w-full rounded-xl border border-gray-200 z-10" style="height: 380px;"></div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
@@ -153,9 +216,8 @@
                                        name="latitude"
                                        value="{{ old('latitude') }}"
                                        required
-                                       readonly
-                                       placeholder="Klik di peta..."
-                                       class="w-full text-xs font-mono rounded-xl border-gray-200 bg-gray-50 text-gray-700 focus:border-[#84A98C] focus:ring-[#84A98C]">
+                                       placeholder="Klik di peta atau cari lokasi..."
+                                       class="w-full text-xs font-mono rounded-xl border-gray-300 bg-white text-gray-700 focus:border-[#84A98C] focus:ring-[#84A98C]">
                             </div>
 
                             {{-- LONGITUDE --}}
@@ -169,9 +231,8 @@
                                        name="longitude"
                                        value="{{ old('longitude') }}"
                                        required
-                                       readonly
-                                       placeholder="Klik di peta..."
-                                       class="w-full text-xs font-mono rounded-xl border-gray-200 bg-gray-50 text-gray-700 focus:border-[#84A98C] focus:ring-[#84A98C]">
+                                       placeholder="Klik di peta atau cari lokasi..."
+                                       class="w-full text-xs font-mono rounded-xl border-gray-300 bg-white text-gray-700 focus:border-[#84A98C] focus:ring-[#84A98C]">
                             </div>
                         </div>
                     </div>
@@ -244,9 +305,18 @@
         const longitudeInput = document.getElementById('longitude');
         const radiusInput = document.getElementById('radius');
 
+        const searchInput = document.getElementById('location-search-input');
+        const btnSearch = document.getElementById('btn-search-location');
+        const btnClear = document.getElementById('btn-clear-search');
+        const btnCurrentLocation = document.getElementById('btn-current-location');
+        const searchResultsDropdown = document.getElementById('search-results-dropdown');
+        const searchResultsList = document.getElementById('search-results-list');
+        const iconSearch = document.getElementById('icon-search');
+        const iconLoading = document.getElementById('icon-loading');
+
         const initialLatitude = parseFloat(latitudeInput.value) || -6.7320;
         const initialLongitude = parseFloat(longitudeInput.value) || 108.5523;
-        const initialZoom = 14;
+        const initialZoom = latitudeInput.value ? 16 : 14;
 
         const map = L.map('map').setView([initialLatitude, initialLongitude], initialZoom);
 
@@ -258,20 +328,60 @@
         let marker = null;
         let radiusCircle = null;
 
+        function setMarkerAndCircle(lat, lng, labelText = null) {
+            const radius = parseFloat(radiusInput.value) || 300;
+
+            if (marker !== null) {
+                marker.setLatLng([lat, lng]);
+            } else {
+                marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+                marker.on('dragend', function(e) {
+                    const pos = e.target.getLatLng();
+                    updateCoordinates(pos.lat, pos.lng, 'Lokasi Kampus');
+                });
+            }
+
+            if (radiusCircle !== null) {
+                radiusCircle.setLatLng([lat, lng]);
+                radiusCircle.setRadius(radius);
+            } else {
+                radiusCircle = L.circle([lat, lng], {
+                    radius: radius,
+                    color: '#52796F',
+                    fillColor: '#84A98C',
+                    fillOpacity: 0.25
+                }).addTo(map);
+            }
+
+            const title = labelText || 'Titik Lokasi Kampus';
+            marker.bindPopup(`
+                <div class="text-xs">
+                    <strong class="text-gray-900">${title}</strong>
+                    <div class="text-gray-500 mt-1 font-mono text-[11px]">
+                        Lat: ${lat.toFixed(7)}<br>
+                        Lng: ${lng.toFixed(7)}
+                    </div>
+                    <div class="text-[10px] text-emerald-600 mt-1">
+                        (Geser marker untuk menyesuaikan titik)
+                    </div>
+                </div>
+            `).openPopup();
+        }
+
+        function updateCoordinates(lat, lng, labelText = null) {
+            latitudeInput.value = parseFloat(lat).toFixed(7);
+            longitudeInput.value = parseFloat(lng).toFixed(7);
+            setMarkerAndCircle(lat, lng, labelText);
+        }
+
         if (latitudeInput.value && longitudeInput.value) {
             const lat = parseFloat(latitudeInput.value);
             const lng = parseFloat(longitudeInput.value);
-            updateMapPosition(lat, lng);
+            updateCoordinates(lat, lng, 'Titik Lokasi');
         }
 
         map.on('click', function(e) {
-            const lat = e.latlng.lat;
-            const lng = e.latlng.lng;
-
-            latitudeInput.value = lat.toFixed(7);
-            longitudeInput.value = lng.toFixed(7);
-
-            updateMapPosition(lat, lng);
+            updateCoordinates(e.latlng.lat, e.latlng.lng, 'Titik Lokasi Baru');
         });
 
         radiusInput.addEventListener('input', function() {
@@ -281,26 +391,182 @@
             }
         });
 
-        function updateMapPosition(lat, lng) {
-            const radius = parseFloat(radiusInput.value) || 300;
-
-            if (marker !== null) {
-                map.removeLayer(marker);
+        function updateFromInput() {
+            const lat = parseFloat(latitudeInput.value);
+            const lng = parseFloat(longitudeInput.value);
+            if (!isNaN(lat) && !isNaN(lng)) {
+                setMarkerAndCircle(lat, lng, 'Titik Lokasi');
+                map.setView([lat, lng], Math.max(map.getZoom(), 15));
             }
-            if (radiusCircle !== null) {
-                map.removeLayer(radiusCircle);
-            }
-
-            marker = L.marker([lat, lng]).addTo(map);
-            marker.bindPopup(`<b>Lokasi Kampus</b><br>Lat: ${lat.toFixed(7)}<br>Lng: ${lng.toFixed(7)}`).openPopup();
-
-            radiusCircle = L.circle([lat, lng], {
-                radius: radius,
-                color: '#52796F',
-                fillColor: '#84A98C',
-                fillOpacity: 0.25
-            }).addTo(map);
         }
+        latitudeInput.addEventListener('change', updateFromInput);
+        longitudeInput.addEventListener('change', updateFromInput);
+
+        // Pencarian Lokasi
+        function performSearch() {
+            const query = searchInput.value.trim();
+            if (!query) {
+                searchInput.focus();
+                return;
+            }
+
+            setLoading(true);
+            searchResultsDropdown.classList.remove('hidden');
+            searchResultsList.innerHTML = `
+                <div class="p-3 text-center text-gray-500 flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4 animate-spin text-[#84A98C]" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                    <span>Mencari lokasi "${escapeHtml(query)}"...</span>
+                </div>
+            `;
+
+            const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=6&addressdetails=1`;
+
+            fetch(url, {
+                headers: {
+                    'Accept-Language': 'id, en'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                setLoading(false);
+                if (!data || data.length === 0) {
+                    searchResultsList.innerHTML = `
+                        <div class="p-3 text-center text-gray-500">
+                            Lokasi tidak ditemukan. Coba gunakan nama tempat atau kata kunci lain.
+                        </div>
+                    `;
+                    return;
+                }
+
+                searchResultsList.innerHTML = '';
+                data.forEach(item => {
+                    const lat = parseFloat(item.lat);
+                    const lon = parseFloat(item.lon);
+                    const name = item.name || item.display_name.split(',')[0];
+                    const address = item.display_name;
+
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'p-3 hover:bg-emerald-50 cursor-pointer transition text-left';
+                    itemEl.innerHTML = `
+                        <div class="flex items-start gap-2.5">
+                            <svg class="w-4 h-4 text-[#52796F] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <div class="min-w-0 flex-1">
+                                <div class="font-semibold text-gray-900 truncate">${escapeHtml(name)}</div>
+                                <div class="text-[11px] text-gray-500 line-clamp-2 mt-0.5">${escapeHtml(address)}</div>
+                                <div class="text-[10px] text-[#52796F] font-mono mt-1 font-medium">Koordinat: ${lat.toFixed(6)}, ${lon.toFixed(6)}</div>
+                            </div>
+                        </div>
+                    `;
+
+                    itemEl.addEventListener('click', () => {
+                        updateCoordinates(lat, lon, name);
+                        map.setView([lat, lon], 17);
+                        searchInput.value = name;
+                        btnClear.classList.remove('hidden');
+                        searchResultsDropdown.classList.add('hidden');
+                    });
+
+                    searchResultsList.appendChild(itemEl);
+                });
+            })
+            .catch(err => {
+                setLoading(false);
+                searchResultsList.innerHTML = `
+                    <div class="p-3 text-center text-red-500">
+                        Terjadi kesalahan koneksi saat mencari lokasi. Silakan coba lagi.
+                    </div>
+                `;
+            });
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                iconSearch.classList.add('hidden');
+                iconLoading.classList.remove('hidden');
+                btnSearch.disabled = true;
+            } else {
+                iconSearch.classList.remove('hidden');
+                iconLoading.classList.add('hidden');
+                btnSearch.disabled = false;
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, "&amp;")
+                       .replace(/</g, "&lt;")
+                       .replace(/>/g, "&gt;")
+                       .replace(/"/g, "&quot;")
+                       .replace(/'/g, "&#039;");
+        }
+
+        btnSearch.addEventListener('click', performSearch);
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                performSearch();
+            }
+        });
+
+        searchInput.addEventListener('input', function() {
+            if (this.value.length > 0) {
+                btnClear.classList.remove('hidden');
+            } else {
+                btnClear.classList.add('hidden');
+                searchResultsDropdown.classList.add('hidden');
+            }
+        });
+
+        btnClear.addEventListener('click', function() {
+            searchInput.value = '';
+            btnClear.classList.add('hidden');
+            searchResultsDropdown.classList.add('hidden');
+            searchInput.focus();
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !searchResultsDropdown.contains(e.target) && !btnSearch.contains(e.target)) {
+                searchResultsDropdown.classList.add('hidden');
+            }
+        });
+
+        // Deteksi Lokasi Perangkat
+        btnCurrentLocation.addEventListener('click', function() {
+            if (!navigator.geolocation) {
+                alert('Browser Anda tidak mendukung deteksi lokasi (Geolocation).');
+                return;
+            }
+
+            btnCurrentLocation.classList.add('opacity-50');
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    btnCurrentLocation.classList.remove('opacity-50');
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    updateCoordinates(lat, lng, 'Lokasi Perangkat Anda');
+                    map.setView([lat, lng], 17);
+                },
+                function(error) {
+                    btnCurrentLocation.classList.remove('opacity-50');
+                    let msg = 'Gagal mendeteksi lokasi.';
+                    if (error.code === error.PERMISSION_DENIED) {
+                        msg = 'Izin akses lokasi ditolak oleh browser.';
+                    } else if (error.code === error.POSITION_UNAVAILABLE) {
+                        msg = 'Informasi lokasi tidak tersedia.';
+                    } else if (error.code === error.TIMEOUT) {
+                        msg = 'Waktu permintaan lokasi habis.';
+                    }
+                    alert(msg);
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        });
     </script>
 
 </body>

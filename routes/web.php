@@ -3,7 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SiberMapController;
-
+use App\Http\Controllers\Admin\FloorNavigationPointController;
 /*
 |--------------------------------------------------------------------------
 | Public Routes (SiberMap - Tanpa Login)
@@ -23,7 +23,10 @@ Route::get('/sibermap/preview', [SiberMapController::class, 'preview'])
 
 Route::get('/sibermap/internal-path', [SiberMapController::class, 'internalPath'])
     ->name('sibermap.internal-path');
-
+Route::get('/sibermap/indoor-path', [SiberMapController::class, 'indoorPath'])
+    ->name('sibermap.indoor-path');
+Route::get('/sibermap/multi-floor-path', [SiberMapController::class, 'multiFloorIndoorPath'])
+    ->name('sibermap.multi-floor-path');
 /*
 |--------------------------------------------------------------------------
 | Admin Routes
@@ -173,7 +176,44 @@ Route::middleware(['auth', 'admin'])
             [\App\Http\Controllers\Admin\FloorController::class, 'deletePanorama']
         )->name('floors.panorama.destroy');
 
+        Route::put(
+            '/floors/{floor}/boundary',
+            [\App\Http\Controllers\Admin\FloorController::class, 'updateBoundary']
+        )->name('floors.boundary.update');
+Route::post(
+    '/floors/{floor}/navigation-points',
+    [FloorNavigationPointController::class, 'store']
+)->name('floors.navigation-points.store');
 
+Route::post(
+    '/floors/{floor}/navigation-points/positions',
+    [FloorNavigationPointController::class, 'savePositions']
+)->name('floors.navigation-points.positions');
+
+Route::delete(
+    '/floors/{floor}/navigation-points/{floorNavigationPoint}',
+    [FloorNavigationPointController::class, 'destroy']
+)->name('floors.navigation-points.destroy');
+
+Route::match(
+    ['POST', 'PUT'],
+    '/floors/{floor}/navigation-points/{floorNavigationPoint}/panorama',
+    [FloorNavigationPointController::class, 'updatePanorama']
+)->name('floors.navigation-points.panorama.update');
+
+Route::delete(
+    '/floors/{floor}/navigation-points/{floorNavigationPoint}/panorama',
+    [FloorNavigationPointController::class, 'destroyPanorama']
+)->name('floors.navigation-points.panorama.destroy');
+Route::post(
+    '/floors/{floor}/navigation-paths',
+    [\App\Http\Controllers\Admin\FloorNavigationPathController::class, 'store']
+)->name('floors.navigation-paths.store');
+
+Route::delete(
+    '/floors/{floor}/navigation-paths/{floorNavigationPath}',
+    [\App\Http\Controllers\Admin\FloorNavigationPathController::class, 'destroy']
+)->name('floors.navigation-paths.destroy');        
         /*
         |--------------------------------------------------------------------------
         | Ruangan, Gambar & Panorama Ruangan
@@ -199,21 +239,6 @@ Route::middleware(['auth', 'admin'])
             '/room-images/{roomImage}',
             [\App\Http\Controllers\Admin\RoomImageController::class, 'destroy']
         )->name('rooms.images.destroy');
-
-        Route::get(
-            '/rooms/{room}/panoramas/create',
-            [\App\Http\Controllers\Admin\RoomPanoramaController::class, 'create']
-        )->name('rooms.panoramas.create');
-
-        Route::post(
-            '/rooms/{room}/panoramas',
-            [\App\Http\Controllers\Admin\RoomPanoramaController::class, 'store']
-        )->name('rooms.panoramas.store');
-
-        Route::delete(
-            '/room-panoramas/{roomPanorama}',
-            [\App\Http\Controllers\Admin\RoomPanoramaController::class, 'destroy']
-        )->name('rooms.panoramas.destroy');
 
         Route::post(
             '/floors/{floor}/rooms/positions',

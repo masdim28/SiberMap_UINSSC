@@ -48,15 +48,4 @@ class Room extends Model
     {
         return $this->hasMany(RoomImage::class);
     }
-
-    // --- TAMBAHKAN RELASI INI ---
-    public function panoramas(): HasMany
-    {
-        return $this->hasMany(RoomPanorama::class);
-    }
-
-    public function roomPanoramas(): HasMany
-    {
-        return $this->hasMany(RoomPanorama::class);
-    }
 }

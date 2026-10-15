@@ -232,7 +232,6 @@ class BuildingController extends Controller
         $building->load([
             'location',
             'floors.rooms.images',
-            'floors.rooms.panoramas',
         ]);
 
         return view(
@@ -415,7 +414,6 @@ class BuildingController extends Controller
         // Load semua data yang akan ikut terhapus
         $building->load([
             'floors.rooms.images',
-            'floors.rooms.panoramas',
         ]);
 
         // =========================================
@@ -459,22 +457,6 @@ class BuildingController extends Controller
 
                         if (file_exists($imagePath)) {
                             unlink($imagePath);
-                        }
-                    }
-                }
-
-                // -------------------------
-                // Panorama ruangan
-                // -------------------------
-                foreach ($room->panoramas as $panorama) {
-
-                    if ($panorama->panorama) {
-                        $panoramaPath = storage_path(
-                            'app/public/' . $panorama->panorama
-                        );
-
-                        if (file_exists($panoramaPath)) {
-                            unlink($panoramaPath);
                         }
                     }
                 }
@@ -536,6 +518,11 @@ class BuildingController extends Controller
                 'min:50',
             ],
 
+            'buildings.*.rotation' => [
+                'nullable',
+                'numeric',
+            ],
+
         ]);
 
 
@@ -573,6 +560,9 @@ class BuildingController extends Controller
 
                 'height' =>
                     $data['height'],
+
+                'rotation' =>
+                    $data['rotation'] ?? 0,
 
             ]);
 

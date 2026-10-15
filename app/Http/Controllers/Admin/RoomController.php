@@ -139,7 +139,6 @@ class RoomController extends Controller
         $room->load([
             'floor.building.location',
             'images',
-            'panoramas',
         ]);
 
         return view(
@@ -188,10 +187,9 @@ class RoomController extends Controller
 {
     $floorId = $room->floor_id;
 
-    // Ambil semua foto dan panorama ruangan
+    // Ambil semua foto ruangan
     $room->load([
         'images',
-        'panoramas',
     ]);
 
     // =========================================
@@ -212,30 +210,12 @@ class RoomController extends Controller
     }
 
     // =========================================
-    // Hapus semua panorama ruangan dari storage
-    // =========================================
-    foreach ($room->panoramas as $panorama) {
-
-        if ($panorama->panorama) {
-
-            $panoramaPath = storage_path(
-                'app/public/' . $panorama->panorama
-            );
-
-            if (file_exists($panoramaPath)) {
-                unlink($panoramaPath);
-            }
-        }
-    }
-
-    // =========================================
     // Hapus data ruangan
     // =========================================
     // Karena foreign key room_id menggunakan
     // cascadeOnDelete(), data:
     //
     // room_images
-    // room_panoramas
     //
     // akan ikut terhapus dari database.
     $room->delete();

@@ -164,7 +164,97 @@
                                     @enderror
                                 </div>
                             </div>
+                            {{-- UKURAN REFERENSI LANTAI --}}
+<div class="mt-1">
+    <div class="mb-2">
+        <label class="block text-xs font-semibold text-gray-700">
+            Ukuran Referensi Lantai
+            <span class="text-gray-400 font-normal">(opsional)</span>
+        </label>
 
+        <p class="mt-1 text-[11px] text-gray-400 leading-relaxed">
+            Digunakan sebagai acuan skala untuk menghitung jarak jalur navigasi
+            pada denah dalam satuan meter.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        {{-- LEBAR --}}
+        <div>
+            <label for="real_width_m"
+                   class="block text-xs font-semibold text-gray-700 mb-1.5">
+                Lebar / Panjang Horizontal
+            </label>
+
+            <div class="relative">
+                <input type="number"
+                       name="real_width_m"
+                       id="real_width_m"
+                       value="{{ old('real_width_m', $floor->real_width_m) }}"
+                       min="0.01"
+                       max="10000"
+                       step="0.01"
+                       placeholder="Contoh: 30"
+                       class="w-full pr-14 text-xs sm:text-sm rounded-xl border-gray-300 focus:border-[#84A98C] focus:ring-[#84A98C] transition">
+
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">
+                    meter
+                </span>
+            </div>
+
+            @error('real_width_m')
+                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- TINGGI --}}
+        <div>
+            <label for="real_height_m"
+                   class="block text-xs font-semibold text-gray-700 mb-1.5">
+                Tinggi / Panjang Vertikal
+            </label>
+
+            <div class="relative">
+                <input type="number"
+                       name="real_height_m"
+                       id="real_height_m"
+                       value="{{ old('real_height_m', $floor->real_height_m) }}"
+                       min="0.01"
+                       max="10000"
+                       step="0.01"
+                       placeholder="Contoh: 20"
+                       class="w-full pr-14 text-xs sm:text-sm rounded-xl border-gray-300 focus:border-[#84A98C] focus:ring-[#84A98C] transition">
+
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">
+                    meter
+                </span>
+            </div>
+
+            @error('real_height_m')
+                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+    </div>
+</div>
+                            <div class="mt-2 p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div>
+                                        <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5 mb-1">
+                                            <span>📐</span>
+                                            <span>Batas Bentuk Denah Lantai (Floor Outline / Contour)</span>
+                                        </div>
+                                        <p class="text-[11px] text-amber-800 leading-relaxed">
+                                            Bentuk garis batas denah lantai dapat disesuaikan dengan lekukan denah asli (Persegi, Bentuk L, Bentuk U, atau kustom titik sudut) langsung pada kanvas denah.
+                                        </p>
+                                    </div>
+                                    <a href="{{ route('floors.show', $floor) }}"
+                                       class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs transition">
+                                        <span>Buka Editor Denah</span> ➔
+                                    </a>
+                                </div>
+                            </div>
                             <hr class="border-gray-100 my-2">
 
                             {{-- PANORAMA 360° LANTAI --}}

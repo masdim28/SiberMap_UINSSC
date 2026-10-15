@@ -18,6 +18,7 @@ class CampusArea extends Model
         'position_y',
         'width',
         'height',
+        'rotation',
         'description',
         'status',
     ];
@@ -27,6 +28,7 @@ class CampusArea extends Model
         'position_y' => 'float',
         'width' => 'float',
         'height' => 'float',
+        'rotation' => 'float',
         'status' => 'boolean',
     ];
 

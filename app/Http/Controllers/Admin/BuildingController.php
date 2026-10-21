@@ -22,20 +22,19 @@ class BuildingController extends Controller
             if ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('code', 'like', "%{$search}%")
-                      ->orWhere('description', 'like', "%{$search}%");
+                        ->orWhere('code', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
                 });
             }
             $query->orderBy('name');
         }])
-        ->orderBy('name')
-        ->get();
+            ->orderBy('name')
+            ->get();
 
         $totalBuildings = Building::count();
 
         return view('admin.buildings.index', compact('locations', 'search', 'totalBuildings'));
     }
-
 
     /**
      * Form tambah gedung.
@@ -64,7 +63,6 @@ class BuildingController extends Controller
             )
         );
     }
-
 
     /**
      * Simpan gedung baru.
@@ -152,7 +150,6 @@ class BuildingController extends Controller
 
         ]);
 
-
         /*
         |--------------------------------------------------------------------------
         | Default posisi dan ukuran
@@ -174,7 +171,6 @@ class BuildingController extends Controller
         $validated['status'] =
             $request->boolean('status', true);
 
-
         /*
         |--------------------------------------------------------------------------
         | Upload foto gedung
@@ -189,7 +185,6 @@ class BuildingController extends Controller
                     ->store('buildings', 'public');
 
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -206,11 +201,9 @@ class BuildingController extends Controller
 
         }
 
-
         $building = Building::create(
             $validated
         );
-
 
         return redirect()
             ->route(
@@ -222,7 +215,6 @@ class BuildingController extends Controller
                 'Gedung berhasil ditambahkan.'
             );
     }
-
 
     /**
      * Detail gedung.
@@ -239,7 +231,6 @@ class BuildingController extends Controller
             compact('building')
         );
     }
-
 
     /**
      * Form edit gedung.
@@ -258,7 +249,6 @@ class BuildingController extends Controller
             )
         );
     }
-
 
     /**
      * Update gedung.
@@ -325,10 +315,8 @@ class BuildingController extends Controller
 
         ]);
 
-
         $validated['status'] =
             $request->boolean('status', true);
-
 
         /*
         |--------------------------------------------------------------------------
@@ -349,13 +337,11 @@ class BuildingController extends Controller
 
             }
 
-
             $validated['image'] =
                 $request
                     ->file('image')
                     ->store('buildings', 'public');
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -376,7 +362,6 @@ class BuildingController extends Controller
 
             }
 
-
             $validated['panorama'] =
                 $request
                     ->file('panorama')
@@ -386,11 +371,9 @@ class BuildingController extends Controller
                     );
         }
 
-
         $building->update(
             $validated
         );
-
 
         return redirect()
             ->route(
@@ -402,7 +385,6 @@ class BuildingController extends Controller
                 'Data gedung berhasil diperbarui.'
             );
     }
-
 
     /**
      * Hapus gedung.
@@ -420,7 +402,7 @@ class BuildingController extends Controller
         // 1. Hapus foto gedung
         // =========================================
         if ($building->image) {
-            $imagePath = storage_path('app/public/' . $building->image);
+            $imagePath = storage_path('app/public/'.$building->image);
 
             if (file_exists($imagePath)) {
                 unlink($imagePath);
@@ -431,7 +413,7 @@ class BuildingController extends Controller
         // 2. Hapus panorama gedung
         // =========================================
         if ($building->panorama) {
-            $panoramaPath = storage_path('app/public/' . $building->panorama);
+            $panoramaPath = storage_path('app/public/'.$building->panorama);
 
             if (file_exists($panoramaPath)) {
                 unlink($panoramaPath);
@@ -452,7 +434,7 @@ class BuildingController extends Controller
 
                     if ($image->image) {
                         $imagePath = storage_path(
-                            'app/public/' . $image->image
+                            'app/public/'.$image->image
                         );
 
                         if (file_exists($imagePath)) {
@@ -525,56 +507,45 @@ class BuildingController extends Controller
 
         ]);
 
-
         foreach (
-            $validated['buildings']
-            as $data
+            $validated['buildings'] as $data
         ) {
 
             $building = Building::where(
                 'id',
                 $data['id']
             )
-            ->where(
-                'location_id',
-                $location->id
-            )
-            ->first();
+                ->where(
+                    'location_id',
+                    $location->id
+                )
+                ->first();
 
-
-            if (!$building) {
+            if (! $building) {
                 continue;
             }
 
-
             $building->update([
 
-                'position_x' =>
-                    $data['position_x'],
+                'position_x' => $data['position_x'],
 
-                'position_y' =>
-                    $data['position_y'],
+                'position_y' => $data['position_y'],
 
-                'width' =>
-                    $data['width'],
+                'width' => $data['width'],
 
-                'height' =>
-                    $data['height'],
+                'height' => $data['height'],
 
-                'rotation' =>
-                    $data['rotation'] ?? 0,
+                'rotation' => $data['rotation'] ?? 0,
 
             ]);
 
         }
 
-
         return response()->json([
 
             'success' => true,
 
-            'message' =>
-                'Posisi denah gedung berhasil disimpan.',
+            'message' => 'Posisi denah gedung berhasil disimpan.',
 
         ]);
     }
@@ -587,7 +558,7 @@ class BuildingController extends Controller
         if ($building->panorama) {
 
             $panoramaPath = storage_path(
-                'app/public/' . $building->panorama
+                'app/public/'.$building->panorama
             );
 
             if (file_exists($panoramaPath)) {

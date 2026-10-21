@@ -10,23 +10,23 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('locations', function (Blueprint $table) {
-        $table->id();
+    {
+        Schema::create('locations', function (Blueprint $table) {
+            $table->id();
 
-        $table->string('name');
-        $table->text('description')->nullable();
+            $table->string('name');
+            $table->text('description')->nullable();
 
-        $table->decimal('latitude', 10, 7);
-        $table->decimal('longitude', 10, 7);
+            $table->decimal('latitude', 10, 7);
+            $table->decimal('longitude', 10, 7);
 
-        $table->unsignedInteger('radius')->default(300);
+            $table->unsignedInteger('radius')->default(300);
 
-        $table->boolean('status')->default(true);
+            $table->boolean('status')->default(true);
 
-        $table->timestamps();
-    });
-}
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Location;
 use App\Models\Building;
-use App\Models\Room;
-use App\Models\NavigationPoint;
-use App\Models\NavigationPath;
-use App\Models\FloorNavigationPoint;
+use App\Models\CampusArea;
 use App\Models\FloorNavigationPath;
+use App\Models\FloorNavigationPoint;
+use App\Models\Location;
+use App\Models\NavigationPath;
+use App\Models\NavigationPoint;
+use App\Models\Room;
 use Illuminate\Http\Request;
 
 class SiberMapController extends Controller
@@ -36,7 +37,7 @@ class SiberMapController extends Controller
                                     'floorNavigationPoints.outdoorPoint',
                                     'floorNavigationPaths',
                                 ]);
-                            }
+                            },
                         ]);
                 },
                 'campusAreas',
@@ -62,7 +63,7 @@ class SiberMapController extends Controller
 
         if ($keyword === '') {
             return response()->json([
-                'data' => []
+                'data' => [],
             ]);
         }
 
@@ -126,7 +127,7 @@ class SiberMapController extends Controller
         }
 
         return response()->json([
-            'data' => $results
+            'data' => $results,
         ]);
     }
 
@@ -138,15 +139,15 @@ class SiberMapController extends Controller
         $type = $request->input('type');
         $id = $request->input('id');
 
-        if (!in_array($type, ['building', 'room'])) {
+        if (! in_array($type, ['building', 'room'])) {
             return response()->json([
-                'message' => 'Target preview tidak valid.'
+                'message' => 'Target preview tidak valid.',
             ], 422);
         }
 
-        if (!$id) {
+        if (! $id) {
             return response()->json([
-                'message' => 'Target preview tidak ditemukan.'
+                'message' => 'Target preview tidak ditemukan.',
             ], 422);
         }
 
@@ -158,14 +159,14 @@ class SiberMapController extends Controller
         if ($type === 'building') {
             $building = Building::with([
                 'location',
-                'floors.rooms'
+                'floors.rooms',
             ])
                 ->where('status', true)
                 ->find($id);
 
-            if (!$building) {
+            if (! $building) {
                 return response()->json([
-                    'message' => 'Gedung tidak ditemukan.'
+                    'message' => 'Gedung tidak ditemukan.',
                 ], 404);
             }
 
@@ -186,7 +187,7 @@ class SiberMapController extends Controller
                     'width' => (float) $building->width,
                     'height' => (float) $building->height,
                     'image' => $building->image
-                        ? asset('storage/' . $building->image)
+                        ? asset('storage/'.$building->image)
                         : null,
                 ],
 
@@ -220,14 +221,14 @@ class SiberMapController extends Controller
             'floor.building.location',
             'floor.rooms',
             'roomImages',
-            'images'     // Dukung jika nama relasi di model bernama images
+            'images',     // Dukung jika nama relasi di model bernama images
         ])
             ->where('status', true)
             ->find($id);
 
-        if (!$room) {
+        if (! $room) {
             return response()->json([
-                'message' => 'Ruangan tidak ditemukan.'
+                'message' => 'Ruangan tidak ditemukan.',
             ], 404);
         }
 
@@ -235,9 +236,9 @@ class SiberMapController extends Controller
         $building = $floor?->building;
         $location = $building?->location;
 
-        if (!$floor || !$building || !$location) {
+        if (! $floor || ! $building || ! $location) {
             return response()->json([
-                'message' => 'Data lokasi ruangan belum lengkap.'
+                'message' => 'Data lokasi ruangan belum lengkap.',
             ], 422);
         }
 
@@ -308,15 +309,15 @@ class SiberMapController extends Controller
         $type = $request->input('type');
         $id = $request->input('id');
 
-        if (!in_array($type, ['building', 'room'])) {
+        if (! in_array($type, ['building', 'room'])) {
             return response()->json([
-                'message' => 'Target navigasi tidak valid.'
+                'message' => 'Target navigasi tidak valid.',
             ], 422);
         }
 
-        if (!$id) {
+        if (! $id) {
             return response()->json([
-                'message' => 'Target navigasi tidak ditemukan.'
+                'message' => 'Target navigasi tidak ditemukan.',
             ], 422);
         }
 
@@ -325,9 +326,9 @@ class SiberMapController extends Controller
                 ->where('status', true)
                 ->find($id);
 
-            if (!$building) {
+            if (! $building) {
                 return response()->json([
-                    'message' => 'Gedung tidak ditemukan.'
+                    'message' => 'Gedung tidak ditemukan.',
                 ], 404);
             }
 
@@ -356,14 +357,14 @@ class SiberMapController extends Controller
         }
 
         $room = Room::with([
-            'floor.building.location'
+            'floor.building.location',
         ])
             ->where('status', true)
             ->find($id);
 
-        if (!$room) {
+        if (! $room) {
             return response()->json([
-                'message' => 'Ruangan tidak ditemukan.'
+                'message' => 'Ruangan tidak ditemukan.',
             ], 404);
         }
 
@@ -371,9 +372,9 @@ class SiberMapController extends Controller
         $building = $floor?->building;
         $location = $building?->location;
 
-        if (!$floor || !$building || !$location) {
+        if (! $floor || ! $building || ! $location) {
             return response()->json([
-                'message' => 'Data lokasi ruangan belum lengkap.'
+                'message' => 'Data lokasi ruangan belum lengkap.',
             ], 422);
         }
 
@@ -479,33 +480,32 @@ class SiberMapController extends Controller
         $startType = $validated['start_type'];
         $targetType = $validated['target_type'] ?? 'building';
 
-        $startBuildingId = !empty($validated['start_building_id'])
+        $startBuildingId = ! empty($validated['start_building_id'])
             ? (int) $validated['start_building_id']
             : null;
 
-        $startCampusAreaId = !empty($validated['start_campus_area_id'])
+        $startCampusAreaId = ! empty($validated['start_campus_area_id'])
             ? (int) $validated['start_campus_area_id']
             : null;
 
-        $startNavigationPointId = !empty($validated['start_navigation_point_id'])
+        $startNavigationPointId = ! empty($validated['start_navigation_point_id'])
             ? (int) $validated['start_navigation_point_id']
             : null;
 
-        $targetBuildingId = !empty($validated['target_building_id'])
+        $targetBuildingId = ! empty($validated['target_building_id'])
             ? (int) $validated['target_building_id']
             : null;
 
-        $targetNavigationPointId = !empty($validated['target_navigation_point_id'])
+        $targetNavigationPointId = ! empty($validated['target_navigation_point_id'])
             ? (int) $validated['target_navigation_point_id']
             : null;
 
-        if ($targetType === 'building' && !$targetBuildingId) {
+        if ($targetType === 'building' && ! $targetBuildingId) {
             return response()->json([
                 'success' => false,
                 'message' => 'Gedung tujuan belum dipilih.',
             ], 422);
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -521,34 +521,30 @@ class SiberMapController extends Controller
                     ->where('location_id', $locationId)
                     ->exists();
 
-            if (!$buildingExists) {
+            if (! $buildingExists) {
                 return response()->json([
                     'success' => false,
-                    'message' =>
-                        'Gedung awal tidak berada pada lokasi kampus yang dipilih.',
+                    'message' => 'Gedung awal tidak berada pada lokasi kampus yang dipilih.',
                 ], 422);
             }
         }
 
-
         if ($startCampusAreaId) {
 
             $areaExists =
-                \App\Models\CampusArea::query()
+                CampusArea::query()
                     ->where('id', $startCampusAreaId)
                     ->where('location_id', $locationId)
                     ->where('status', true)
                     ->exists();
 
-            if (!$areaExists) {
+            if (! $areaExists) {
                 return response()->json([
                     'success' => false,
-                    'message' =>
-                        'Area kampus awal tidak valid.',
+                    'message' => 'Area kampus awal tidak valid.',
                 ], 422);
             }
         }
-
 
         if ($startNavigationPointId) {
 
@@ -559,15 +555,13 @@ class SiberMapController extends Controller
                     ->where('status', true)
                     ->exists();
 
-            if (!$pointExists) {
+            if (! $pointExists) {
                 return response()->json([
                     'success' => false,
-                    'message' =>
-                        'Titik navigasi awal tidak valid.',
+                    'message' => 'Titik navigasi awal tidak valid.',
                 ], 422);
             }
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -583,15 +577,13 @@ class SiberMapController extends Controller
                     ->where('status', true)
                     ->first();
 
-            if (!$targetBuilding) {
+            if (! $targetBuilding) {
                 return response()->json([
                     'success' => false,
-                    'message' =>
-                        'Gedung tujuan tidak berada pada lokasi kampus yang dipilih.',
+                    'message' => 'Gedung tujuan tidak berada pada lokasi kampus yang dipilih.',
                 ], 422);
             }
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -605,16 +597,13 @@ class SiberMapController extends Controller
                 ->where('status', true)
                 ->get();
 
-
         if ($points->isEmpty()) {
 
             return response()->json([
                 'success' => false,
-                'message' =>
-                    'Belum ada titik navigasi pada kampus ini.',
+                'message' => 'Belum ada titik navigasi pada kampus ini.',
             ], 422);
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -628,16 +617,13 @@ class SiberMapController extends Controller
                 ->where('status', true)
                 ->get();
 
-
         if ($paths->isEmpty()) {
 
             return response()->json([
                 'success' => false,
-                'message' =>
-                    'Belum ada jalur navigasi pada kampus ini.',
+                'message' => 'Belum ada jalur navigasi pada kampus ini.',
             ], 422);
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -647,7 +633,6 @@ class SiberMapController extends Controller
 
         $startPoints = collect();
 
-
         /*
         |--------------------------------------------------------------------------
         | 1. START DARI GEDUNG
@@ -656,15 +641,13 @@ class SiberMapController extends Controller
 
         if ($startType === 'building') {
 
-            if (!$startBuildingId) {
+            if (! $startBuildingId) {
 
                 return response()->json([
                     'success' => false,
-                    'message' =>
-                        'Gedung awal belum dipilih.',
+                    'message' => 'Gedung awal belum dipilih.',
                 ], 422);
             }
-
 
             $startPoints =
                 $points
@@ -678,17 +661,41 @@ class SiberMapController extends Controller
                     )
                     ->values();
 
+            if ($startPoints->isEmpty()) {
+                $startBuildingObj = Building::query()
+                    ->where('id', $startBuildingId)
+                    ->where('location_id', $locationId)
+                    ->first();
+
+                if ($startBuildingObj && $startBuildingObj->position_x !== null && $startBuildingObj->position_y !== null) {
+                    $bX = (float) $startBuildingObj->position_x + ((float) ($startBuildingObj->width ?? 0) / 2);
+                    $bY = (float) $startBuildingObj->position_y + ((float) ($startBuildingObj->height ?? 0) / 2);
+
+                    $nearestPoint = null;
+                    $nearestDist = INF;
+                    foreach ($points as $p) {
+                        $dx = (float) $p->position_x - $bX;
+                        $dy = (float) $p->position_y - $bY;
+                        $dist = sqrt(($dx * $dx) + ($dy * $dy));
+                        if ($dist < $nearestDist) {
+                            $nearestDist = $dist;
+                            $nearestPoint = $p;
+                        }
+                    }
+
+                    if ($nearestPoint) {
+                        $startPoints = collect([$nearestPoint]);
+                    }
+                }
+            }
 
             if ($startPoints->isEmpty()) {
-
                 return response()->json([
                     'success' => false,
-                    'message' =>
-                        'Gedung awal belum memiliki titik Pintu Masuk Gedung.',
+                    'message' => 'Gedung awal belum memiliki titik Pintu Masuk Gedung atau titik navigasi terdekat.',
                 ], 422);
             }
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -696,15 +703,13 @@ class SiberMapController extends Controller
         |--------------------------------------------------------------------------
         */ elseif ($startType === 'navigation_point') {
 
-            if (!$startNavigationPointId) {
+            if (! $startNavigationPointId) {
 
                 return response()->json([
                     'success' => false,
-                    'message' =>
-                        'Titik navigasi awal belum dipilih.',
+                    'message' => 'Titik navigasi awal belum dipilih.',
                 ], 422);
             }
-
 
             $selectedPoint =
                 $points->firstWhere(
@@ -712,23 +717,19 @@ class SiberMapController extends Controller
                     $startNavigationPointId
                 );
 
-
-            if (!$selectedPoint) {
+            if (! $selectedPoint) {
 
                 return response()->json([
                     'success' => false,
-                    'message' =>
-                        'Titik navigasi awal tidak ditemukan.',
+                    'message' => 'Titik navigasi awal tidak ditemukan.',
                 ], 422);
             }
 
-
             $startPoints =
                 collect([
-                    $selectedPoint
+                    $selectedPoint,
                 ]);
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -741,43 +742,36 @@ class SiberMapController extends Controller
         |
         */ elseif ($startType === 'area') {
 
-            if (!$startCampusAreaId) {
+            if (! $startCampusAreaId) {
 
                 return response()->json([
                     'success' => false,
-                    'message' =>
-                        'Area kampus awal belum dipilih.',
+                    'message' => 'Area kampus awal belum dipilih.',
                 ], 422);
             }
 
-
             $campusArea =
-                \App\Models\CampusArea::query()
+                CampusArea::query()
                     ->where('id', $startCampusAreaId)
                     ->where('location_id', $locationId)
                     ->where('status', true)
                     ->first();
 
-
-            if (!$campusArea) {
+            if (! $campusArea) {
 
                 return response()->json([
                     'success' => false,
-                    'message' =>
-                        'Area kampus tidak ditemukan.',
+                    'message' => 'Area kampus tidak ditemukan.',
                 ], 422);
             }
-
 
             $areaX =
                 (float) $campusArea->position_x +
                 ((float) $campusArea->width / 2);
 
-
             $areaY =
                 (float) $campusArea->position_y +
                 ((float) $campusArea->height / 2);
-
 
             /*
             |--------------------------------------------------------------------------
@@ -789,7 +783,6 @@ class SiberMapController extends Controller
 
             $nearestDistance = INF;
 
-
             foreach ($points as $point) {
 
                 $pointX =
@@ -797,7 +790,6 @@ class SiberMapController extends Controller
 
                 $pointY =
                     (float) $point->position_y;
-
 
                 $dx =
                     $pointX -
@@ -807,13 +799,11 @@ class SiberMapController extends Controller
                     $pointY -
                     $areaY;
 
-
                 $distance =
                     sqrt(
                         ($dx * $dx) +
                         ($dy * $dy)
                     );
-
 
                 if ($distance < $nearestDistance) {
 
@@ -825,23 +815,19 @@ class SiberMapController extends Controller
                 }
             }
 
-
-            if (!$nearestPoint) {
+            if (! $nearestPoint) {
 
                 return response()->json([
                     'success' => false,
-                    'message' =>
-                        'Tidak ditemukan titik navigasi terdekat dari area tersebut.',
+                    'message' => 'Tidak ditemukan titik navigasi terdekat dari area tersebut.',
                 ], 422);
             }
 
-
             $startPoints =
                 collect([
-                    $nearestPoint
+                    $nearestPoint,
                 ]);
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -890,15 +876,36 @@ class SiberMapController extends Controller
                     )
                     ->values();
 
+            if ($targetPoints->isEmpty() && isset($targetBuilding) && $targetBuilding) {
+                if ($targetBuilding->position_x !== null && $targetBuilding->position_y !== null) {
+                    $tX = (float) $targetBuilding->position_x + ((float) ($targetBuilding->width ?? 0) / 2);
+                    $tY = (float) $targetBuilding->position_y + ((float) ($targetBuilding->height ?? 0) / 2);
+
+                    $nearestPoint = null;
+                    $nearestDist = INF;
+                    foreach ($points as $p) {
+                        $dx = (float) $p->position_x - $tX;
+                        $dy = (float) $p->position_y - $tY;
+                        $dist = sqrt(($dx * $dx) + ($dy * $dy));
+                        if ($dist < $nearestDist) {
+                            $nearestDist = $dist;
+                            $nearestPoint = $p;
+                        }
+                    }
+
+                    if ($nearestPoint) {
+                        $targetPoints = collect([$nearestPoint]);
+                    }
+                }
+            }
+
             if ($targetPoints->isEmpty()) {
                 return response()->json([
                     'success' => false,
-                    'message' =>
-                        'Gedung tujuan belum memiliki titik Pintu Masuk Gedung.',
+                    'message' => 'Gedung tujuan belum memiliki titik Pintu Masuk Gedung atau titik navigasi terdekat.',
                 ], 422);
             }
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -910,7 +917,7 @@ class SiberMapController extends Controller
             $startBuildingFromPoint =
                 $startPoints
                     ->first()
-                        ?->building_id;
+                    ?->building_id;
 
             if (
                 $startBuildingFromPoint &&
@@ -920,14 +927,12 @@ class SiberMapController extends Controller
                 return response()->json([
                     'success' => true,
                     'same_building' => true,
-                    'message' =>
-                        'Posisi awal dan tujuan berada di gedung yang sama.',
+                    'message' => 'Posisi awal dan tujuan berada di gedung yang sama.',
                     'path' => [],
                     'total_distance' => 0,
                 ]);
             }
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -937,12 +942,10 @@ class SiberMapController extends Controller
 
         $graph = [];
 
-
         foreach ($points as $point) {
 
             $graph[$point->id] = [];
         }
-
 
         foreach ($paths as $path) {
 
@@ -961,37 +964,29 @@ class SiberMapController extends Controller
                 continue;
             }
 
-
             $distance =
                 (float) $path->distance;
-
 
             /*
             | A → B
             */
 
             $graph[$path->from_point_id][] = [
-                'point_id' =>
-                    $path->to_point_id,
+                'point_id' => $path->to_point_id,
 
-                'distance' =>
-                    $distance,
+                'distance' => $distance,
             ];
-
 
             /*
             | B → A
             */
 
             $graph[$path->to_point_id][] = [
-                'point_id' =>
-                    $path->from_point_id,
+                'point_id' => $path->from_point_id,
 
-                'distance' =>
-                    $distance,
+                'distance' => $distance,
             ];
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -1000,7 +995,6 @@ class SiberMapController extends Controller
         */
 
         $bestResult = null;
-
 
         foreach ($startPoints as $startPoint) {
 
@@ -1013,11 +1007,9 @@ class SiberMapController extends Controller
                         (int) $targetPoint->id
                     );
 
-
-                if (!$result) {
+                if (! $result) {
                     continue;
                 }
-
 
                 if (
                     $bestResult === null ||
@@ -1031,22 +1023,19 @@ class SiberMapController extends Controller
             }
         }
 
-
         /*
         |--------------------------------------------------------------------------
         | TIDAK ADA JALUR
         |--------------------------------------------------------------------------
         */
 
-        if (!$bestResult) {
+        if (! $bestResult) {
 
             return response()->json([
                 'success' => false,
-                'message' =>
-                    'Tidak ditemukan jalur navigasi dari posisi awal menuju gedung tujuan.',
+                'message' => 'Tidak ditemukan jalur navigasi dari posisi awal menuju gedung tujuan.',
             ], 422);
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -1063,7 +1052,7 @@ class SiberMapController extends Controller
             $pointId = $pathIds[$i];
             $point = $points->firstWhere('id', $pointId);
 
-            if (!$point) {
+            if (! $point) {
                 continue;
             }
 
@@ -1082,7 +1071,7 @@ class SiberMapController extends Controller
                     'from_id' => $point->id,
                     'from_name' => $point->name,
                     'to_id' => $nextId,
-                    'to_name' => $nextPoint ? $nextPoint->name : 'Titik ' . $nextId,
+                    'to_name' => $nextPoint ? $nextPoint->name : 'Titik '.$nextId,
                     'distance' => round($segmentDist, 2),
                 ];
             }
@@ -1099,7 +1088,7 @@ class SiberMapController extends Controller
                 'segment_distance' => round($segmentDist, 2),
                 'accumulated_distance' => round($accumulated, 2),
                 'panorama' => $point->panorama
-                    ? asset('storage/' . $point->panorama)
+                    ? asset('storage/'.$point->panorama)
                     : null,
             ];
 
@@ -1124,17 +1113,19 @@ class SiberMapController extends Controller
                     'building_id' => $startPoints->first()->building_id,
                 ]
                 : null,
-            'target_building' => [
-                'id' => $targetBuilding->id,
-                'name' => $targetBuilding->name,
-            ],
+            'target_building' => ($targetType === 'building' && isset($targetBuilding) && $targetBuilding)
+                ? [
+                    'id' => $targetBuilding->id,
+                    'name' => $targetBuilding->name,
+                ]
+                : null,
             'total_distance' => round($bestResult['distance'], 2),
             'segments' => $segments,
             'path' => $pathPoints,
-            'target_entrance_point' => !empty($pathPoints) ? end($pathPoints) : null,
-            'target_entrance_point_id' => !empty($pathPoints) ? end($pathPoints)['id'] : null,
-            'start_entrance_point' => !empty($pathPoints) ? $pathPoints[0] : null,
-            'start_entrance_point_id' => !empty($pathPoints) ? $pathPoints[0]['id'] : null,
+            'target_entrance_point' => ! empty($pathPoints) ? end($pathPoints) : null,
+            'target_entrance_point_id' => ! empty($pathPoints) ? end($pathPoints)['id'] : null,
+            'start_entrance_point' => ! empty($pathPoints) ? $pathPoints[0] : null,
+            'start_entrance_point_id' => ! empty($pathPoints) ? $pathPoints[0]['id'] : null,
         ]);
     }
 
@@ -1214,7 +1205,7 @@ class SiberMapController extends Controller
             $startPointId
         );
 
-        if (!$startPoint) {
+        if (! $startPoint) {
             return response()->json([
                 'success' => false,
                 'message' => 'Titik awal tidak ditemukan pada lantai ini.',
@@ -1232,7 +1223,7 @@ class SiberMapController extends Controller
             $targetPointId
         );
 
-        if (!$targetPoint) {
+        if (! $targetPoint) {
             return response()->json([
                 'success' => false,
                 'message' => 'Titik tujuan tidak ditemukan pada lantai ini.',
@@ -1313,11 +1304,10 @@ class SiberMapController extends Controller
             $targetPointId
         );
 
-        if (!$result) {
+        if (! $result) {
             return response()->json([
                 'success' => false,
-                'message' =>
-                    'Tidak ditemukan jalur indoor dari titik awal menuju titik tujuan.',
+                'message' => 'Tidak ditemukan jalur indoor dari titik awal menuju titik tujuan.',
             ], 422);
         }
 
@@ -1335,7 +1325,7 @@ class SiberMapController extends Controller
                     $pointId
                 );
 
-                if (!$point) {
+                if (! $point) {
                     return null;
                 }
 
@@ -1367,8 +1357,7 @@ class SiberMapController extends Controller
         return response()->json([
             'success' => true,
 
-            'message' =>
-                'Jalur navigasi indoor berhasil ditemukan.',
+            'message' => 'Jalur navigasi indoor berhasil ditemukan.',
 
             'floor_id' => $floorId,
 
@@ -1390,7 +1379,7 @@ class SiberMapController extends Controller
             ),
 
             'path' => $pathPoints,
-            'all_points' => $floor->floorNavigationPoints,
+            'all_points' => $points,
         ]);
     }
 
@@ -1400,7 +1389,7 @@ class SiberMapController extends Controller
      * 1. Masuk gedung dari lantai dasar menuju ruangan tujuan di lantai atas.
      * 2. Navigasi antar lantai dalam gedung yang sama.
      * 3. Navigasi keluar gedung (dari lantai ruangan menuju pintu keluar gedung).
-     * 
+     *
      * Memeriksa apakah tangga dari lantai 2 ke 3 posisinya sama (langsung naik)
      * atau berbeda (tampilkan denah lorong yang menghubungkan antar tangga).
      */
@@ -1408,18 +1397,20 @@ class SiberMapController extends Controller
     {
         $validated = $request->validate([
             'building_id' => ['required', 'integer', 'exists:buildings,id'],
-            'start_floor_id' => ['nullable', 'integer', 'exists:floors,id'],
-            'start_room_id' => ['nullable', 'integer', 'exists:rooms,id'],
-            'start_point_id' => ['nullable', 'integer', 'exists:floor_navigation_points,id'],
-            'target_floor_id' => ['nullable', 'integer', 'exists:floors,id'],
-            'target_room_id' => ['nullable', 'integer', 'exists:rooms,id'],
-            'target_point_id' => ['nullable', 'integer', 'exists:floor_navigation_points,id'],
+            'start_floor_id' => ['nullable', 'integer'],
+            'start_room_id' => ['nullable', 'integer'],
+            'start_point_id' => ['nullable', 'integer'],
+            'target_floor_id' => ['nullable', 'integer'],
+            'target_room_id' => ['nullable', 'integer'],
+            'target_point_id' => ['nullable', 'integer'],
             'outdoor_point_id' => ['nullable', 'integer'],
             'mode' => ['nullable', 'in:to_room,to_exit,auto'],
+            'preference' => ['nullable', 'in:lift,stair'],
         ]);
 
         $buildingId = (int) $validated['building_id'];
         $mode = $validated['mode'] ?? 'auto';
+        $preference = $validated['preference'] ?? 'lift';
 
         $building = Building::with([
             'location',
@@ -1435,10 +1426,10 @@ class SiberMapController extends Controller
                         $pathQuery->where('status', true)->whereNotNull('distance');
                     },
                 ]);
-            }
+            },
         ])->find($buildingId);
 
-        if (!$building || $building->floors->isEmpty()) {
+        if (! $building || $building->floors->isEmpty()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Gedung tidak memiliki data denah lantai.',
@@ -1448,26 +1439,29 @@ class SiberMapController extends Controller
         $allFloors = $building->floors->sortBy('floor_number')->values();
 
         // 1. Tentukan Start Floor & Target Floor
-        $startFloorId = !empty($validated['start_floor_id']) ? (int) $validated['start_floor_id'] : null;
-        $startRoomId = !empty($validated['start_room_id']) ? (int) $validated['start_room_id'] : null;
-        $startPointId = !empty($validated['start_point_id']) ? (int) $validated['start_point_id'] : null;
+        $startFloorId = ! empty($validated['start_floor_id']) ? (int) $validated['start_floor_id'] : null;
+        $startRoomId = ! empty($validated['start_room_id']) ? (int) $validated['start_room_id'] : null;
+        $startPointId = ! empty($validated['start_point_id']) ? (int) $validated['start_point_id'] : null;
+        $outdoorPointId = ! empty($validated['outdoor_point_id']) ? (int) $validated['outdoor_point_id'] : null;
 
-        $targetFloorId = !empty($validated['target_floor_id']) ? (int) $validated['target_floor_id'] : null;
-        $targetRoomId = !empty($validated['target_room_id']) ? (int) $validated['target_room_id'] : null;
-        $targetPointId = !empty($validated['target_point_id']) ? (int) $validated['target_point_id'] : null;
+        $targetFloorId = ! empty($validated['target_floor_id']) ? (int) $validated['target_floor_id'] : null;
+        $targetRoomId = ! empty($validated['target_room_id']) ? (int) $validated['target_room_id'] : null;
+        $targetPointId = ! empty($validated['target_point_id']) ? (int) $validated['target_point_id'] : null;
+
+        $outdoorFloor = $outdoorPointId ? $allFloors->first(fn ($f) => $f->floorNavigationPoints->contains('outdoor_point_id', $outdoorPointId)) : null;
+        $entranceFloor = $outdoorFloor ?: $allFloors->first(fn ($f) => $f->floorNavigationPoints->contains('type', 'building_entrance'));
 
         if ($mode === 'to_exit') {
-            $exitFloor = $allFloors->first(fn($f) => $f->floorNavigationPoints->contains('type', 'building_entrance'));
-            $startFloor = $startFloorId ? $allFloors->firstWhere('id', $startFloorId) : ($startRoomId ? $allFloors->first(fn($f) => $f->rooms->contains('id', $startRoomId)) : $allFloors->last());
+            $exitFloor = $entranceFloor ?: $allFloors->first();
+            $startFloor = $startFloorId ? $allFloors->firstWhere('id', $startFloorId) : ($startRoomId ? $allFloors->first(fn ($f) => $f->rooms->contains('id', $startRoomId)) : $allFloors->last());
             $targetFloor = $exitFloor ?: $allFloors->first(); // lantai pintu keluar
         } else {
             // Start floor
             if ($startFloorId) {
                 $startFloor = $allFloors->firstWhere('id', $startFloorId);
             } elseif ($startRoomId) {
-                $startFloor = $allFloors->first(fn($f) => $f->rooms->contains('id', $startRoomId));
+                $startFloor = $allFloors->first(fn ($f) => $f->rooms->contains('id', $startRoomId));
             } else {
-                $entranceFloor = $allFloors->first(fn($f) => $f->floorNavigationPoints->contains('type', 'building_entrance'));
                 $startFloor = $entranceFloor ?: $allFloors->first(); // lantai pintu masuk gedung
             }
 
@@ -1475,25 +1469,27 @@ class SiberMapController extends Controller
             if ($targetFloorId) {
                 $targetFloor = $allFloors->firstWhere('id', $targetFloorId);
             } elseif ($targetRoomId) {
-                $targetFloor = $allFloors->first(fn($f) => $f->rooms->contains('id', $targetRoomId));
+                $targetFloor = $allFloors->first(fn ($f) => $f->rooms->contains('id', $targetRoomId));
             } else {
                 $targetFloor = $allFloors->first();
             }
         }
 
-        if (!$startFloor)
-            $startFloor = $allFloors->first();
-        if (!$targetFloor)
+        if (! $startFloor) {
+            $startFloor = $entranceFloor ?: $allFloors->first();
+        }
+        if (! $targetFloor) {
             $targetFloor = $allFloors->last();
+        }
 
         // 2. Tentukan Titik Awal pada Start Floor
         $startPoint = null;
         if ($startPointId) {
             $startPoint = $startFloor->floorNavigationPoints->firstWhere('id', $startPointId);
         }
-        if (!$startPoint && $startRoomId) {
+        if (! $startPoint && $startRoomId) {
             $startPoint = $startFloor->floorNavigationPoints->firstWhere('room_id', $startRoomId);
-            if (!$startPoint) {
+            if (! $startPoint) {
                 $roomObj = $startFloor->rooms->firstWhere('id', $startRoomId);
                 if ($roomObj) {
                     $startPoint = $startFloor->floorNavigationPoints->first(function ($p) use ($roomObj) {
@@ -1502,22 +1498,27 @@ class SiberMapController extends Controller
                 }
             }
         }
-        $outdoorPointId = !empty($validated['outdoor_point_id']) ? (int) $validated['outdoor_point_id'] : null;
+        $outdoorPointId = ! empty($validated['outdoor_point_id']) ? (int) $validated['outdoor_point_id'] : null;
 
-        if (!$startPoint) {
+        if (! $startPoint) {
             // Prioritas 0: Jika ada outdoor_point_id, cari titik indoor yang terhubung langsung
             if ($outdoorPointId) {
                 $startPoint = $startFloor->floorNavigationPoints->firstWhere('outdoor_point_id', $outdoorPointId);
-                if (!$startPoint) {
-                    $outdoorPt = \App\Models\NavigationPoint::find($outdoorPointId);
+                if (! $startPoint) {
+                    $outdoorPt = NavigationPoint::find($outdoorPointId);
                     if ($outdoorPt) {
                         $outName = strtolower($outdoorPt->name);
                         $startPoint = $startFloor->floorNavigationPoints->first(function ($p) use ($outName) {
-                            if ($p->type !== 'building_entrance') return false;
+                            if ($p->type !== 'building_entrance') {
+                                return false;
+                            }
                             $inName = strtolower($p->name);
                             foreach (['kanan', 'kiri', 'utama', 'depan', 'belakang', 'barat', 'timur', 'utara', 'selatan', 'lobby', 'side'] as $kw) {
-                                if (str_contains($outName, $kw) && str_contains($inName, $kw)) return true;
+                                if (str_contains($outName, $kw) && str_contains($inName, $kw)) {
+                                    return true;
+                                }
                             }
+
                             return false;
                         });
                     }
@@ -1525,18 +1526,19 @@ class SiberMapController extends Controller
             }
 
             // Prioritas 1: Titik Pintu Masuk Gedung (building_entrance)
-            if (!$startPoint) {
+            if (! $startPoint) {
                 $startPoint = $startFloor->floorNavigationPoints->firstWhere('type', 'building_entrance');
             }
 
             // Prioritas 2: Titik dengan nama masuk / entrance / lobby
-            if (!$startPoint) {
+            if (! $startPoint) {
                 $startPoint = $startFloor->floorNavigationPoints->first(function ($p) {
                     $name = strtolower($p->name);
+
                     return str_contains($name, 'masuk') || str_contains($name, 'entrance') || str_contains($name, 'lobby') || str_contains($name, 'pintu masuk');
                 });
             }
-            if (!$startPoint) {
+            if (! $startPoint) {
                 // Ambil titik terjauh/bawah denah atau titik pertama yang ada
                 $startPoint = $startFloor->floorNavigationPoints->sortByDesc('position_y')->first();
             }
@@ -1548,16 +1550,21 @@ class SiberMapController extends Controller
             // Prioritas 0: Jika ditentukan pintu keluar tertentu dari outdoor
             if ($outdoorPointId) {
                 $targetPoint = $targetFloor->floorNavigationPoints->firstWhere('outdoor_point_id', $outdoorPointId);
-                if (!$targetPoint) {
-                    $outdoorPt = \App\Models\NavigationPoint::find($outdoorPointId);
+                if (! $targetPoint) {
+                    $outdoorPt = NavigationPoint::find($outdoorPointId);
                     if ($outdoorPt) {
                         $outName = strtolower($outdoorPt->name);
                         $targetPoint = $targetFloor->floorNavigationPoints->first(function ($p) use ($outName) {
-                            if ($p->type !== 'building_entrance') return false;
+                            if ($p->type !== 'building_entrance') {
+                                return false;
+                            }
                             $inName = strtolower($p->name);
                             foreach (['kanan', 'kiri', 'utama', 'depan', 'belakang', 'barat', 'timur', 'utara', 'selatan', 'lobby', 'side'] as $kw) {
-                                if (str_contains($outName, $kw) && str_contains($inName, $kw)) return true;
+                                if (str_contains($outName, $kw) && str_contains($inName, $kw)) {
+                                    return true;
+                                }
                             }
+
                             return false;
                         });
                     }
@@ -1565,25 +1572,26 @@ class SiberMapController extends Controller
             }
 
             // Prioritas 1: Titik Pintu Keluar/Masuk Gedung (building_entrance)
-            if (!$targetPoint) {
+            if (! $targetPoint) {
                 $targetPoint = $targetFloor->floorNavigationPoints->firstWhere('type', 'building_entrance');
             }
-            if (!$targetPoint) {
+            if (! $targetPoint) {
                 $targetPoint = $targetFloor->floorNavigationPoints->first(function ($p) {
                     $name = strtolower($p->name);
+
                     return str_contains($name, 'keluar') || str_contains($name, 'exit') || str_contains($name, 'masuk') || str_contains($name, 'lobby');
                 });
             }
-            if (!$targetPoint) {
+            if (! $targetPoint) {
                 $targetPoint = $targetFloor->floorNavigationPoints->sortByDesc('position_y')->first();
             }
         } else {
             if ($targetPointId) {
                 $targetPoint = $targetFloor->floorNavigationPoints->firstWhere('id', $targetPointId);
             }
-            if (!$targetPoint && $targetRoomId) {
+            if (! $targetPoint && $targetRoomId) {
                 $targetPoint = $targetFloor->floorNavigationPoints->firstWhere('room_id', $targetRoomId);
-                if (!$targetPoint) {
+                if (! $targetPoint) {
                     $roomObj = $targetFloor->rooms->firstWhere('id', $targetRoomId);
                     if ($roomObj) {
                         $targetPoint = $targetFloor->floorNavigationPoints->first(function ($p) use ($roomObj) {
@@ -1592,7 +1600,7 @@ class SiberMapController extends Controller
                     }
                 }
             }
-            if (!$targetPoint) {
+            if (! $targetPoint) {
                 $targetPoint = $targetFloor->floorNavigationPoints->firstWhere('type', 'room_door')
                     ?: $targetFloor->floorNavigationPoints->first();
             }
@@ -1604,26 +1612,26 @@ class SiberMapController extends Controller
         // KASUS A: LANTAI YANG SAMA
         if ($startFloor->id === $targetFloor->id) {
             $dijkstra = $this->floorDijkstra($startFloor, $startPoint?->id, $targetPoint?->id);
-            if (!$dijkstra || empty($dijkstra['path'])) {
+            if (! $dijkstra || empty($dijkstra['path'])) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Tidak ditemukan jalur indoor yang menghubungkan titik awal dan tujuan pada Lantai ' . ($startFloor->floor_number ?? '') . '.',
+                    'message' => 'Tidak ditemukan jalur indoor yang menghubungkan titik awal dan tujuan pada Lantai '.($startFloor->floor_number ?? '').'.',
                 ], 422);
             }
 
             $targetRoom = $targetRoomId ? $targetFloor->rooms->firstWhere('id', $targetRoomId) : null;
-            $targetLabel = $targetRoom ? ($targetRoom->room_number ? $targetRoom->room_number . ' - ' . $targetRoom->name : $targetRoom->name) : ($targetPoint ? $targetPoint->name : 'Tujuan');
+            $targetLabel = $targetRoom ? ($targetRoom->room_number ? $targetRoom->room_number.' - '.$targetRoom->name : $targetRoom->name) : ($targetPoint ? $targetPoint->name : 'Tujuan');
             $startLabel = $startPoint ? $startPoint->name : 'Posisi Awal';
 
             $stages[] = [
                 'floor_id' => $startFloor->id,
                 'floor_number' => $startFloor->floor_number,
-                'floor_name' => $startFloor->name ?: 'Lantai ' . $startFloor->floor_number,
+                'floor_name' => $startFloor->name ?: 'Lantai '.$startFloor->floor_number,
                 'panorama' => $startFloor->panorama,
                 'boundary' => $startFloor->boundary,
                 'stage_type' => 'same_floor',
-                'title' => 'Lantai ' . $startFloor->floor_number . ': Menuju ' . $targetLabel,
-                'instruction' => 'Dari ' . $startLabel . ', ikuti denah lantai menuju ' . $targetLabel . '.',
+                'title' => 'Lantai '.$startFloor->floor_number.': Menuju '.$targetLabel,
+                'instruction' => 'Dari '.$startLabel.', ikuti denah lantai menuju '.$targetLabel.'.',
                 'same_stair_skip' => false,
                 'start_point' => $startPoint,
                 'target_point' => $targetPoint,
@@ -1643,10 +1651,11 @@ class SiberMapController extends Controller
             // Dapatkan urutan lantai yang dilewati
             $routeFloors = $allFloors->filter(function ($f) use ($startNum, $targetNum) {
                 $num = (int) ($f->floor_number ?? 1);
+
                 return $num >= min($startNum, $targetNum) && $num <= max($startNum, $targetNum);
             })->values();
 
-            if (!$isAscending) {
+            if (! $isAscending) {
                 $routeFloors = $routeFloors->sortByDesc('floor_number')->values();
             }
 
@@ -1657,46 +1666,37 @@ class SiberMapController extends Controller
                 $floorPoints = $floor->floorNavigationPoints;
                 $isFirst = ($i === 0);
                 $isLast = ($i === $routeFloors->count() - 1);
-                $nextFloor = !$isLast ? $routeFloors[$i + 1] : null;
-                $prevFloor = !$isFirst ? $routeFloors[$i - 1] : null;
+                $nextFloor = ! $isLast ? $routeFloors[$i + 1] : null;
+                $prevFloor = ! $isFirst ? $routeFloors[$i - 1] : null;
 
                 if ($isFirst) {
-                    // Lantai Awal: cari tangga menuju lantai berikutnya
-                    $nextStairs = $nextFloor->floorNavigationPoints->whereIn('type', ['stair', 'lift']);
-                    $stairOut = null;
+                    // Lantai Awal: cari lift/tangga menuju lantai berikutnya sesuai preferensi (default: lift)
+                    $result = $this->findVerticalConnector($floor, $nextFloor, $currentPoint, $preference);
+                    $stairOut = $result['connector'];
+                    $dijkstra = $result['dijkstra'];
 
-                    // Cari tangga dengan connector_key yang cocok
-                    foreach ($floorPoints->whereIn('type', ['stair', 'lift']) as $stair) {
-                        if ($stair->connector_key && $nextStairs->contains('connector_key', $stair->connector_key)) {
-                            $stairOut = $stair;
-                            break;
-                        }
-                    }
-                    if (!$stairOut) {
-                        $stairOut = $floorPoints->whereIn('type', ['stair', 'lift'])->first() ?: $floorPoints->first();
-                    }
-
-                    $dijkstra = $this->floorDijkstra($floor, $currentPoint?->id, $stairOut?->id);
-                    if (!$dijkstra || empty($dijkstra['path'])) {
+                    if (! $stairOut || ! $dijkstra || empty($dijkstra['path'])) {
                         return response()->json([
                             'success' => false,
-                            'message' => 'Tidak ditemukan jalur indoor menuju tangga pada Lantai ' . ($floor->floor_number ?? '') . '.',
+                            'message' => 'Tidak ditemukan jalur indoor menuju lift/tangga pada Lantai '.($floor->floor_number ?? '').'.',
                         ], 422);
                     }
 
                     $directionWord = $isAscending ? 'naik' : 'turun';
                     $startLabel = $currentPoint ? $currentPoint->name : 'Pintu Masuk';
-                    $stairLabel = $stairOut ? $stairOut->name : 'Tangga';
+                    $connectorTypeName = ($stairOut->type === 'lift') ? 'Lift' : 'Tangga';
+                    $stairLabel = $stairOut->name ?: $connectorTypeName;
 
                     $stages[] = [
                         'floor_id' => $floor->id,
                         'floor_number' => $floor->floor_number,
-                        'floor_name' => $floor->name ?: 'Lantai ' . $floor->floor_number,
+                        'floor_name' => $floor->name ?: 'Lantai '.$floor->floor_number,
                         'panorama' => $floor->panorama,
                         'boundary' => $floor->boundary,
                         'stage_type' => 'start_floor',
-                        'title' => 'Lantai ' . $floor->floor_number . ': Menuju ' . $stairLabel,
-                        'instruction' => 'Dari ' . $startLabel . ', ikuti denah menuju ' . $stairLabel . ' untuk ' . $directionWord . ' ke Lantai ' . $nextFloor->floor_number . '.',
+                        'connector_type' => $stairOut->type,
+                        'title' => 'Lantai '.$floor->floor_number.': Menuju '.$stairLabel,
+                        'instruction' => 'Dari '.$startLabel.', ikuti denah menuju '.$stairLabel.' untuk '.$directionWord.' ke Lantai '.$nextFloor->floor_number.'.',
                         'same_stair_skip' => false,
                         'start_point' => $currentPoint,
                         'target_point' => $stairOut,
@@ -1709,26 +1709,17 @@ class SiberMapController extends Controller
                     $totalRouteDistance += $dijkstra['distance'];
 
                     // Titik kedatangan di lantai berikutnya
-                    $currentPoint = $nextFloor->floorNavigationPoints->firstWhere('connector_key', $stairOut?->connector_key)
-                        ?: ($nextFloor->floorNavigationPoints->whereIn('type', ['stair', 'lift'])->first() ?: $nextFloor->floorNavigationPoints->first());
+                    $currentPoint = $this->findArrivalPoint($nextFloor, $stairOut);
 
-                } elseif (!$isLast) {
+                } elseif (! $isLast) {
                     // Lantai Antara:
-                    // $currentPoint adalah tangga kedatangan dari lantai sebelumnya.
-                    // Cari tangga keluar menuju lantai berikutnya ($nextFloor).
-                    $nextStairs = $nextFloor->floorNavigationPoints->whereIn('type', ['stair', 'lift']);
-                    $stairOut = null;
-                    foreach ($floorPoints->whereIn('type', ['stair', 'lift']) as $stair) {
-                        if ($stair->connector_key && $nextStairs->contains('connector_key', $stair->connector_key)) {
-                            $stairOut = $stair;
-                            break;
-                        }
-                    }
-                    if (!$stairOut) {
-                        $stairOut = $floorPoints->whereIn('type', ['stair', 'lift'])->first() ?: $floorPoints->first();
-                    }
+                    // $currentPoint adalah konektor kedatangan dari lantai sebelumnya.
+                    // Cari konektor keluar menuju lantai berikutnya ($nextFloor).
+                    $result = $this->findVerticalConnector($floor, $nextFloor, $currentPoint, $preference);
+                    $stairOut = $result['connector'];
+                    $dijkstra = $result['dijkstra'];
 
-                    // Cek apakah posisi tangga kedatangan dan tangga keluar SAMA
+                    // Cek apakah posisi kedatangan dan keluar SAMA (langsung menerus tanpa jalan lorong)
                     $stairDist = 0;
                     if ($currentPoint && $stairOut) {
                         $dx = (float) $currentPoint->position_x - (float) $stairOut->position_x;
@@ -1736,20 +1727,26 @@ class SiberMapController extends Controller
                         $stairDist = sqrt(($dx * $dx) + ($dy * $dy));
                     }
 
-                    $samePosition = ($currentPoint && $stairOut && ($currentPoint->id === $stairOut->id || ($currentPoint->connector_key === $stairOut->connector_key && $stairDist < 60) || $stairDist < 30));
+                    $isSameType = ($currentPoint && $stairOut && $currentPoint->type === $stairOut->type);
+                    $samePosition = ($currentPoint && $stairOut && ($currentPoint->id === $stairOut->id || ($currentPoint->connector_key === $stairOut->connector_key && $stairDist < 60) || ($isSameType && $stairDist < 40)));
                     $directionWord = $isAscending ? 'naik' : 'turun';
+                    $isLift = ($stairOut?->type === 'lift');
+                    $connectorTypeName = $isLift ? 'Lift' : 'Tangga';
+                    $stairLabel = $stairOut ? ($stairOut->name ?: $connectorTypeName) : $connectorTypeName;
+                    $arrivalLabel = $currentPoint ? ($currentPoint->name ?: ($currentPoint->type === 'lift' ? 'Lift' : 'Tangga')) : $connectorTypeName;
 
                     if ($samePosition) {
-                        // Posisi tangga sama! Berikan arahan langsung tanpa perlu jalan di denah
+                        // Posisi konektor sama! Berikan arahan langsung tanpa perlu jalan di denah
                         $stages[] = [
                             'floor_id' => $floor->id,
                             'floor_number' => $floor->floor_number,
-                            'floor_name' => $floor->name ?: 'Lantai ' . $floor->floor_number,
+                            'floor_name' => $floor->name ?: 'Lantai '.$floor->floor_number,
                             'panorama' => $floor->panorama,
                             'boundary' => $floor->boundary,
                             'stage_type' => 'transfer_floor_direct',
-                            'title' => 'Lantai ' . $floor->floor_number . ': Tangga Menerus',
-                            'instruction' => 'Posisi tangga dari Lantai ' . $prevFloor->floor_number . ' ke Lantai ' . $nextFloor->floor_number . ' sama. Anda dapat langsung ' . $directionWord . ' menuju Lantai ' . $nextFloor->floor_number . ' menggunakan tangga ini.',
+                            'connector_type' => $stairOut?->type ?: 'stair',
+                            'title' => 'Lantai '.$floor->floor_number.': '.$connectorTypeName.' Menerus',
+                            'instruction' => 'Posisi '.$connectorTypeName.' dari Lantai '.$prevFloor->floor_number.' ke Lantai '.$nextFloor->floor_number.' terhubung langsung. Anda dapat langsung '.$directionWord.' menuju Lantai '.$nextFloor->floor_number.' menggunakan '.$connectorTypeName.' ini.',
                             'same_stair_skip' => true,
                             'start_point' => $currentPoint,
                             'target_point' => $stairOut,
@@ -1760,31 +1757,31 @@ class SiberMapController extends Controller
                                     'type' => $currentPoint->type,
                                     'position_x' => (float) $currentPoint->position_x,
                                     'position_y' => (float) $currentPoint->position_y,
-                                ]
+                                ],
                             ] : [],
                             'distance' => 0,
                             'rooms' => $floor->rooms,
                             'all_points' => $floor->floorNavigationPoints,
                         ];
                     } else {
-                        // Posisi tangga berbeda! Tampilkan denah lantai mengarahkan ke tangga berikutnya
-                        $dijkstra = $this->floorDijkstra($floor, $currentPoint?->id, $stairOut?->id);
-                        if (!$dijkstra || empty($dijkstra['path'])) {
+                        // Posisi konektor berbeda! Tampilkan denah lantai mengarahkan ke konektor berikutnya
+                        if (! $dijkstra || empty($dijkstra['path'])) {
                             return response()->json([
                                 'success' => false,
-                                'message' => 'Tidak ditemukan jalur lorong yang menghubungkan antar tangga pada Lantai ' . ($floor->floor_number ?? '') . '.',
+                                'message' => 'Tidak ditemukan jalur lorong yang menghubungkan antar '.$connectorTypeName.' pada Lantai '.($floor->floor_number ?? '').'.',
                             ], 422);
                         }
 
                         $stages[] = [
                             'floor_id' => $floor->id,
                             'floor_number' => $floor->floor_number,
-                            'floor_name' => $floor->name ?: 'Lantai ' . $floor->floor_number,
+                            'floor_name' => $floor->name ?: 'Lantai '.$floor->floor_number,
                             'panorama' => $floor->panorama,
                             'boundary' => $floor->boundary,
                             'stage_type' => 'transfer_floor_walk',
-                            'title' => 'Lantai ' . $floor->floor_number . ': Berpindah Tangga',
-                            'instruction' => 'Tiba di Lantai ' . $floor->floor_number . ' via ' . ($currentPoint ? $currentPoint->name : 'Tangga') . ', telusuri lorong menuju ' . ($stairOut ? $stairOut->name : 'Tangga') . ' untuk ' . $directionWord . ' ke Lantai ' . $nextFloor->floor_number . '.',
+                            'connector_type' => $stairOut?->type ?: 'stair',
+                            'title' => 'Lantai '.$floor->floor_number.': Berpindah '.$connectorTypeName,
+                            'instruction' => 'Tiba di Lantai '.$floor->floor_number.' via '.$arrivalLabel.', telusuri lorong menuju '.$stairLabel.' untuk '.$directionWord.' ke Lantai '.$nextFloor->floor_number.'.',
                             'same_stair_skip' => false,
                             'start_point' => $currentPoint,
                             'target_point' => $stairOut,
@@ -1798,34 +1795,34 @@ class SiberMapController extends Controller
                     }
 
                     // Titik kedatangan di lantai berikutnya
-                    $currentPoint = $nextFloor->floorNavigationPoints->firstWhere('connector_key', $stairOut?->connector_key)
-                        ?: ($nextFloor->floorNavigationPoints->whereIn('type', ['stair', 'lift'])->first() ?: $nextFloor->floorNavigationPoints->first());
+                    $currentPoint = $this->findArrivalPoint($nextFloor, $stairOut);
 
                 } else {
                     // Lantai Tujuan:
-                    // $currentPoint adalah tangga kedatangan di lantai tujuan.
+                    // $currentPoint adalah konektor kedatangan di lantai tujuan.
                     // Menuju ke $targetPoint (ruangan atau pintu keluar gedung).
                     $dijkstra = $this->floorDijkstra($floor, $currentPoint?->id, $targetPoint?->id);
-                    if (!$dijkstra || empty($dijkstra['path'])) {
+                    if (! $dijkstra || empty($dijkstra['path'])) {
                         return response()->json([
                             'success' => false,
-                            'message' => 'Tidak ditemukan jalur indoor dari tangga menuju tujuan pada Lantai ' . ($floor->floor_number ?? '') . '.',
+                            'message' => 'Tidak ditemukan jalur indoor dari tangga/lift menuju tujuan pada Lantai '.($floor->floor_number ?? '').'.',
                         ], 422);
                     }
 
                     $targetRoom = $targetRoomId ? $floor->rooms->firstWhere('id', $targetRoomId) : null;
-                    $targetLabel = $targetRoom ? ($targetRoom->room_number ? $targetRoom->room_number . ' - ' . $targetRoom->name : $targetRoom->name) : ($targetPoint ? $targetPoint->name : ($mode === 'to_exit' ? 'Pintu Keluar Gedung' : 'Ruangan Tujuan'));
-                    $stairLabel = $currentPoint ? $currentPoint->name : 'Tangga';
+                    $targetLabel = $targetRoom ? ($targetRoom->room_number ? $targetRoom->room_number.' - '.$targetRoom->name : $targetRoom->name) : ($targetPoint ? $targetPoint->name : ($mode === 'to_exit' ? 'Pintu Keluar Gedung' : 'Ruangan Tujuan'));
+                    $arrivalConnectorName = $currentPoint ? $currentPoint->name : ($currentPoint?->type === 'lift' ? 'Lift' : 'Tangga');
 
                     $stages[] = [
                         'floor_id' => $floor->id,
                         'floor_number' => $floor->floor_number,
-                        'floor_name' => $floor->name ?: 'Lantai ' . $floor->floor_number,
+                        'floor_name' => $floor->name ?: 'Lantai '.$floor->floor_number,
                         'panorama' => $floor->panorama,
                         'boundary' => $floor->boundary,
                         'stage_type' => 'target_floor',
-                        'title' => 'Lantai ' . $floor->floor_number . ': Menuju ' . $targetLabel,
-                        'instruction' => 'Tiba di Lantai ' . $floor->floor_number . ' via ' . $stairLabel . ', ikuti denah menuju ' . $targetLabel . '.',
+                        'connector_type' => $currentPoint?->type ?: 'stair',
+                        'title' => 'Lantai '.$floor->floor_number.': Menuju '.$targetLabel,
+                        'instruction' => 'Tiba di Lantai '.$floor->floor_number.' via '.$arrivalConnectorName.', ikuti denah menuju '.$targetLabel.'.',
                         'same_stair_skip' => false,
                         'start_point' => $currentPoint,
                         'target_point' => $targetPoint,
@@ -1840,6 +1837,26 @@ class SiberMapController extends Controller
             }
         }
 
+        $usedTransitTypes = [];
+        foreach ($stages as $st) {
+            if (isset($st['connector_type']) && in_array($st['connector_type'], ['lift', 'stair'])) {
+                $usedTransitTypes[$st['connector_type']] = true;
+            }
+        }
+
+        if (isset($usedTransitTypes['lift']) && isset($usedTransitTypes['stair'])) {
+            $usedTransitType = 'mixed';
+        } elseif (isset($usedTransitTypes['lift'])) {
+            $usedTransitType = 'lift';
+        } elseif (isset($usedTransitTypes['stair'])) {
+            $usedTransitType = 'stair';
+        } else {
+            $usedTransitType = null;
+        }
+
+        $hasLiftInBuilding = $allFloors->contains(fn ($f) => $f->floorNavigationPoints->contains('type', 'lift'));
+        $hasStairInBuilding = $allFloors->contains(fn ($f) => $f->floorNavigationPoints->contains('type', 'stair'));
+
         return response()->json([
             'success' => true,
             'message' => 'Jalur navigasi multi-lantai berhasil dihitung.',
@@ -1851,10 +1868,153 @@ class SiberMapController extends Controller
                 'location_name' => $building->location?->name,
             ],
             'mode' => $mode,
+            'preference' => $preference,
+            'used_transit_type' => $usedTransitType,
+            'has_lift' => $hasLiftInBuilding,
+            'has_stair' => $hasStairInBuilding,
             'total_distance' => round($totalRouteDistance, 2),
             'total_stages' => count($stages),
             'stages' => $stages,
         ]);
+    }
+
+    /**
+     * Cari titik penghubung vertikal antar lantai (lift / tangga) berdasarkan preferensi pengguna.
+     * Prioritaskan jenis konektor sesuai $preference ('lift' atau 'stair'),
+     * mencocokkan connector_key dan memastikan ada jalur Dijkstra yang valid dari $currentPoint.
+     *
+     * @return array{connector: ?FloorNavigationPoint, dijkstra: ?array}
+     */
+    private function findVerticalConnector($floor, $nextFloor, $currentPoint, string $preference = 'lift'): array
+    {
+        $typesInOrder = ($preference === 'stair') ? ['stair', 'lift'] : ['lift', 'stair'];
+
+        $floorPoints = $floor->floorNavigationPoints;
+        $nextFloorPoints = $nextFloor->floorNavigationPoints;
+
+        // Loop melalui urutan prioritas: pertama preference, kedua alternatif
+        foreach ($typesInOrder as $type) {
+            $matchingFloorCandidates = $floorPoints->where('type', $type);
+            if ($matchingFloorCandidates->isEmpty()) {
+                continue;
+            }
+
+            $nextSameTypeCandidates = $nextFloorPoints->where('type', $type);
+            $nextAnyCandidates = $nextFloorPoints->whereIn('type', ['lift', 'stair']);
+
+            // 1. Cari kandidat yang connector_key-nya cocok dengan titik di lantai berikutnya
+            $bestCandidate = null;
+            $bestDijkstra = null;
+
+            foreach ($matchingFloorCandidates as $candidate) {
+                $hasMatchingTarget = $candidate->connector_key && (
+                    $nextSameTypeCandidates->contains('connector_key', $candidate->connector_key) ||
+                    $nextAnyCandidates->contains('connector_key', $candidate->connector_key)
+                );
+
+                if ($hasMatchingTarget) {
+                    $dijkstra = $this->floorDijkstra($floor, $currentPoint?->id, $candidate->id);
+                    if ($dijkstra && ! empty($dijkstra['path'])) {
+                        if ($bestDijkstra === null || $dijkstra['distance'] < $bestDijkstra['distance']) {
+                            $bestCandidate = $candidate;
+                            $bestDijkstra = $dijkstra;
+                        }
+                    }
+                }
+            }
+
+            if ($bestCandidate && $bestDijkstra) {
+                return ['connector' => $bestCandidate, 'dijkstra' => $bestDijkstra];
+            }
+
+            // 2. Fallback tanpa connector_key: hanya boleh digunakan bila lantai berikutnya
+            //    benar-benar memiliki titik dengan tipe yang sama (misalnya lift → lift).
+            //    Ini mencegah pemilihan lift di lantai ini ketika lantai berikutnya tidak ada lift.
+            if ($nextSameTypeCandidates->isEmpty()) {
+                // Lantai berikutnya tidak memiliki tipe konektor ini, lewati ke tipe alternatif.
+                continue;
+            }
+
+            foreach ($matchingFloorCandidates as $candidate) {
+                $dijkstra = $this->floorDijkstra($floor, $currentPoint?->id, $candidate->id);
+                if ($dijkstra && ! empty($dijkstra['path'])) {
+                    if ($bestDijkstra === null || $dijkstra['distance'] < $bestDijkstra['distance']) {
+                        $bestCandidate = $candidate;
+                        $bestDijkstra = $dijkstra;
+                    }
+                }
+            }
+
+            if ($bestCandidate && $bestDijkstra) {
+                return ['connector' => $bestCandidate, 'dijkstra' => $bestDijkstra];
+            }
+        }
+
+        // Fallback mutlak: coba titik lift/stair apa pun yang terhubung ke lantai berikutnya
+        foreach ($floorPoints->whereIn('type', ['lift', 'stair']) as $candidate) {
+            // Pastikan lantai berikutnya memiliki titik dengan tipe atau connector_key yang cocok
+            $nextHasMatch = $nextFloorPoints->contains(function ($p) use ($candidate) {
+                return $p->type === $candidate->type
+                    || ($candidate->connector_key && $p->connector_key === $candidate->connector_key);
+            });
+
+            if (! $nextHasMatch) {
+                continue;
+            }
+
+            $dijkstra = $this->floorDijkstra($floor, $currentPoint?->id, $candidate->id);
+            if ($dijkstra && ! empty($dijkstra['path'])) {
+                return ['connector' => $candidate, 'dijkstra' => $dijkstra];
+            }
+        }
+
+        // Fallback terakhir tanpa pengecekan lantai berikutnya (edge case)
+        foreach ($floorPoints->whereIn('type', ['lift', 'stair']) as $candidate) {
+            $dijkstra = $this->floorDijkstra($floor, $currentPoint?->id, $candidate->id);
+            if ($dijkstra && ! empty($dijkstra['path'])) {
+                return ['connector' => $candidate, 'dijkstra' => $dijkstra];
+            }
+        }
+
+        return ['connector' => null, 'dijkstra' => null];
+    }
+
+    /**
+     * Cari titik kedatangan di lantai berikutnya berdasarkan titik keberangkatan dari lantai sebelumnya.
+     */
+    private function findArrivalPoint($nextFloor, $stairOut): ?FloorNavigationPoint
+    {
+        if (! $stairOut) {
+            return $nextFloor->floorNavigationPoints->whereIn('type', ['lift', 'stair'])->first()
+                ?: $nextFloor->floorNavigationPoints->first();
+        }
+
+        $nextPoints = $nextFloor->floorNavigationPoints;
+
+        // 1. Cocokkan connector_key dan tipe yang sama
+        if ($stairOut->connector_key) {
+            $exactMatch = $nextPoints->first(function ($p) use ($stairOut) {
+                return $p->connector_key === $stairOut->connector_key && $p->type === $stairOut->type;
+            });
+            if ($exactMatch) {
+                return $exactMatch;
+            }
+
+            // 2. Cocokkan connector_key
+            $keyMatch = $nextPoints->firstWhere('connector_key', $stairOut->connector_key);
+            if ($keyMatch) {
+                return $keyMatch;
+            }
+        }
+
+        // 3. Cocokkan tipe yang sama
+        $typeMatch = $nextPoints->firstWhere('type', $stairOut->type);
+        if ($typeMatch) {
+            return $typeMatch;
+        }
+
+        // 4. Fallback ke tipe vertikal lain
+        return $nextPoints->whereIn('type', ['lift', 'stair'])->first() ?: $nextPoints->first();
     }
 
     /**
@@ -1863,19 +2023,19 @@ class SiberMapController extends Controller
      */
     private function floorDijkstra($floor, $startPointId, $targetPointId): ?array
     {
-        if (!$floor || !$startPointId || !$targetPointId) {
+        if (! $floor || ! $startPointId || ! $targetPointId) {
             return null;
         }
 
         $points = $floor->floorNavigationPoints;
-        if (!$points || $points->isEmpty()) {
+        if (! $points || $points->isEmpty()) {
             return null;
         }
 
         $pStart = $points->firstWhere('id', (int) $startPointId);
         $pTarget = $points->firstWhere('id', (int) $targetPointId);
 
-        if (!$pStart || !$pTarget) {
+        if (! $pStart || ! $pTarget) {
             return null;
         }
 
@@ -1890,14 +2050,14 @@ class SiberMapController extends Controller
                         'position_x' => (float) $pStart->position_x,
                         'position_y' => (float) $pStart->position_y,
                         'connector_key' => $pStart->connector_key,
-                    ]
+                    ],
                 ],
                 'distance' => 0.0,
             ];
         }
 
         $paths = $floor->floorNavigationPaths;
-        if (!$paths || $paths->isEmpty()) {
+        if (! $paths || $paths->isEmpty()) {
             return null;
         }
 
@@ -1913,15 +2073,16 @@ class SiberMapController extends Controller
 
         $result = $this->runDijkstra($graph, (int) $startPointId, (int) $targetPointId);
 
-        if (!$result || empty($result['path'])) {
+        if (! $result || empty($result['path'])) {
             return null;
         }
 
         $pathPoints = collect($result['path'])->map(function ($id) use ($points) {
             $pt = $points->firstWhere('id', $id);
-            if (!$pt) {
+            if (! $pt) {
                 return null;
             }
+
             return [
                 'id' => $pt->id,
                 'name' => $pt->name,
@@ -1964,7 +2125,7 @@ class SiberMapController extends Controller
             $visited[$pointId] = false;
         }
 
-        if (!isset($distances[$start])) {
+        if (! isset($distances[$start])) {
             return null;
         }
 
@@ -1984,7 +2145,7 @@ class SiberMapController extends Controller
             foreach ($distances as $pointId => $distance) {
 
                 if (
-                    !$visited[$pointId] &&
+                    ! $visited[$pointId] &&
                     $distance < $currentDistance
                 ) {
                     $current = (int) $pointId;
@@ -2044,7 +2205,7 @@ class SiberMapController extends Controller
         */
 
         if (
-            !isset($distances[$target]) ||
+            ! isset($distances[$target]) ||
             $distances[$target] === INF
         ) {
             return null;

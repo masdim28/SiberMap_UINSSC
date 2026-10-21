@@ -6,7 +6,7 @@ use App\Http\Controllers\SiberMapController;
 use ReflectionMethod;
 
 test('floorDijkstra mengembalikan jalur valid dan jarak dijkstra ketika rute terhubung dalam graf', function () {
-    $controller = new SiberMapController();
+    $controller = new SiberMapController;
     $reflection = new ReflectionMethod(SiberMapController::class, 'floorDijkstra');
     $reflection->setAccessible(true);
 
@@ -36,7 +36,7 @@ test('floorDijkstra mengembalikan jalur valid dan jarak dijkstra ketika rute ter
 });
 
 test('floorDijkstra mengembalikan null ketika titik valid tetapi graf tidak terhubung (tidak ada fallback garis lurus)', function () {
-    $controller = new SiberMapController();
+    $controller = new SiberMapController;
     $reflection = new ReflectionMethod(SiberMapController::class, 'floorDijkstra');
     $reflection->setAccessible(true);
 
@@ -67,7 +67,7 @@ test('floorDijkstra mengembalikan null ketika titik valid tetapi graf tidak terh
 });
 
 test('floorDijkstra mengembalikan null ketika titik awal atau tujuan tidak valid', function () {
-    $controller = new SiberMapController();
+    $controller = new SiberMapController;
     $reflection = new ReflectionMethod(SiberMapController::class, 'floorDijkstra');
     $reflection->setAccessible(true);
 
@@ -95,7 +95,7 @@ test('floorDijkstra mengembalikan null ketika titik awal atau tujuan tidak valid
 });
 
 test('floorDijkstra mengembalikan titik tunggal dengan jarak 0 ketika titik awal sama dengan tujuan', function () {
-    $controller = new SiberMapController();
+    $controller = new SiberMapController;
     $reflection = new ReflectionMethod(SiberMapController::class, 'floorDijkstra');
     $reflection->setAccessible(true);
 

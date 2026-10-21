@@ -14,7 +14,7 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         // Pastikan user sudah login
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             return redirect()->route('login');
         }
 

@@ -1,3 +1,39 @@
+@php
+    $previousFloor = $previousFloor ?? (\App\Models\Floor::where('building_id', $floor->building_id)
+        ->where('id', '!=', $floor->id)
+        ->where(function ($query) use ($floor) {
+            $query->where('floor_number', '<', $floor->floor_number)
+                ->orWhere(function ($sub) use ($floor) {
+                    $sub->where('floor_number', $floor->floor_number)
+                        ->where('id', '<', $floor->id);
+                });
+        })
+        ->orderByDesc('floor_number')
+        ->orderByDesc('id')
+        ->first() ?? \App\Models\Floor::where('building_id', $floor->building_id)->where('id', '<', $floor->id)->orderByDesc('id')->first());
+
+    $otherFloors = $otherFloors ?? \App\Models\Floor::where('building_id', $floor->building_id)
+        ->where('id', '!=', $floor->id)
+        ->orderBy('floor_number')
+        ->orderBy('id')
+        ->get(['id', 'building_id', 'floor_number', 'name', 'boundary']);
+
+    $previousFloorData = $previousFloor ? [
+        'id' => $previousFloor->id,
+        'name' => $previousFloor->name,
+        'floor_number' => $previousFloor->floor_number,
+        'boundary' => $previousFloor->boundary,
+    ] : null;
+
+    $otherFloorsData = $otherFloors ? $otherFloors->map(function ($f) {
+        return [
+            'id' => $f->id,
+            'name' => $f->name,
+            'floor_number' => $f->floor_number,
+            'boundary' => $f->boundary,
+        ];
+    })->values()->all() : [];
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 
@@ -1299,6 +1335,42 @@
                                         data-preset="autofit">
                                         🎯 Otomatis Ikuti Ruangan
                                     </button>
+
+                                    @if(isset($previousFloor) && $previousFloor)
+                                        <button type="button"
+                                            class="boundary-preset-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 shadow-2xs transition flex items-center gap-1.5"
+                                            data-preset="prev-floor"
+                                            title="Salin bentuk batas dari lantai sebelumnya: {{ $previousFloor->name }} (Lantai {{ $previousFloor->floor_number }}){{ !empty($previousFloor->boundary) ? ' [Batas Tersedia]' : '' }}">
+                                            <span>🏢</span>
+                                            <span>Bentuk Lantai Sebelumnya ({{ $previousFloor->name }})</span>
+                                            @if(!empty($previousFloor->boundary))
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" title="Batas bentuk tersimpan"></span>
+                                            @endif
+                                        </button>
+                                    @else
+                                        <button type="button"
+                                            disabled
+                                            class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed shadow-2xs flex items-center gap-1.5 opacity-60"
+                                            title="Tidak ada lantai sebelumnya di gedung ini">
+                                            <span>🏢</span>
+                                            <span>Bentuk Lantai Sebelumnya</span>
+                                        </button>
+                                    @endif
+
+                                    @if(isset($otherFloors) && $otherFloors->isNotEmpty())
+                                        <div class="inline-flex items-center gap-1.5 pl-1.5 border-l border-amber-300/80">
+                                            <label for="select-copy-floor-boundary" class="text-[11px] font-bold text-slate-700 whitespace-nowrap">Lantai Lain:</label>
+                                            <select id="select-copy-floor-boundary"
+                                                class="text-xs bg-white border border-amber-300 text-amber-900 rounded-lg px-2 py-1 hover:border-amber-400 focus:ring-1 focus:ring-amber-500 focus:outline-hidden transition shadow-2xs cursor-pointer">
+                                                <option value="">-- Pilih Lantai --</option>
+                                                @foreach($otherFloors as $oFloor)
+                                                    <option value="{{ $oFloor->id }}">
+                                                        {{ $oFloor->name }} (Lantai {{ $oFloor->floor_number }}){{ !empty($oFloor->boundary) ? ' ✓' : '' }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    @endif
                                 </div>
 
                                 <div
@@ -3432,6 +3504,33 @@
             let isBoundaryActive = false;
             let currentPoints = [];
 
+            const previousFloorData = @json($previousFloorData);
+            const otherFloorsData = @json($otherFloorsData);
+
+            function parseBoundaryPoints(boundaryRaw) {
+                if (!boundaryRaw) return null;
+                let pts = null;
+                if (Array.isArray(boundaryRaw)) {
+                    pts = boundaryRaw;
+                } else if (typeof boundaryRaw === 'object' && Array.isArray(boundaryRaw.points)) {
+                    pts = boundaryRaw.points;
+                } else if (typeof boundaryRaw === 'string') {
+                    try {
+                        const parsed = JSON.parse(boundaryRaw);
+                        return parseBoundaryPoints(parsed);
+                    } catch (_) {
+                        return null;
+                    }
+                }
+                if (pts && pts.length >= 3) {
+                    return pts.map(p => ({
+                        x: Math.round(Number(p.x) || 0),
+                        y: Math.round(Number(p.y) || 0)
+                    }));
+                }
+                return null;
+            }
+
             const rawSavedBoundary = @json($floor->boundary);
             if (rawSavedBoundary) {
                 if (Array.isArray(rawSavedBoundary)) {
@@ -3644,10 +3743,49 @@
                         ];
                     } else if (preset === 'autofit') {
                         currentPoints = getAutofitPoints();
+                    } else if (preset === 'prev-floor') {
+                        if (!previousFloorData) {
+                            alert('Tidak ditemukan data lantai sebelumnya pada gedung ini.');
+                            return;
+                        }
+                        const prevPoints = parseBoundaryPoints(previousFloorData.boundary);
+                        if (!prevPoints || prevPoints.length < 3) {
+                            alert(`Lantai sebelumnya (${previousFloorData.name}) belum memiliki batas bentuk khusus yang tersimpan.`);
+                            return;
+                        }
+                        currentPoints = prevPoints.map(p => ({ x: p.x, y: p.y }));
+                        const statusEl = document.getElementById('indoor-tool-status');
+                        if (statusEl) {
+                            statusEl.textContent = `Bentuk batas berhasil disalin dari lantai sebelumnya (${previousFloorData.name}). Klik "Simpan Batas Lantai" untuk menyimpan perubahan.`;
+                        }
                     }
                     renderBoundary();
                 });
             });
+
+            // Salin batas bentuk dari pilihan lantai lain
+            const copyFloorSelect = document.getElementById('select-copy-floor-boundary');
+            if (copyFloorSelect) {
+                copyFloorSelect.addEventListener('change', function () {
+                    const selectedId = this.value;
+                    if (!selectedId) return;
+                    const targetFloor = otherFloorsData.find(f => String(f.id) === String(selectedId));
+                    if (!targetFloor) return;
+                    const targetPoints = parseBoundaryPoints(targetFloor.boundary);
+                    if (!targetPoints || targetPoints.length < 3) {
+                        alert(`Lantai "${targetFloor.name}" belum memiliki batas bentuk tersimpan.`);
+                        this.value = '';
+                        return;
+                    }
+                    currentPoints = targetPoints.map(p => ({ x: p.x, y: p.y }));
+                    renderBoundary();
+                    const statusEl = document.getElementById('indoor-tool-status');
+                    if (statusEl) {
+                        statusEl.textContent = `Bentuk batas berhasil disalin dari "${targetFloor.name}". Klik "Simpan Batas Lantai" untuk menyimpan perubahan.`;
+                    }
+                    this.value = '';
+                });
+            }
 
             // Add vertex
             addVertexBtn.addEventListener('click', function () {

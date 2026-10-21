@@ -2,10 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use App\Models\FloorNavigationPoint;
-use App\Models\FloorNavigationPath;
+use Illuminate\Database\Eloquent\Model;
 
 class Floor extends Model
 {
@@ -37,13 +35,14 @@ class Floor extends Model
     {
         return $this->hasMany(Room::class);
     }
-    public function floorNavigationPoints()
-{
-    return $this->hasMany(FloorNavigationPoint::class);
-}
 
-public function floorNavigationPaths()
-{
-    return $this->hasMany(FloorNavigationPath::class);
-}
+    public function floorNavigationPoints()
+    {
+        return $this->hasMany(FloorNavigationPoint::class);
+    }
+
+    public function floorNavigationPaths()
+    {
+        return $this->hasMany(FloorNavigationPath::class);
+    }
 }

@@ -11,9 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('campus_areas_and_buildings', function (Blueprint $table) {
-            //
-        });
+        if (! Schema::hasColumn('buildings', 'rotation')) {
+            Schema::table('buildings', function (Blueprint $table) {
+                $table->decimal('rotation', 8, 2)->default(0)->after('height');
+            });
+        }
+
+        if (! Schema::hasColumn('campus_areas', 'rotation')) {
+            Schema::table('campus_areas', function (Blueprint $table) {
+                $table->decimal('rotation', 8, 2)->default(0)->after('height');
+            });
+        }
     }
 
     /**
@@ -21,8 +29,16 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('campus_areas_and_buildings', function (Blueprint $table) {
-            //
-        });
+        if (Schema::hasColumn('buildings', 'rotation')) {
+            Schema::table('buildings', function (Blueprint $table) {
+                $table->dropColumn('rotation');
+            });
+        }
+
+        if (Schema::hasColumn('campus_areas', 'rotation')) {
+            Schema::table('campus_areas', function (Blueprint $table) {
+                $table->dropColumn('rotation');
+            });
+        }
     }
 };

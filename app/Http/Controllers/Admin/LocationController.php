@@ -91,7 +91,7 @@ class LocationController extends Controller
         $location->update($validated);
 
         return redirect()
-            ->route('admin.locations.index')
+            ->route('locations.index')
             ->with('success', 'Lokasi kampus berhasil diperbarui.');
     }
 
@@ -103,7 +103,7 @@ class LocationController extends Controller
         $location->delete();
 
         return redirect()
-            ->route('admin.locations.index')
+            ->route('locations.index')
             ->with('success', 'Lokasi kampus berhasil dihapus.');
     }
 }

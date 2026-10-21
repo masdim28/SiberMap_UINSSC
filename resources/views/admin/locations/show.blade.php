@@ -1210,13 +1210,13 @@
                                                 data-x="{{ $area->position_x }}" data-y="{{ $area->position_y }}"
                                                 data-width="{{ $area->width }}" data-height="{{ $area->height }}"
                                                 data-rotation="{{ $area->rotation ?? 0 }}" style="
-                                                        left: {{ ($area->position_x / 1000) * 100 }}%;
-                                                        top: {{ ($area->position_y / 600) * 100 }}%;
-                                                        width: {{ ($area->width / 1000) * 100 }}%;
-                                                        height: {{ ($area->height / 600) * 100 }}%;
-                                                        transform: rotate({{ $area->rotation ?? 0 }}deg);
-                                                        transform-origin: center center;
-                                                    " title="{{ $area->name }}">
+                                                            left: {{ ($area->position_x / 1000) * 100 }}%;
+                                                            top: {{ ($area->position_y / 600) * 100 }}%;
+                                                            width: {{ ($area->width / 1000) * 100 }}%;
+                                                            height: {{ ($area->height / 600) * 100 }}%;
+                                                            transform: rotate({{ $area->rotation ?? 0 }}deg);
+                                                            transform-origin: center center;
+                                                        " title="{{ $area->name }}">
                                                 <div>
                                                     <span class="campus-area-type">
                                                         @if($area->type === 'parking')
@@ -1280,9 +1280,9 @@
                                                     data-longitude="{{ $point->longitude ?? '' }}"
                                                     data-x="{{ $point->position_x }}" data-y="{{ $point->position_y }}"
                                                     style="
-                                                            left: {{ ($point->position_x / 1000) * 100 }}%;
-                                                            top: {{ ($point->position_y / 600) * 100 }}%;
-                                                        " title="{{ $point->name }}">
+                                                                left: {{ ($point->position_x / 1000) * 100 }}%;
+                                                                top: {{ ($point->position_y / 600) * 100 }}%;
+                                                            " title="{{ $point->name }}">
                                                     @if($point->type === 'campus_entrance')
                                                         ↪
                                                     @elseif($point->type === 'campus_exit')
@@ -1298,16 +1298,16 @@
                                                     </span>
 
                                                     <button type="button" class="navigation-point-gps-button" onclick="
-                                                                event.stopPropagation();
-                                                                openCoordinateMap({{ $point->id }});
-                                                            " title="Atur koordinat GPS">
+                                                                    event.stopPropagation();
+                                                                    openCoordinateMap({{ $point->id }});
+                                                                " title="Atur koordinat GPS">
                                                         📍
                                                     </button>
 
                                                     <button type="button" class="navigation-point-panorama-button" onclick="
-                                                                event.stopPropagation();
-                                                                openNavigationPanoramaModal({{ $point->id }});
-                                                            " title="Kelola panorama">
+                                                                    event.stopPropagation();
+                                                                    openNavigationPanoramaModal({{ $point->id }});
+                                                                " title="Kelola panorama">
                                                         🌀
                                                     </button>
                                                 </div>
@@ -1320,13 +1320,13 @@
                                                 data-x="{{ $building->position_x }}" data-y="{{ $building->position_y }}"
                                                 data-width="{{ $building->width }}" data-height="{{ $building->height }}"
                                                 data-rotation="{{ $building->rotation ?? 0 }}" style="
-                                                        left: {{ ($building->position_x / 1000) * 100 }}%;
-                                                        top: {{ ($building->position_y / 600) * 100 }}%;
-                                                        width: {{ ($building->width / 1000) * 100 }}%;
-                                                        height: {{ ($building->height / 600) * 100 }}%;
-                                                        transform: rotate({{ $building->rotation ?? 0 }}deg);
-                                                        transform-origin: center center;
-                                                    ">
+                                                            left: {{ ($building->position_x / 1000) * 100 }}%;
+                                                            top: {{ ($building->position_y / 600) * 100 }}%;
+                                                            width: {{ ($building->width / 1000) * 100 }}%;
+                                                            height: {{ ($building->height / 600) * 100 }}%;
+                                                            transform: rotate({{ $building->rotation ?? 0 }}deg);
+                                                            transform-origin: center center;
+                                                        ">
                                                 <span class="building-name">{{ $building->name }}</span>
                                                 <span class="resize-handle"></span>
                                                 <span class="rotate-handle"
@@ -1391,9 +1391,19 @@
 
                 {{-- DAFTAR GEDUNG TABLE/LIST --}}
                 <div class="bg-white rounded-2xl shadow-xs border border-gray-200/70">
-                    <div class="p-6 border-b border-gray-100">
-                        <h2 class="text-lg font-bold text-[#2D3B32]">Daftar Gedung</h2>
-                        <p class="text-xs text-gray-500 mt-0.5">Gedung-gedung terdaftar pada wilayah kampus ini.</p>
+                    <div class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-[#2D3B32]">Daftar Gedung</h2>
+                            <p class="text-xs text-gray-500 mt-0.5">Gedung-gedung terdaftar pada wilayah kampus ini.</p>
+                        </div>
+                        <a href="{{ route('buildings.create', ['location_id' => $location->id]) }}"
+                            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#52796F] text-white font-semibold rounded-xl hover:bg-[#3E4E43] transition text-xs shadow-xs shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4v16m8-8H4" />
+                            </svg>
+                            <span>Tambah Gedung</span>
+                        </a>
                     </div>
 
                     @if($location->buildings->count() > 0)
@@ -1425,7 +1435,15 @@
                         </div>
                     @else
                         <div class="p-8 text-center">
-                            <p class="text-xs text-gray-500">Belum ada gedung yang terdaftar pada lokasi ini.</p>
+                            <p class="text-xs text-gray-500 mb-3">Belum ada gedung yang terdaftar pada lokasi ini.</p>
+                            <a href="{{ route('buildings.create', ['location_id' => $location->id]) }}"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#52796F] text-white font-semibold rounded-xl hover:bg-[#3E4E43] transition text-xs shadow-xs">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 4v16m8-8H4" />
+                                </svg>
+                                <span>Tambah Gedung</span>
+                            </a>
                         </div>
                     @endif
                 </div>

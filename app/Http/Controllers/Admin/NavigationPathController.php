@@ -36,9 +36,9 @@ class NavigationPathController extends Controller
             ->where('location_id', $location->id)
             ->first();
 
-        if (!$fromPoint || !$toPoint) {
+        if (! $fromPoint || ! $toPoint) {
             return response()->json([
-                'message' => 'Titik navigasi tidak berada pada lokasi kampus ini.'
+                'message' => 'Titik navigasi tidak berada pada lokasi kampus ini.',
             ], 422);
         }
 
@@ -50,7 +50,7 @@ class NavigationPathController extends Controller
 
         if ($fromPoint->id === $toPoint->id) {
             return response()->json([
-                'message' => 'Titik awal dan titik tujuan tidak boleh sama.'
+                'message' => 'Titik awal dan titik tujuan tidak boleh sama.',
             ], 422);
         }
 
@@ -79,7 +79,7 @@ class NavigationPathController extends Controller
 
         if ($duplicate) {
             return response()->json([
-                'message' => 'Jalur antara kedua titik tersebut sudah ada.'
+                'message' => 'Jalur antara kedua titik tersebut sudah ada.',
             ], 422);
         }
 
@@ -117,12 +117,12 @@ class NavigationPathController extends Controller
     /**
      * Menghapus jalur navigasi.
      */
-   public function destroy(NavigationPath $navigationPath)
-{
-    $navigationPath->delete();
+    public function destroy(NavigationPath $navigationPath)
+    {
+        $navigationPath->delete();
 
-    return response()->json([
-        'message' => 'Jalur navigasi berhasil dihapus.',
-    ]);
-}
+        return response()->json([
+            'message' => 'Jalur navigasi berhasil dihapus.',
+        ]);
+    }
 }

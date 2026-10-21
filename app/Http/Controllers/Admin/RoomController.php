@@ -29,17 +29,17 @@ class RoomController extends Controller
     public function create(Request $request)
     {
         $floors = Floor::with([
-            'building.location'
+            'building.location',
         ])
-        ->orderBy('building_id')
-        ->orderBy('floor_number')
-        ->get();
+            ->orderBy('building_id')
+            ->orderBy('floor_number')
+            ->get();
 
         $selectedFloor = null;
 
         if ($request->filled('floor_id')) {
             $selectedFloor = Floor::with([
-                'building.location'
+                'building.location',
             ])->find($request->floor_id);
         }
 
@@ -184,49 +184,49 @@ class RoomController extends Controller
      * Hapus ruangan.
      */
     public function destroy(Room $room)
-{
-    $floorId = $room->floor_id;
+    {
+        $floorId = $room->floor_id;
 
-    // Ambil semua foto ruangan
-    $room->load([
-        'images',
-    ]);
+        // Ambil semua foto ruangan
+        $room->load([
+            'images',
+        ]);
 
-    // =========================================
-    // Hapus semua foto ruangan dari storage
-    // =========================================
-    foreach ($room->images as $image) {
+        // =========================================
+        // Hapus semua foto ruangan dari storage
+        // =========================================
+        foreach ($room->images as $image) {
 
-        if ($image->image) {
+            if ($image->image) {
 
-            $imagePath = storage_path(
-                'app/public/' . $image->image
-            );
+                $imagePath = storage_path(
+                    'app/public/'.$image->image
+                );
 
-            if (file_exists($imagePath)) {
-                unlink($imagePath);
+                if (file_exists($imagePath)) {
+                    unlink($imagePath);
+                }
             }
         }
+
+        // =========================================
+        // Hapus data ruangan
+        // =========================================
+        // Karena foreign key room_id menggunakan
+        // cascadeOnDelete(), data:
+        //
+        // room_images
+        //
+        // akan ikut terhapus dari database.
+        $room->delete();
+
+        return redirect()
+            ->route('floors.show', $floorId)
+            ->with(
+                'success',
+                'Ruangan dan seluruh media di dalamnya berhasil dihapus.'
+            );
     }
-
-    // =========================================
-    // Hapus data ruangan
-    // =========================================
-    // Karena foreign key room_id menggunakan
-    // cascadeOnDelete(), data:
-    //
-    // room_images
-    //
-    // akan ikut terhapus dari database.
-    $room->delete();
-
-    return redirect()
-        ->route('floors.show', $floorId)
-        ->with(
-            'success',
-            'Ruangan dan seluruh media di dalamnya berhasil dihapus.'
-        );
-}
 
     /**
      * Menyimpan posisi dan ukuran seluruh ruangan
@@ -273,7 +273,7 @@ class RoomController extends Controller
                 ->where('floor_id', $floor->id)
                 ->first();
 
-            if (!$room) {
+            if (! $room) {
                 continue;
             }
 

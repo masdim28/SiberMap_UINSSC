@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Building;
 use App\Models\Floor;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class FloorController extends Controller
 {
@@ -43,24 +42,24 @@ class FloorController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-    'building_id' => 'required|exists:buildings,id',
-    'floor_number' => 'required|integer|min:1|max:100',
-    'name' => 'required|string|max:255',
+            'building_id' => 'required|exists:buildings,id',
+            'floor_number' => 'required|integer|min:1|max:100',
+            'name' => 'required|string|max:255',
 
-    'real_width_m' => [
-        'nullable',
-        'numeric',
-        'min:0.01',
-        'max:10000',
-    ],
+            'real_width_m' => [
+                'nullable',
+                'numeric',
+                'min:0.01',
+                'max:10000',
+            ],
 
-    'real_height_m' => [
-        'nullable',
-        'numeric',
-        'min:0.01',
-        'max:10000',
-    ],
-]);
+            'real_height_m' => [
+                'nullable',
+                'numeric',
+                'min:0.01',
+                'max:10000',
+            ],
+        ]);
 
         $floor = Floor::create($validated);
 
@@ -81,9 +80,35 @@ class FloorController extends Controller
             'floorNavigationPaths',
         ]);
 
+        $previousFloor = Floor::where('building_id', $floor->building_id)
+            ->where('id', '!=', $floor->id)
+            ->where(function ($query) use ($floor) {
+                $query->where('floor_number', '<', $floor->floor_number)
+                    ->orWhere(function ($sub) use ($floor) {
+                        $sub->where('floor_number', $floor->floor_number)
+                            ->where('id', '<', $floor->id);
+                    });
+            })
+            ->orderByDesc('floor_number')
+            ->orderByDesc('id')
+            ->first();
+
+        if (! $previousFloor) {
+            $previousFloor = Floor::where('building_id', $floor->building_id)
+                ->where('id', '<', $floor->id)
+                ->orderByDesc('id')
+                ->first();
+        }
+
+        $otherFloors = Floor::where('building_id', $floor->building_id)
+            ->where('id', '!=', $floor->id)
+            ->orderBy('floor_number')
+            ->orderBy('id')
+            ->get(['id', 'building_id', 'floor_number', 'name', 'boundary']);
+
         return view(
             'admin.floors.show',
-            compact('floor')
+            compact('floor', 'previousFloor', 'otherFloors')
         );
     }
 
@@ -144,7 +169,7 @@ class FloorController extends Controller
             // Hapus panorama lama
             if ($floor->panorama) {
                 $oldPath = storage_path(
-                    'app/public/' . $floor->panorama
+                    'app/public/'.$floor->panorama
                 );
 
                 if (file_exists($oldPath)) {
@@ -187,7 +212,7 @@ class FloorController extends Controller
                 if ($image->image) {
 
                     $imagePath = storage_path(
-                        'app/public/' . $image->image
+                        'app/public/'.$image->image
                     );
 
                     if (file_exists($imagePath)) {
@@ -218,7 +243,7 @@ class FloorController extends Controller
         if ($floor->panorama) {
 
             $panoramaPath = storage_path(
-                'app/public/' . $floor->panorama
+                'app/public/'.$floor->panorama
             );
 
             if (file_exists($panoramaPath)) {

@@ -18,19 +18,19 @@ class DashboardController extends Controller
     {
         $locationsCount = Location::count();
         $buildingsCount = Building::count();
-        $floorsCount    = Floor::count();
-        $roomsCount     = Room::count();
+        $floorsCount = Floor::count();
+        $roomsCount = Room::count();
 
         // Hitung total seluruh media (foto & panorama 360°)
-        $roomImagesCount     = RoomImage::count();
-        $buildingPanoramas   = Building::whereNotNull('panorama')->where('panorama', '!=', '')->count();
-        $floorPanoramas      = Floor::whereNotNull('panorama')->where('panorama', '!=', '')->count();
-        $mediaCount          = $roomImagesCount + $buildingPanoramas + $floorPanoramas;
+        $roomImagesCount = RoomImage::count();
+        $buildingPanoramas = Building::whereNotNull('panorama')->where('panorama', '!=', '')->count();
+        $floorPanoramas = Floor::whereNotNull('panorama')->where('panorama', '!=', '')->count();
+        $mediaCount = $roomImagesCount + $buildingPanoramas + $floorPanoramas;
 
-        $firstLocation   = Location::first();
-        $firstBuilding   = Building::first();
-        $firstFloor      = Floor::first();
-        $firstRoom       = Room::first();
+        $firstLocation = Location::first();
+        $firstBuilding = Building::first();
+        $firstFloor = Floor::first();
+        $firstRoom = Room::first();
 
         // Data terbaru untuk tampilan ringkas aktivitas
         $recentLocations = Location::latest()->take(4)->get();

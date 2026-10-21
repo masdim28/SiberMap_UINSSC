@@ -18,7 +18,7 @@ class CampusAreaController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'type' => [
                 'required',
-                'in:parking,garden,field,open_area,other'
+                'in:parking,garden,field,open_area,other',
             ],
             'position_x' => ['required', 'numeric', 'min:0', 'max:1000'],
             'position_y' => ['required', 'numeric', 'min:0', 'max:600'],

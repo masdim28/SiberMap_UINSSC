@@ -22,7 +22,7 @@ return new class extends Migration
                         Storage::disk('public')->delete($file);
                     }
                 }
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 // Abaikan jika storage belum terkonfigurasi saat rollback/migrasi
             }
 
@@ -35,7 +35,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        if (!Schema::hasTable('room_panoramas')) {
+        if (! Schema::hasTable('room_panoramas')) {
             Schema::create('room_panoramas', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('room_id')

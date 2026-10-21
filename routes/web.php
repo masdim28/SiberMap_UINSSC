@@ -1,9 +1,20 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\SiberMapController;
+use App\Http\Controllers\Admin\BuildingController;
+use App\Http\Controllers\Admin\CampusAreaController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FloorController;
+use App\Http\Controllers\Admin\FloorNavigationPathController;
 use App\Http\Controllers\Admin\FloorNavigationPointController;
+use App\Http\Controllers\Admin\LocationController;
+use App\Http\Controllers\Admin\NavigationPathController;
+use App\Http\Controllers\Admin\NavigationPointController;
+use App\Http\Controllers\Admin\RoomController;
+use App\Http\Controllers\Admin\RoomImageController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SiberMapController;
+use Illuminate\Support\Facades\Route;
+
 /*
 |--------------------------------------------------------------------------
 | Public Routes (SiberMap - Tanpa Login)
@@ -38,9 +49,8 @@ Route::middleware(['auth', 'admin'])
 
         Route::get(
             '/dashboardsibermap',
-            [\App\Http\Controllers\Admin\DashboardController::class, 'index']
+            [DashboardController::class, 'index']
         )->name('admin.dashboard');
-
 
         /*
         |--------------------------------------------------------------------------
@@ -50,9 +60,8 @@ Route::middleware(['auth', 'admin'])
 
         Route::resource(
             'locations',
-            \App\Http\Controllers\Admin\LocationController::class
+            LocationController::class
         );
-
 
         /*
         |--------------------------------------------------------------------------
@@ -62,19 +71,18 @@ Route::middleware(['auth', 'admin'])
 
         Route::post(
             '/locations/{location}/campus-areas',
-            [\App\Http\Controllers\Admin\CampusAreaController::class, 'store']
+            [CampusAreaController::class, 'store']
         )->name('locations.campus-areas.store');
 
         Route::post(
             '/locations/{location}/campus-areas/positions',
-            [\App\Http\Controllers\Admin\CampusAreaController::class, 'savePositions']
+            [CampusAreaController::class, 'savePositions']
         )->name('locations.campus-areas.positions');
 
         Route::delete(
             '/locations/{location}/campus-areas/{campusArea}',
-            [\App\Http\Controllers\Admin\CampusAreaController::class, 'destroy']
+            [CampusAreaController::class, 'destroy']
         )->name('locations.campus-areas.destroy');
-
 
         /*
         |--------------------------------------------------------------------------
@@ -84,19 +92,18 @@ Route::middleware(['auth', 'admin'])
 
         Route::resource(
             'buildings',
-            \App\Http\Controllers\Admin\BuildingController::class
+            BuildingController::class
         );
 
         Route::post(
             '/locations/{location}/buildings/positions',
-            [\App\Http\Controllers\Admin\BuildingController::class, 'savePositions']
+            [BuildingController::class, 'savePositions']
         )->name('locations.buildings.positions');
 
         Route::delete(
             '/buildings/{building}/panorama',
-            [\App\Http\Controllers\Admin\BuildingController::class, 'deletePanorama']
+            [BuildingController::class, 'deletePanorama']
         )->name('buildings.panorama.destroy');
-
 
         /*
         |--------------------------------------------------------------------------
@@ -106,42 +113,41 @@ Route::middleware(['auth', 'admin'])
 
         Route::post(
             '/locations/{location}/navigation-points',
-            [\App\Http\Controllers\Admin\NavigationPointController::class, 'store']
+            [NavigationPointController::class, 'store']
         )->name('locations.navigation-points.store');
 
         Route::post(
             '/locations/{location}/navigation-points/positions',
-            [\App\Http\Controllers\Admin\NavigationPointController::class, 'savePositions']
+            [NavigationPointController::class, 'savePositions']
         )->name('locations.navigation-points.positions');
 
         Route::post(
             '/locations/{location}/navigation-points/{navigationPoint}/coordinates',
-            [\App\Http\Controllers\Admin\NavigationPointController::class, 'updateCoordinates']
+            [NavigationPointController::class, 'updateCoordinates']
         )->name('locations.navigation-points.coordinates.update');
 
         Route::post(
             '/navigation-points/{navigationPoint}/panorama',
-            [\App\Http\Controllers\Admin\NavigationPointController::class, 'updatePanorama']
+            [NavigationPointController::class, 'updatePanorama']
         )->name('navigation-points.panorama.update');
-        
+
         Route::post(
             '/locations/{location}/navigation-points/path',
             [
-                \App\Http\Controllers\Admin\NavigationPointController::class,
-                'createPath'
+                NavigationPointController::class,
+                'createPath',
             ]
         )->name('locations.navigation-points.path.store');
 
         Route::delete(
             '/navigation-points/{navigationPoint}/panorama',
-            [\App\Http\Controllers\Admin\NavigationPointController::class, 'destroyPanorama']
+            [NavigationPointController::class, 'destroyPanorama']
         )->name('navigation-points.panorama.destroy');
 
         Route::delete(
             '/navigation-points/{navigationPoint}',
-            [\App\Http\Controllers\Admin\NavigationPointController::class, 'destroy']
+            [NavigationPointController::class, 'destroy']
         )->name('navigation-points.destroy');
-
 
         /*
         |--------------------------------------------------------------------------
@@ -151,14 +157,13 @@ Route::middleware(['auth', 'admin'])
 
         Route::post(
             '/locations/{location}/navigation-paths',
-            [\App\Http\Controllers\Admin\NavigationPathController::class, 'store']
+            [NavigationPathController::class, 'store']
         )->name('locations.navigation-paths.store');
 
         Route::delete(
             '/navigation-paths/{navigationPath}',
-            [\App\Http\Controllers\Admin\NavigationPathController::class, 'destroy']
+            [NavigationPathController::class, 'destroy']
         )->name('navigation-paths.destroy');
-
 
         /*
         |--------------------------------------------------------------------------
@@ -168,52 +173,52 @@ Route::middleware(['auth', 'admin'])
 
         Route::resource(
             'floors',
-            \App\Http\Controllers\Admin\FloorController::class
+            FloorController::class
         );
 
         Route::delete(
             '/floors/{floor}/panorama',
-            [\App\Http\Controllers\Admin\FloorController::class, 'deletePanorama']
+            [FloorController::class, 'deletePanorama']
         )->name('floors.panorama.destroy');
 
         Route::put(
             '/floors/{floor}/boundary',
-            [\App\Http\Controllers\Admin\FloorController::class, 'updateBoundary']
+            [FloorController::class, 'updateBoundary']
         )->name('floors.boundary.update');
-Route::post(
-    '/floors/{floor}/navigation-points',
-    [FloorNavigationPointController::class, 'store']
-)->name('floors.navigation-points.store');
+        Route::post(
+            '/floors/{floor}/navigation-points',
+            [FloorNavigationPointController::class, 'store']
+        )->name('floors.navigation-points.store');
 
-Route::post(
-    '/floors/{floor}/navigation-points/positions',
-    [FloorNavigationPointController::class, 'savePositions']
-)->name('floors.navigation-points.positions');
+        Route::post(
+            '/floors/{floor}/navigation-points/positions',
+            [FloorNavigationPointController::class, 'savePositions']
+        )->name('floors.navigation-points.positions');
 
-Route::delete(
-    '/floors/{floor}/navigation-points/{floorNavigationPoint}',
-    [FloorNavigationPointController::class, 'destroy']
-)->name('floors.navigation-points.destroy');
+        Route::delete(
+            '/floors/{floor}/navigation-points/{floorNavigationPoint}',
+            [FloorNavigationPointController::class, 'destroy']
+        )->name('floors.navigation-points.destroy');
 
-Route::match(
-    ['POST', 'PUT'],
-    '/floors/{floor}/navigation-points/{floorNavigationPoint}/panorama',
-    [FloorNavigationPointController::class, 'updatePanorama']
-)->name('floors.navigation-points.panorama.update');
+        Route::match(
+            ['POST', 'PUT'],
+            '/floors/{floor}/navigation-points/{floorNavigationPoint}/panorama',
+            [FloorNavigationPointController::class, 'updatePanorama']
+        )->name('floors.navigation-points.panorama.update');
 
-Route::delete(
-    '/floors/{floor}/navigation-points/{floorNavigationPoint}/panorama',
-    [FloorNavigationPointController::class, 'destroyPanorama']
-)->name('floors.navigation-points.panorama.destroy');
-Route::post(
-    '/floors/{floor}/navigation-paths',
-    [\App\Http\Controllers\Admin\FloorNavigationPathController::class, 'store']
-)->name('floors.navigation-paths.store');
+        Route::delete(
+            '/floors/{floor}/navigation-points/{floorNavigationPoint}/panorama',
+            [FloorNavigationPointController::class, 'destroyPanorama']
+        )->name('floors.navigation-points.panorama.destroy');
+        Route::post(
+            '/floors/{floor}/navigation-paths',
+            [FloorNavigationPathController::class, 'store']
+        )->name('floors.navigation-paths.store');
 
-Route::delete(
-    '/floors/{floor}/navigation-paths/{floorNavigationPath}',
-    [\App\Http\Controllers\Admin\FloorNavigationPathController::class, 'destroy']
-)->name('floors.navigation-paths.destroy');        
+        Route::delete(
+            '/floors/{floor}/navigation-paths/{floorNavigationPath}',
+            [FloorNavigationPathController::class, 'destroy']
+        )->name('floors.navigation-paths.destroy');
         /*
         |--------------------------------------------------------------------------
         | Ruangan, Gambar & Panorama Ruangan
@@ -222,27 +227,27 @@ Route::delete(
 
         Route::resource(
             'rooms',
-            \App\Http\Controllers\Admin\RoomController::class
+            RoomController::class
         );
 
         Route::get(
             '/rooms/{room}/images/create',
-            [\App\Http\Controllers\Admin\RoomImageController::class, 'create']
+            [RoomImageController::class, 'create']
         )->name('rooms.images.create');
 
         Route::post(
             '/rooms/{room}/images',
-            [\App\Http\Controllers\Admin\RoomImageController::class, 'store']
+            [RoomImageController::class, 'store']
         )->name('rooms.images.store');
 
         Route::delete(
             '/room-images/{roomImage}',
-            [\App\Http\Controllers\Admin\RoomImageController::class, 'destroy']
+            [RoomImageController::class, 'destroy']
         )->name('rooms.images.destroy');
 
         Route::post(
             '/floors/{floor}/rooms/positions',
-            [\App\Http\Controllers\Admin\RoomController::class, 'savePositions']
+            [RoomController::class, 'savePositions']
         )->name('floors.rooms.positions');
     });
 

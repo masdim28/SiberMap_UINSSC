@@ -1,39 +1,33 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="csrf-token"
-        content="{{ csrf_token() }}"
-    >
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>SiberMap UINSSC - Peta & Navigasi Kampus</title>
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
     <!-- Pannellum 360° Viewer -->
-    <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"
-    />
-    <script
-        src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
+    <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js">
     </script>
 
     <style>
         /* =========================================================
            RESET & GLOBAL DESIGN TOKENS
         ========================================================= */
-        *, *::before, *::after {
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
         }
 
@@ -60,12 +54,13 @@
             --shadow-glow: 0 0 20px rgba(5, 150, 105, 0.25);
         }
 
-        html, body {
+        html,
+        body {
             margin: 0;
             padding: 0;
             min-height: 100%;
             font-family: 'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: 
+            background:
                 radial-gradient(1200px circle at 0% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 60%),
                 radial-gradient(1000px circle at 100% 100%, rgba(245, 158, 11, 0.07) 0%, transparent 50%),
                 radial-gradient(800px circle at 50% 50%, rgba(6, 78, 59, 0.03) 0%, transparent 60%),
@@ -81,18 +76,23 @@
             width: 8px;
             height: 8px;
         }
+
         ::-webkit-scrollbar-track {
             background: #f1f5f9;
         }
+
         ::-webkit-scrollbar-thumb {
             background: #cbd5e1;
             border-radius: 999px;
         }
+
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
 
-        button, input, select {
+        button,
+        input,
+        select {
             font: inherit;
         }
 
@@ -259,8 +259,15 @@
         }
 
         @keyframes searchFadeIn {
-            from { opacity: 0; transform: translateY(-6px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .search-empty {
@@ -429,8 +436,17 @@
         }
 
         @keyframes pulseDot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(0.85); }
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(0.85);
+            }
         }
 
         .hero-title {
@@ -490,8 +506,15 @@
         }
 
         @keyframes viewFadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* =========================================================
@@ -888,54 +911,224 @@
         }
 
         /* =========================================================
-           BUILDINGS ON MAP
+           BUILDINGS ON MAP (3D EXTRUDED ARCHITECTURAL BUILDINGS)
         ========================================================= */
-        .public-building {
+        .public-building,
+        .start-map-building {
             position: absolute;
+            min-width: 36px;
+            min-height: 30px;
+            background: transparent;
+            border: none;
+            padding: 0;
+            box-shadow: none;
+            cursor: pointer;
+            user-select: none;
+            overflow: visible;
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Bayangan Tanah 3D (Ground Cast Shadow) */
+        .building-shadow-3d {
+            position: absolute;
+            left: 2px;
+            right: 2px;
+            bottom: -3px;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.18);
+            filter: blur(3px);
+            border-radius: 6px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Dinding Depan 3D (Facade Ekstrusi Tinggi Sesuai Jumlah Lantai) */
+        .building-facade-3d {
+            position: absolute;
+            left: 3px;   /* sama dengan inset roof agar rata */
+            right: 3px;
+            top: calc(100% - var(--extrusion-h, 12px));
+            height: var(--extrusion-h, 12px);
+            background: linear-gradient(180deg, #059669 0%, #064e3b 100%);
+            border: 1.5px solid #047857;
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            display: flex;
+            flex-direction: column-reverse;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .building-facade-floor {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6px;
+            border-top: 1px solid rgba(255, 255, 255, 0.32);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.16) 100%);
+            box-sizing: border-box;
+        }
+
+        .building-facade-windows {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .b-win {
+            width: 7px;
+            height: 4px;
+            background: #a7f3d0;
+            border-radius: 1px;
+            box-shadow: 0 0 2px rgba(167, 243, 208, 0.7);
+            opacity: 0.85;
+        }
+
+        .building-floor-num {
+            font-size: 8px;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.75);
+            margin-left: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        /* Atap Gedung 3D (Roof Plate Terangkat 3D ke Atas) */
+        .building-roof-3d {
+            position: absolute;
+            left: 3px;   /* jarak agar tidak menempel antar gedung */
+            right: 3px;
+            top: calc(-1 * var(--extrusion-h, 12px));
+            width: calc(100% - 6px);
+            height: 100%;
+            z-index: 3;
+            pointer-events: auto;
+        }
+
+        .building-roof-plate {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+            border: 2px solid #059669;
+            border-radius: 7px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 6px;
+            box-sizing: border-box;
+            position: relative;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .building-roof-content {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-width: 32px;
-            min-height: 28px;
-            padding: 6px 8px;
-            border: 2px solid #059669;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-            color: #064e3b;
-            font-size: 12px;
-            font-weight: 800;
+            gap: 2px;
+            width: 100%;
+            overflow: hidden;
             text-align: center;
-            line-height: 1.25;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(6, 78, 59, 0.12);
-            transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-            user-select: none;
+        }
+
+        .building-roof-name {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #064e3b;
+            line-height: 1.2;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: normal;
             word-break: break-word;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
         }
 
-        .public-building:hover {
-            z-index: 25;
-            background: #ecfdf5;
+        .building-roof-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            color: #047857;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        /* Hover Effect 3D */
+        .public-building:hover,
+        .start-map-building:hover {
+            z-index: 45 !important;
+        }
+
+        .public-building:hover .building-roof-plate,
+        .start-map-building:hover .building-roof-plate {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
             border-color: #047857;
-            transform: translateY(-2px) scale(1.02);
-            box-shadow: 0 8px 24px rgba(5, 150, 105, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(5, 150, 105, 0.35);
         }
 
-        .public-building.selected {
-            z-index: 35;
-            background: #047857;
-            color: #ffffff;
-            border-color: #f59e0b;
-            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35), 0 8px 20px rgba(4, 120, 87, 0.3);
+        .public-building:hover .building-facade-3d,
+        .start-map-building:hover .building-facade-3d {
+            filter: brightness(1.1);
+        }
+
+        /* Selected State (Target Navigasi atau Posisi Terpilih) */
+        .public-building.selected,
+        .start-map-building.is-selected {
+            z-index: 55 !important;
+        }
+
+        .public-building.selected .building-roof-plate,
+        .start-map-building.is-selected .building-roof-plate {
+            background: linear-gradient(135deg, #047857 0%, #064e3b 100%) !important;
+            border-color: #f59e0b !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45), 0 8px 24px rgba(4, 120, 87, 0.45) !important;
+        }
+
+        .public-building.selected .building-roof-name,
+        .start-map-building.is-selected .building-roof-name {
+            color: #ffffff !important;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+        }
+
+        .public-building.selected .building-roof-badge,
+        .start-map-building.is-selected .building-roof-badge {
+            background: #f59e0b !important;
+            border-color: #d97706 !important;
+            color: #78350f !important;
+            font-weight: 900 !important;
+        }
+
+        .public-building.selected .building-facade-3d,
+        .start-map-building.is-selected .building-facade-3d {
+            background: linear-gradient(180deg, #d97706 0%, #92400e 100%) !important;
+            border-color: #f59e0b !important;
+        }
+
+        .public-building.selected .b-win,
+        .start-map-building.is-selected .b-win {
+            background: #fde68a !important;
+            box-shadow: 0 0 3px #fbbf24 !important;
         }
 
         /* =========================================================
-           CAMPUS AREAS
+           CAMPUS AREAS (KOTAK / PERSEGI - PARKIRAN, TAMAN, DLL)
         ========================================================= */
-        .public-campus-area {
+        .public-campus-area,
+        .start-map-area {
             position: absolute;
             display: flex;
             flex-direction: column;
@@ -944,23 +1137,63 @@
             min-width: 32px;
             min-height: 28px;
             padding: 6px 8px;
-            border: 2px dashed #f59e0b;
-            border-radius: 999px;
-            background: rgba(254, 243, 199, 0.65);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-            color: #92400e;
+            border-radius: 6px !important; /* KOTAK / PERSEGI - BUKAN OVAL */
             font-size: 11px;
             font-weight: 800;
             text-align: center;
             pointer-events: none;
             z-index: 5;
-            box-shadow: 0 3px 8px rgba(245, 158, 11, 0.15);
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Area Tipe: Parkiran (Kotak dengan garis marka bay parkir) */
+        .public-campus-area.area-type-parking,
+        .start-map-area.area-type-parking {
+            background-color: #f1f5f9;
+            background-image: repeating-linear-gradient(90deg, transparent, transparent 16px, rgba(148, 163, 184, 0.3) 16px, rgba(148, 163, 184, 0.3) 18px);
+            border: 2px dashed #64748b;
+            color: #1e293b;
+        }
+
+        /* Area Tipe: Taman (Kotak rumput hijau asri) */
+        .public-campus-area.area-type-garden,
+        .start-map-area.area-type-garden {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            border: 2px solid #16a34a;
+            color: #14532d;
+            box-shadow: 0 2px 8px rgba(22, 163, 74, 0.15);
+        }
+
+        /* Area Tipe: Lapangan */
+        .public-campus-area.area-type-field,
+        .start-map-area.area-type-field {
+            background: linear-gradient(135deg, #ecfdf5 0%, #a7f3d0 100%);
+            border: 2px solid #059669;
+            color: #064e3b;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.15);
+        }
+
+        /* Area Tipe: Area Terbuka / Plaza */
+        .public-campus-area.area-type-open_area,
+        .start-map-area.area-type-open_area {
+            background: #f8fafc;
+            border: 2px dashed #94a3b8;
+            color: #334155;
+        }
+
+        /* Area Tipe: Default / Lainnya */
+        .public-campus-area.area-type-default,
+        .start-map-area.area-type-default {
+            background: rgba(254, 243, 199, 0.85);
+            border: 2px dashed #f59e0b;
+            color: #92400e;
         }
 
         .public-campus-area-icon {
             display: block;
-            font-size: 18px;
+            font-size: 16px;
             line-height: 1;
             margin-bottom: 2px;
         }
@@ -984,6 +1217,7 @@
             height: 100%;
             pointer-events: none;
             overflow: visible;
+            z-index: 20; /* Di atas gedung (10+floors max ~15), di bawah navigation points (40) */
         }
 
         .navigation-paths {
@@ -1043,7 +1277,7 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
             pointer-events: auto;
             cursor: pointer;
-            z-index: 40;
+            z-index: 40; /* Di atas navigation-layer (20) dan gedung (max ~15) */
             transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
 
@@ -1052,9 +1286,18 @@
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
         }
 
-        .navigation-point.type-campus_entrance { background: #16a34a; }
-        .navigation-point.type-campus_exit { background: #dc2626; }
-        .navigation-point.type-building_entrance { background: #2563eb; }
+        .navigation-point.type-campus_entrance {
+            background: #16a34a;
+        }
+
+        .navigation-point.type-campus_exit {
+            background: #dc2626;
+        }
+
+        .navigation-point.type-building_entrance {
+            background: #2563eb;
+        }
+
         .navigation-point.type-junction {
             background: #eab308;
             color: #111827;
@@ -1117,6 +1360,7 @@
             .nav-route-marker.step .nav-route-marker-label {
                 display: none !important;
             }
+
             .nav-route-marker.step.is-active .nav-route-marker-label,
             .nav-route-marker.step:hover .nav-route-marker-label {
                 display: block !important;
@@ -1126,6 +1370,7 @@
                 transform: translateX(-50%);
                 z-index: 70;
             }
+
             .navigation-point-label {
                 max-width: 105px;
                 font-size: 9px;
@@ -1256,10 +1501,21 @@
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
         }
 
-        .legend-green { background: #16a34a; }
-        .legend-red { background: #dc2626; }
-        .legend-blue { background: #2563eb; }
-        .legend-yellow { background: #eab308; }
+        .legend-green {
+            background: #16a34a;
+        }
+
+        .legend-red {
+            background: #dc2626;
+        }
+
+        .legend-blue {
+            background: #2563eb;
+        }
+
+        .legend-yellow {
+            background: #eab308;
+        }
 
         /* =========================================================
            DETAIL GEDUNG
@@ -1525,9 +1781,12 @@
         }
 
         @keyframes junctionPulse {
-            0%, 100% {
+
+            0%,
+            100% {
                 box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.4), 0 4px 10px rgba(99, 102, 241, 0.4);
             }
+
             50% {
                 box-shadow: 0 0 0 6px rgba(139, 92, 246, 0.2), 0 4px 14px rgba(99, 102, 241, 0.6);
             }
@@ -1665,7 +1924,7 @@
             font-weight: 800;
         }
 
-        .start-form > p {
+        .start-form>p {
             margin: 7px 0 18px;
             color: var(--text-muted);
             font-size: 13.5px;
@@ -1847,75 +2106,9 @@
             font-weight: 800;
         }
 
-        .start-map-building {
-            position: absolute;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 4px 6px;
-            border: 2px solid #059669;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.92);
-            color: #064e3b;
-            font-size: 11px;
-            font-weight: 800;
-            text-align: center;
-            pointer-events: auto !important;
-            cursor: pointer;
-            z-index: 20;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-        }
-
-        .start-map-building:hover {
-            transform: scale(1.03);
-            border-color: #047857;
-            background: #f0fdf4;
-            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);
-            z-index: 35;
-        }
-
-        .start-map-building.is-selected {
-            border-color: #047857 !important;
-            background: #d1fae5 !important;
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.5), 0 6px 18px rgba(0, 0, 0, 0.18) !important;
-            transform: scale(1.04) !important;
-            z-index: 45 !important;
-        }
-
         .start-map-area {
-            position: absolute;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 4px 6px;
-            border: 2px dashed #f59e0b;
-            border-radius: 8px;
-            background: rgba(245, 158, 11, 0.18);
-            color: #92400e;
-            font-size: 10.5px;
-            font-weight: 800;
-            text-align: center;
             pointer-events: auto !important;
             cursor: pointer;
-            z-index: 20;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .start-map-area:hover {
-            transform: scale(1.03);
-            border-color: #d97706;
-            background: rgba(245, 158, 11, 0.28);
-            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
-            z-index: 35;
-        }
-
-        .start-map-area.is-selected {
-            border-color: #d97706 !important;
-            background: rgba(245, 158, 11, 0.38) !important;
-            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.5), 0 6px 18px rgba(0, 0, 0, 0.18) !important;
-            transform: scale(1.04) !important;
-            z-index: 45 !important;
         }
 
         .start-map-point {
@@ -1997,8 +2190,15 @@
         }
 
         @keyframes startUserMarkerPop {
-            from { opacity: 0; transform: translate(-50%, -100%) scale(0.7); }
-            to { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+            from {
+                opacity: 0;
+                transform: translate(-50%, -100%) scale(0.7);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, -100%) scale(1);
+            }
         }
 
         .start-gps-status {
@@ -2009,16 +2209,27 @@
             line-height: 1.5;
         }
 
-        .start-gps-status-loading { background: #eff6ff; color: #1d4ed8; }
-        .start-gps-status-success { background: #ecfdf5; color: #047857; }
-        .start-gps-status-warning { background: #fffbeb; color: #92400e; }
+        .start-gps-status-loading {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .start-gps-status-success {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .start-gps-status-warning {
+            background: #fffbeb;
+            color: #92400e;
+        }
 
         .start-map-navigation-layer {
             position: absolute;
             inset: 0;
             width: 100%;
             height: 100%;
-            z-index: 40;
+            z-index: 20; /* Di atas gedung (max ~15), di bawah nav points (40) */
             pointer-events: none;
         }
 
@@ -2032,7 +2243,9 @@
         }
 
         @keyframes navDash {
-            to { stroke-dashoffset: -20; }
+            to {
+                stroke-dashoffset: -20;
+            }
         }
 
         .nav-path-active {
@@ -2062,8 +2275,15 @@
         }
 
         @keyframes modalFadeIn {
-            from { opacity: 0; transform: scale(0.96); }
-            to { opacity: 1; transform: scale(1); }
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
         }
 
         .modal-content {
@@ -2173,10 +2393,29 @@
             line-height: 1.5;
         }
 
-        .status-info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-        .status-success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-        .status-warning { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
-        .status-error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .status-info {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        .status-success {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status-warning {
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .status-error {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
 
         /* =========================================================
            RESPONSIVE DESIGN (LAPTOP, TABLET, HP / SMARTPHONE)
@@ -2338,8 +2577,15 @@
         }
 
         @keyframes fadeInNav {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .multi-stage-header {
@@ -2400,6 +2646,134 @@
             background: rgba(251, 191, 36, 0.22);
             border-color: rgba(251, 191, 36, 0.45);
             color: #fef3c7;
+        }
+
+        .stage-pill-badge.lift-pill {
+            background: rgba(59, 130, 246, 0.28);
+            border-color: rgba(147, 197, 253, 0.55);
+            color: #dbeafe;
+        }
+
+        .stage-pill-badge.stair-pill {
+            background: rgba(245, 158, 11, 0.28);
+            border-color: rgba(253, 230, 138, 0.55);
+            color: #fef3c7;
+        }
+
+        .stage-pill-badge.mixed-pill {
+            background: rgba(139, 92, 246, 0.28);
+            border-color: rgba(196, 181, 253, 0.55);
+            color: #ede9fe;
+        }
+
+        /* Kartu Pengalih Rute Vertikal (Lift vs Tangga) */
+        .transit-switch-card {
+            margin-top: 10px;
+            padding: 12px 18px;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+            border: 1.5px solid #a7f3d0;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 12px rgba(6, 78, 59, 0.06);
+            transition: all 0.25s ease;
+        }
+
+        .transit-switch-card.using-stair {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-color: #fde68a;
+        }
+
+        .transit-switch-card.using-mixed {
+            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+            border-color: #c4b5fd;
+        }
+
+        .transit-switch-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1 1 280px;
+        }
+
+        .transit-switch-icon {
+            font-size: 26px;
+            line-height: 1;
+            padding: 8px;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .transit-switch-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #065f46;
+        }
+
+        .transit-switch-card.using-stair .transit-switch-title {
+            color: #92400e;
+        }
+
+        .transit-switch-desc {
+            font-size: 11.5px;
+            color: #047857;
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        .transit-switch-card.using-stair .transit-switch-desc {
+            color: #b45309;
+        }
+
+        .btn-transit-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            border: none;
+            white-space: nowrap;
+        }
+
+        .btn-transit-toggle.btn-use-stair {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #ffffff;
+        }
+
+        .btn-transit-toggle.btn-use-stair:hover {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(217, 119, 6, 0.25);
+        }
+
+        .btn-transit-toggle.btn-use-lift {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: #ffffff;
+        }
+
+        .btn-transit-toggle.btn-use-lift:hover {
+            background: linear-gradient(135deg, #047857 0%, #064e3b 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(4, 120, 87, 0.25);
+        }
+
+        .badge-no-lift {
+            font-size: 11px;
+            font-weight: 700;
+            color: #6b7280;
+            background: #e5e7eb;
+            padding: 5px 12px;
+            border-radius: 999px;
+            white-space: nowrap;
         }
 
         /* Stepper bar */
@@ -2579,10 +2953,13 @@
         }
 
         @keyframes indoorRouteGlowPulse {
-            0%, 100% {
+
+            0%,
+            100% {
                 stroke-width: 12;
                 stroke: rgba(37, 99, 235, 0.28);
             }
+
             50% {
                 stroke-width: 17;
                 stroke: rgba(37, 99, 235, 0.55);
@@ -2611,7 +2988,9 @@
         }
 
         @keyframes indoorRouteDash {
-            to { stroke-dashoffset: -22; }
+            to {
+                stroke-dashoffset: -22;
+            }
         }
 
         .indoor-pulse-dot {
@@ -2645,15 +3024,31 @@
         }
 
         @keyframes indoorPulseBlue {
-            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.6); }
-            70% { box-shadow: 0 0 0 14px rgba(37, 99, 235, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+            0% {
+                box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.6);
+            }
+
+            70% {
+                box-shadow: 0 0 0 14px rgba(37, 99, 235, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+            }
         }
 
         @keyframes indoorPulseRed {
-            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); }
-            70% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+            0% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6);
+            }
+
+            70% {
+                box-shadow: 0 0 0 14px rgba(220, 38, 38, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+            }
         }
 
         /* Cross Campus Journey Tracker */
@@ -2782,9 +3177,11 @@
                 gap: 8px;
                 justify-content: space-around;
             }
+
             .outdoor-nav-hud .hud-val {
                 font-size: 12px;
             }
+
             .outdoor-nav-hud .hud-label {
                 font-size: 8px;
             }
@@ -2898,7 +3295,7 @@
         .nav-route-marker {
             position: absolute;
             transform: translate(-50%, -100%);
-            z-index: 38;
+            z-index: 45;
             pointer-events: auto;
             cursor: pointer;
             display: flex;
@@ -2906,10 +3303,12 @@
             align-items: center;
             transition: transform 0.2s;
         }
+
         .nav-route-marker:hover {
             transform: translate(-50%, -105%) scale(1.1);
             z-index: 50;
         }
+
         .nav-route-marker-pin {
             width: 28px;
             height: 28px;
@@ -2921,21 +3320,26 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
             border: 2px solid #ffffff;
         }
+
         .nav-route-marker-pin span {
             transform: rotate(45deg);
             font-size: 11px;
             font-weight: 800;
             color: #ffffff;
         }
+
         .nav-route-marker.start .nav-route-marker-pin {
             background: #10b981;
         }
+
         .nav-route-marker.step .nav-route-marker-pin {
             background: #0284c7;
         }
+
         .nav-route-marker.target .nav-route-marker-pin {
             background: #ef4444;
         }
+
         .nav-route-marker-label {
             margin-top: 4px;
             background: rgba(15, 23, 42, 0.85);
@@ -2955,6 +3359,7 @@
                 stroke-dashoffset: -32;
             }
         }
+
         .nav-path-active-pulse {
             stroke-dasharray: 10 6;
             animation: navDashAnim 1.2s linear infinite;
@@ -2972,10 +3377,7 @@
     <header class="topbar">
         <div class="topbar-inner">
 
-            <div
-                class="brand"
-                onclick="showLocations()"
-            >
+            <div class="brand" onclick="showLocations()">
                 <div class="brand-logo-container">
                     <img src="{{ asset('images/logo-uinssc_v2.png') }}" alt="Logo UINSSC" class="brand-logo-img">
                 </div>
@@ -2994,19 +3396,11 @@
                         🔎
                     </div>
 
-                    <input
-                        type="text"
-                        id="search-input"
-                        placeholder="Cari gedung atau ruangan..."
-                        autocomplete="off"
-                    >
+                    <input type="text" id="search-input" placeholder="Cari gedung atau ruangan..." autocomplete="off">
 
                 </div>
 
-                <div
-                    id="search-results"
-                    class="search-results"
-                ></div>
+                <div id="search-results" class="search-results"></div>
 
             </div>
 
@@ -3025,10 +3419,7 @@
              DAFTAR LOKASI KAMPUS
         ====================================================== -->
 
-        <section
-            id="locations-view"
-            class="view active"
-        >
+        <section id="locations-view" class="view active">
 
             <div class="hero-section">
                 <div class="hero-badge">
@@ -3038,14 +3429,12 @@
                     Jelajahi Kampus <span class="text-gradient">UINSSC</span>
                 </h1>
                 <p class="hero-subtitle">
-                    SiberMap UINSSC Membantu memudahkan aktivitas civitas akademika dan pengunjung dalam menemukan lokasi gedung, ruangan, fasilitas, serta memberikan informasi Rute Terpendek antar lokasi.
+                    SiberMap UINSSC Membantu memudahkan aktivitas civitas akademika dan pengunjung dalam menemukan
+                    lokasi gedung, ruangan, fasilitas, serta memberikan informasi Rute Terpendek antar lokasi.
                 </p>
             </div>
 
-            <div
-                id="location-grid"
-                class="location-grid"
-            ></div>
+            <div id="location-grid" class="location-grid"></div>
 
         </section>
 
@@ -3055,15 +3444,9 @@
              DENAH LOKASI KAMPUS
         ====================================================== -->
 
-        <section
-            id="campus-view"
-            class="view"
-        >
+        <section id="campus-view" class="view">
 
-            <div
-                id="campus-breadcrumb"
-                class="breadcrumb"
-            ></div>
+            <div id="campus-breadcrumb" class="breadcrumb"></div>
 
             <div class="section-header">
 
@@ -3079,11 +3462,7 @@
 
                 <div class="section-header-actions">
 
-                    <button
-                        type="button"
-                        class="btn btn-light"
-                        onclick="showLocations()"
-                    >
+                    <button type="button" class="btn btn-light" onclick="showLocations()">
                         ← Semua Lokasi
                     </button>
 
@@ -3092,29 +3471,18 @@
             </div>
 
 
-            <div
-                id="campus-status"
-                style="display:none;"
-            ></div>
+            <div id="campus-status" style="display:none;"></div>
 
 
             <div class="map-card">
 
                 <div class="map-toolbar">
 
-                    <button
-                        type="button"
-                        class="btn btn-light"
-                        onclick="showLocations()"
-                    >
+                    <button type="button" class="btn btn-light" onclick="showLocations()">
                         🏠 Lokasi Kampus
                     </button>
 
-                    <button
-                        type="button"
-                        class="btn btn-light"
-                        onclick="resetCampusMapPosition()"
-                    >
+                    <button type="button" class="btn btn-light" onclick="resetCampusMapPosition()">
                         ↺ Reset Tampilan
                     </button>
 
@@ -3127,17 +3495,17 @@
 
                 <div class="campus-map-wrapper" id="campus-map-wrapper">
 
-                    <div
-                        id="campus-map"
-                        class="campus-map"
-                    ></div>
+                    <div id="campus-map" class="campus-map"></div>
 
                     <!-- Floating Zoom Controls -->
                     <div class="map-floating-controls" id="campus-map-controls">
-                        <button type="button" class="map-ctrl-btn" title="Zoom In" onclick="campusPanZoom.zoomIn()">+</button>
+                        <button type="button" class="map-ctrl-btn" title="Zoom In"
+                            onclick="campusPanZoom.zoomIn()">+</button>
                         <div class="map-zoom-level" id="campus-zoom-level">100%</div>
-                        <button type="button" class="map-ctrl-btn" title="Zoom Out" onclick="campusPanZoom.zoomOut()">−</button>
-                        <button type="button" class="map-ctrl-btn" title="Reset" onclick="campusPanZoom.reset()" style="font-size:13px;">↺</button>
+                        <button type="button" class="map-ctrl-btn" title="Zoom Out"
+                            onclick="campusPanZoom.zoomOut()">−</button>
+                        <button type="button" class="map-ctrl-btn" title="Reset" onclick="campusPanZoom.reset()"
+                            style="font-size:13px;">↺</button>
                     </div>
 
                     <!-- Touch Hint -->
@@ -3180,15 +3548,9 @@
              DETAIL GEDUNG
         ====================================================== -->
 
-        <section
-            id="building-view"
-            class="view"
-        >
+        <section id="building-view" class="view">
 
-            <div
-                id="building-breadcrumb"
-                class="breadcrumb"
-            ></div>
+            <div id="building-breadcrumb" class="breadcrumb"></div>
 
             <div class="section-header">
 
@@ -3204,11 +3566,7 @@
 
                 <div class="section-header-actions" id="building-header-actions">
 
-                    <button
-                        type="button"
-                        class="btn btn-light"
-                        onclick="backToCampus()"
-                    >
+                    <button type="button" class="btn btn-light" onclick="backToCampus()">
                         ← Kembali ke Denah Kampus
                     </button>
 
@@ -3217,10 +3575,7 @@
             </div>
 
 
-            <div
-                id="building-content"
-                class="detail-grid"
-            ></div>
+            <div id="building-content" class="detail-grid"></div>
 
         </section>
 
@@ -3230,15 +3585,9 @@
              DENAH LANTAI
         ====================================================== -->
 
-        <section
-            id="floor-view"
-            class="view"
-        >
+        <section id="floor-view" class="view">
 
-            <div
-                id="floor-breadcrumb"
-                class="breadcrumb"
-            ></div>
+            <div id="floor-breadcrumb" class="breadcrumb"></div>
 
             <div class="section-header">
 
@@ -3254,11 +3603,7 @@
 
                 <div class="section-header-actions" id="floor-header-actions">
 
-                    <button
-                        type="button"
-                        class="btn btn-light"
-                        onclick="backToBuilding()"
-                    >
+                    <button type="button" class="btn btn-light" onclick="backToBuilding()">
                         ← Kembali ke Gedung
                     </button>
 
@@ -3273,21 +3618,13 @@
 
                 <div class="map-toolbar">
 
-                    <button
-                        type="button"
-                        class="btn btn-light"
-                        onclick="backToBuilding()"
-                    >
+                    <button type="button" class="btn btn-light" onclick="backToBuilding()">
                         🏢 Detail Gedung
                     </button>
 
                     <div id="floor-toolbar-actions"></div>
 
-                    <button
-                        type="button"
-                        class="btn btn-light"
-                        onclick="resetFloorMapPosition()"
-                    >
+                    <button type="button" class="btn btn-light" onclick="resetFloorMapPosition()">
                         ↺ Reset Tampilan
                     </button>
 
@@ -3299,17 +3636,17 @@
 
                 <div class="floor-map-wrapper" id="floor-map-wrapper">
 
-                    <div
-                        id="floor-map"
-                        class="floor-map"
-                    ></div>
+                    <div id="floor-map" class="floor-map"></div>
 
                     <!-- Floating Zoom Controls -->
                     <div class="map-floating-controls" id="floor-map-controls">
-                        <button type="button" class="map-ctrl-btn" title="Zoom In" onclick="floorPanZoom.zoomIn()">+</button>
+                        <button type="button" class="map-ctrl-btn" title="Zoom In"
+                            onclick="floorPanZoom.zoomIn()">+</button>
                         <div class="map-zoom-level" id="floor-zoom-level">100%</div>
-                        <button type="button" class="map-ctrl-btn" title="Zoom Out" onclick="floorPanZoom.zoomOut()">−</button>
-                        <button type="button" class="map-ctrl-btn" title="Reset" onclick="floorPanZoom.reset()" style="font-size:13px;">↺</button>
+                        <button type="button" class="map-ctrl-btn" title="Zoom Out"
+                            onclick="floorPanZoom.zoomOut()">−</button>
+                        <button type="button" class="map-ctrl-btn" title="Reset" onclick="floorPanZoom.reset()"
+                            style="font-size:13px;">↺</button>
                     </div>
 
                     <!-- Touch Hint -->
@@ -3327,15 +3664,9 @@
              DETAIL RUANGAN
         ====================================================== -->
 
-        <section
-            id="room-view"
-            class="view"
-        >
+        <section id="room-view" class="view">
 
-            <div
-                id="room-breadcrumb"
-                class="breadcrumb"
-            ></div>
+            <div id="room-breadcrumb" class="breadcrumb"></div>
 
             <div class="room-title">
 
@@ -3351,11 +3682,7 @@
 
                 <div id="room-header-actions" style="display: flex; gap: 8px;">
 
-                    <button
-                        type="button"
-                        class="btn btn-light"
-                        onclick="backToFloor()"
-                    >
+                    <button type="button" class="btn btn-light" onclick="backToFloor()">
                         ← Kembali ke Denah Lantai
                     </button>
 
@@ -3364,10 +3691,7 @@
             </div>
 
 
-            <div
-                id="room-content"
-                class="room-detail-grid"
-            ></div>
+            <div id="room-content" class="room-detail-grid"></div>
 
         </section>
 
@@ -3377,18 +3701,11 @@
              NAVIGASI
         ====================================================== -->
 
-        <section
-            id="navigation-view"
-            class="view"
-        >
+        <section id="navigation-view" class="view">
 
             <div class="section-header" style="justify-content:flex-end; margin-bottom:14px;">
                 <div>
-                    <button
-                        type="button"
-                        class="btn btn-light"
-                        onclick="returnFromNavigation()"
-                    >
+                    <button type="button" class="btn btn-light" onclick="returnFromNavigation()">
                         ← Kembali
                     </button>
                 </div>
@@ -3406,18 +3723,11 @@
          PANORAMA / POINT PREVIEW MODAL
     ========================================================== -->
 
-    <div
-        id="point-modal"
-        class="modal"
-    >
+    <div id="point-modal" class="modal">
 
         <div class="modal-content">
 
-            <button
-                type="button"
-                class="modal-close"
-                onclick="closePointModal()"
-            >
+            <button type="button" class="modal-close" onclick="closePointModal()">
                 ×
             </button>
 
@@ -3431,10 +3741,7 @@
 
             </div>
 
-            <div
-                id="point-preview-content"
-                class="point-preview"
-            ></div>
+            <div id="point-preview-content" class="point-preview"></div>
 
         </div>
 
@@ -3445,18 +3752,11 @@
          ROOM DETAIL MODAL
     ========================================================== -->
 
-    <div
-        id="room-modal"
-        class="modal"
-    >
+    <div id="room-modal" class="modal">
 
         <div class="modal-content">
 
-            <button
-                type="button"
-                class="modal-close"
-                onclick="closeRoomModal()"
-            >
+            <button type="button" class="modal-close" onclick="closeRoomModal()">
                 ×
             </button>
 
@@ -3561,8 +3861,7 @@
         |--------------------------------------------------------------------------
         */
 
-        function escapeHtml(value)
-        {
+        function escapeHtml(value) {
             if (value === null || value === undefined) {
                 return '';
             }
@@ -3576,14 +3875,12 @@
         }
 
 
-        function escapeAttribute(value)
-        {
+        function escapeAttribute(value) {
             return escapeHtml(value);
         }
 
 
-        function formatNavigationDistance(meters)
-        {
+        function formatNavigationDistance(meters) {
             if (!meters || isNaN(meters)) {
                 return '–';
             }
@@ -3607,8 +3904,7 @@
         }
 
 
-        function getBuildingFloors(building)
-        {
+        function getBuildingFloors(building) {
             if (!building || !Array.isArray(building.floors)) {
                 return [];
             }
@@ -3616,9 +3912,69 @@
             return building.floors;
         }
 
+        function getBuildingFloorCount(building) {
+            const floors = getBuildingFloors(building);
+            if (floors.length > 0) return floors.length;
+            const total = Number(building?.total_floors || building?.floor_count || 0);
+            return total > 0 ? total : 1;
+        }
 
-        function getFloorRooms(floor)
-        {
+        function getCampusAreaMeta(type) {
+            const t = String(type || 'default').toLowerCase();
+            if (t === 'parking') {
+                return { icon: '🅿️', label: 'Parkiran', className: 'area-type-parking' };
+            }
+            if (t === 'garden') {
+                return { icon: '🌳', label: 'Taman', className: 'area-type-garden' };
+            }
+            if (t === 'field') {
+                return { icon: '⚽', label: 'Lapangan', className: 'area-type-field' };
+            }
+            if (t === 'open_area') {
+                return { icon: '🏛️', label: 'Area Terbuka', className: 'area-type-open_area' };
+            }
+            return { icon: '📍', label: 'Area Kampus', className: 'area-type-default' };
+        }
+
+        function getBuilding3dInnerHtml(building, isTarget = false) {
+            const floors = getBuildingFloorCount(building);
+            const extrusionH = Math.min(floors * 12, 48);
+
+            let facadeFloorsHtml = '';
+            for (let f = 1; f <= floors; f++) {
+                facadeFloorsHtml += `
+                    <div class="building-facade-floor" title="Lantai ${f}">
+                        <div class="building-facade-windows">
+                            <span class="b-win"></span>
+                            <span class="b-win"></span>
+                            <span class="b-win"></span>
+                            <span class="b-win"></span>
+                        </div>
+                        <div class="building-floor-num">${f}F</div>
+                    </div>
+                `;
+            }
+
+            const badgeText = isTarget ? `🎯 ${floors} Lt` : `${floors} Lt`;
+
+            return `
+                <div class="building-shadow-3d"></div>
+                <div class="building-facade-3d" style="height: ${extrusionH}px;">
+                    ${facadeFloorsHtml}
+                </div>
+                <div class="building-roof-3d">
+                    <div class="building-roof-plate">
+                        <div class="building-roof-content">
+                            <span class="building-roof-name">${escapeHtml(building.name || 'Gedung')}</span>
+                            <span class="building-roof-badge">${badgeText}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+
+        function getFloorRooms(floor) {
             if (!floor || !Array.isArray(floor.rooms)) {
                 return [];
             }
@@ -3627,8 +3983,7 @@
         }
 
 
-        function getFloorNavigationPoints(floor)
-        {
+        function getFloorNavigationPoints(floor) {
             if (!floor) return [];
             return Array.isArray(floor.floorNavigationPoints)
                 ? floor.floorNavigationPoints
@@ -3638,8 +3993,7 @@
         }
 
 
-        function getFloorNavigationPaths(floor)
-        {
+        function getFloorNavigationPaths(floor) {
             if (!floor) return [];
             return Array.isArray(floor.floorNavigationPaths)
                 ? floor.floorNavigationPaths
@@ -3649,8 +4003,7 @@
         }
 
 
-        function getFloorPathsSvgHtml(paths, points)
-        {
+        function getFloorPathsSvgHtml(paths, points) {
             if (!Array.isArray(paths) || paths.length === 0 || !Array.isArray(points) || points.length === 0) {
                 return '';
             }
@@ -3883,16 +4236,14 @@
         }
 
 
-        function findLocationById(id)
-        {
+        function findLocationById(id) {
             return campusData.find(function (location) {
                 return Number(location.id) === Number(id);
             });
         }
 
 
-        function findBuildingById(location, id)
-        {
+        function findBuildingById(location, id) {
             if (!location || !Array.isArray(location.buildings)) {
                 return null;
             }
@@ -3903,8 +4254,7 @@
         }
 
 
-        function findFloorById(building, id)
-        {
+        function findFloorById(building, id) {
             const floors = getBuildingFloors(building);
 
             return floors.find(function (floor) {
@@ -3913,8 +4263,7 @@
         }
 
 
-        function findRoomById(floor, id)
-        {
+        function findRoomById(floor, id) {
             const rooms = getFloorRooms(floor);
 
             return rooms.find(function (room) {
@@ -3923,8 +4272,7 @@
         }
 
 
-        function imageUrl(path)
-        {
+        function imageUrl(path) {
             if (!path) {
                 return null;
             }
@@ -3941,8 +4289,7 @@
         }
 
 
-        function formatFacilities(value)
-        {
+        function formatFacilities(value) {
             if (!value) {
                 return 'Tidak ada data fasilitas.';
             }
@@ -3961,8 +4308,7 @@
         |--------------------------------------------------------------------------
         */
 
-        function hideAllViews()
-        {
+        function hideAllViews() {
             document
                 .querySelectorAll('.view')
                 .forEach(function (view) {
@@ -3971,8 +4317,7 @@
         }
 
 
-        function showView(id)
-        {
+        function showView(id) {
             hideAllViews();
 
             const view =
@@ -3995,8 +4340,7 @@
         |--------------------------------------------------------------------------
         */
 
-        function renderLocations()
-        {
+        function renderLocations() {
             if (!locationGrid) {
                 return;
             }
@@ -4041,9 +4385,9 @@
 
                                 <p>
                                     ${escapeHtml(
-                                        location.description ||
-                                        'Lokasi kampus UINSSC'
-                                    )}
+                            location.description ||
+                            'Lokasi kampus UINSSC'
+                        )}
                                 </p>
 
                                 <div class="location-card-footer">
@@ -4065,8 +4409,7 @@
         }
 
 
-        function showLocations()
-        {
+        function showLocations() {
             currentLocation = null;
             currentBuilding = null;
             currentFloor = null;
@@ -4086,8 +4429,7 @@
         |--------------------------------------------------------------------------
         */
 
-        function openLocation(locationId)
-        {
+        function openLocation(locationId) {
             const location =
                 findLocationById(locationId);
 
@@ -4108,8 +4450,7 @@
         }
 
 
-        function renderCampusView()
-        {
+        function renderCampusView() {
             if (!currentLocation) {
                 return;
             }
@@ -4117,13 +4458,13 @@
 
             document.getElementById('campus-title')
                 .textContent =
-                    currentLocation.name || 'Denah Lokasi Kampus';
+                currentLocation.name || 'Denah Lokasi Kampus';
 
 
             document.getElementById('campus-description')
                 .textContent =
-                    currentLocation.description ||
-                    'Klik gedung atau titik navigasi pada denah kampus.';
+                currentLocation.description ||
+                'Klik gedung atau titik navigasi pada denah kampus.';
 
 
             document.getElementById('campus-breadcrumb')
@@ -4149,8 +4490,7 @@
         }
 
 
-        function renderCampusMap()
-        {
+        function renderCampusMap() {
             if (!campusMap || !currentLocation) {
                 return;
             }
@@ -4238,21 +4578,11 @@
                 const height =
                     Number(area.height || 100);
 
-                let icon = '📍';
-
-                if (area.type === 'parking') {
-                    icon = '🅿️️';
-                } else if (area.type === 'garden') {
-                    icon = '🌳';
-                } else if (area.type === 'field') {
-                    icon = '⚽';
-                } else if (area.type === 'open_area') {
-                    icon = '⬜';
-                }
+                const meta = getCampusAreaMeta(area.type);
 
                 html += `
                     <div
-                        class="public-campus-area"
+                        class="public-campus-area ${meta.className}"
                         style="
                             left: ${(x / 1000) * 100}%;
                             top: ${(y / 600) * 100}%;
@@ -4264,7 +4594,7 @@
                         title="${escapeAttribute(area.name)}"
                     >
                         <span class="public-campus-area-icon">
-                            ${icon}
+                            ${meta.icon}
                         </span>
 
                         <span class="public-campus-area-name">
@@ -4295,6 +4625,8 @@
                 const height =
                     Number(building.height || 80);
 
+                const floors = getBuildingFloorCount(building);
+                const extrusionH = Math.min(floors * 12, 48);
 
                 html += `
                     <div
@@ -4307,11 +4639,14 @@
                             height: ${(height / 600) * 100}%;
                             transform: rotate(${Number(building.rotation || 0)}deg);
                             transform-origin: center center;
+                            --extrusion-h: ${extrusionH}px;
+                            --floor-count: ${floors};
+                            z-index: ${5 + floors};
                         "
                         onclick="event.stopPropagation(); openBuilding(${Number(building.id)})"
                         title="${escapeAttribute(building.name)}"
                     >
-                        ${escapeHtml(building.name)}
+                        ${getBuilding3dInnerHtml(building, false)}
                     </div>
                 `;
             });
@@ -4436,16 +4771,14 @@
         }
 
 
-        function findNavigationPoint(points, id)
-        {
+        function findNavigationPoint(points, id) {
             return points.find(function (point) {
                 return Number(point.id) === Number(id);
             }) || null;
         }
 
 
-        function getNavigationPointIcon(type)
-        {
+        function getNavigationPointIcon(type) {
             if (type === 'campus_entrance') {
                 return '↪';
             }
@@ -4466,8 +4799,7 @@
         }
 
 
-        function resetCampusSelection()
-        {
+        function resetCampusSelection() {
             document
                 .querySelectorAll('.public-building')
                 .forEach(function (item) {
@@ -4482,8 +4814,7 @@
         |--------------------------------------------------------------------------
         */
 
-        function openNavigationPoint(pointId)
-        {
+        function openNavigationPoint(pointId) {
             let points = [];
 
             if (currentLocation) {
@@ -4533,8 +4864,7 @@
         }
 
 
-        function getNavigationPointTypeName(type)
-        {
+        function getNavigationPointTypeName(type) {
             if (type === 'campus_entrance') {
                 return 'Pintu Masuk Kampus';
             }
@@ -4555,8 +4885,7 @@
         }
 
 
-        function closePointModal()
-        {
+        function closePointModal() {
             if (pannellumViewer) {
 
                 try {
@@ -4595,8 +4924,7 @@
         |--------------------------------------------------------------------------
         */
 
-        function openBuilding(buildingId)
-        {
+        function openBuilding(buildingId) {
             if (!currentLocation) {
                 return;
             }
@@ -4627,8 +4955,7 @@
         }
 
 
-        function renderBuildingView()
-        {
+        function renderBuildingView() {
             if (!currentLocation || !currentBuilding) {
                 return;
             }
@@ -4636,15 +4963,15 @@
 
             document.getElementById('building-title')
                 .textContent =
-                    currentBuilding.name ||
-                    'Detail Gedung';
+                currentBuilding.name ||
+                'Detail Gedung';
 
 
             document.getElementById('building-subtitle')
                 .textContent =
-                    currentBuilding.code
-                        ? 'Kode: ' + currentBuilding.code
-                        : 'Informasi gedung';
+                currentBuilding.code
+                    ? 'Kode: ' + currentBuilding.code
+                    : 'Informasi gedung';
 
 
             document.getElementById('building-breadcrumb')
@@ -4747,11 +5074,11 @@
 
                         ${floors.map(function (floor) {
 
-                            const roomCount =
-                                getFloorRooms(floor).length;
+                    const roomCount =
+                        getFloorRooms(floor).length;
 
 
-                            return `
+                    return `
                                 <div
                                     class="floor-card"
                                     onclick="openFloor(${Number(floor.id)})"
@@ -4759,15 +5086,15 @@
 
                                     <div class="floor-number">
                                         ${escapeHtml(
-                                            floor.floor_number ??
-                                            ''
-                                        )}
+                        floor.floor_number ??
+                        ''
+                    )}
                                     </div>
 
                                     <h4>
                                         ${escapeHtml(
-                                            formatFloorDisplayName(floor)
-                                        )}
+                        formatFloorDisplayName(floor)
+                    )}
                                     </h4>
 
                                     <p>
@@ -4777,7 +5104,7 @@
                                 </div>
                             `;
 
-                        }).join('')}
+                }).join('')}
 
                     </div>
                 `;
@@ -4815,15 +5142,15 @@
 
                             <h3>
                                 ${escapeHtml(
-                                    currentBuilding.name
-                                )}
+                    currentBuilding.name
+                )}
                             </h3>
 
                             <p style="color:#6b7280;line-height:1.6;">
                                 ${escapeHtml(
-                                    currentBuilding.description ||
-                                    'Tidak ada deskripsi gedung.'
-                                )}
+                    currentBuilding.description ||
+                    'Tidak ada deskripsi gedung.'
+                )}
                             </p>
 
                             <div
@@ -4865,8 +5192,7 @@
         }
 
 
-        function backToCampus()
-        {
+        function backToCampus() {
             if (!currentLocation) {
                 showLocations();
                 return;
@@ -4884,8 +5210,7 @@
         |--------------------------------------------------------------------------
         */
 
-        function openFloor(floorId)
-        {
+        function openFloor(floorId) {
             if (!currentBuilding) {
                 return;
             }
@@ -4915,8 +5240,7 @@
         }
 
 
-        function renderFloorView()
-        {
+        function renderFloorView() {
             if (
                 !currentLocation ||
                 !currentBuilding ||
@@ -4936,9 +5260,9 @@
 
             document.getElementById('floor-subtitle')
                 .textContent =
-                    currentBuilding.name +
-                    ' • ' +
-                    currentLocation.name;
+                currentBuilding.name +
+                ' • ' +
+                currentLocation.name;
 
 
             document.getElementById('floor-breadcrumb')
@@ -4960,8 +5284,8 @@
                         onclick="backToCampus()"
                     >
                         ${escapeHtml(
-                            currentLocation.name
-                        )}
+                    currentLocation.name
+                )}
                     </button>
 
                     <span class="breadcrumb-separator">
@@ -4973,8 +5297,8 @@
                         onclick="backToBuilding()"
                     >
                         ${escapeHtml(
-                            currentBuilding.name
-                        )}
+                    currentBuilding.name
+                )}
                     </button>
 
                     <span class="breadcrumb-separator">
@@ -4983,8 +5307,8 @@
 
                     <span>
                         ${escapeHtml(
-                            formatFloorDisplayName(currentFloor)
-                        )}
+                    formatFloorDisplayName(currentFloor)
+                )}
                     </span>
 
                 `;
@@ -5083,8 +5407,7 @@
             `;
         }
 
-        function renderFloorMap(rooms)
-        {
+        function renderFloorMap(rooms) {
             if (!floorMap) {
                 return;
             }
@@ -5140,10 +5463,10 @@
                                 "
                                 onclick="openRoom(${Number(room.id)})"
                                 title="${escapeAttribute(
-                                    room.room_number ||
-                                    room.name ||
-                                    ''
-                                )}"
+                            room.room_number ||
+                            room.name ||
+                            ''
+                        )}"
                             >
                                 <div class="room-number">
                                     ${escapeHtml(room.room_number || '-')}
@@ -5168,8 +5491,7 @@
         }
 
 
-        function backToBuilding()
-        {
+        function backToBuilding() {
             if (!currentBuilding) {
                 showLocations();
                 return;
@@ -5187,8 +5509,7 @@
         |--------------------------------------------------------------------------
         */
 
-        function openRoom(roomId)
-        {
+        function openRoom(roomId) {
             if (!currentFloor) {
                 return;
             }
@@ -5216,8 +5537,7 @@
             closeSearchResults();
         }
 
-        function renderRoomView()
-        {
+        function renderRoomView() {
             if (
                 !currentLocation ||
                 !currentBuilding ||
@@ -5270,8 +5590,8 @@
             }
 
             const imagesList = Array.isArray(room.images) ? room.images :
-                               (Array.isArray(room.room_images) ? room.room_images :
-                               (Array.isArray(room.roomImages) ? room.roomImages : []));
+                (Array.isArray(room.room_images) ? room.room_images :
+                    (Array.isArray(room.roomImages) ? room.roomImages : []));
 
             let mainImage = room.image || room.photo || null;
             let usedFirstImageAsMain = false;
@@ -5311,10 +5631,10 @@
                 mediaHtml = `
                     <div class="room-media-grid" style="margin-top: 14px;">
                         ${extraImages.map(function (media) {
-                            const url = imageUrl(media.image || media.path);
-                            if (!url) return '';
+                    const url = imageUrl(media.image || media.path);
+                    if (!url) return '';
 
-                            return `
+                    return `
                                 <div class="room-media-item">
                                     <img
                                         src="${escapeAttribute(url)}"
@@ -5322,7 +5642,7 @@
                                     >
                                 </div>
                             `;
-                        }).join('')}
+                }).join('')}
                     </div>
                 `;
             }
@@ -5410,10 +5730,9 @@
                 </div>
             `;
         }
-        
 
-        function backToFloor()
-        {
+
+        function backToFloor() {
             if (!currentFloor) {
                 showLocations();
                 return;
@@ -5431,8 +5750,7 @@
         |--------------------------------------------------------------------------
         */
 
-        function openMediaPreview(url, title)
-        {
+        function openMediaPreview(url, title) {
             const modal =
                 document.getElementById('point-modal');
 
@@ -5598,8 +5916,7 @@
         |--------------------------------------------------------------------------
         */
 
-        function closeRoomModal()
-        {
+        function closeRoomModal() {
             document
                 .getElementById('room-modal')
                 .classList.remove('active');
@@ -5644,8 +5961,7 @@
         );
 
 
-        async function performSearch(keyword)
-        {
+        async function performSearch(keyword) {
             try {
 
                 searchResults.classList.add('active');
@@ -5697,17 +6013,16 @@
                 searchResults.innerHTML = `
                     <div class="search-empty">
                         ${escapeHtml(
-                            error.message ||
-                            'Pencarian gagal.'
-                        )}
+                    error.message ||
+                    'Pencarian gagal.'
+                )}
                     </div>
                 `;
             }
         }
 
 
-        function renderSearchResults(results)
-        {
+        function renderSearchResults(results) {
             if (!results.length) {
 
                 searchResults.innerHTML = `
@@ -5767,8 +6082,8 @@
 
                             <div class="search-result-name">
                                 ${escapeHtml(
-                                    item.room_number || item.name || ''
-                                )}
+                        item.room_number || item.name || ''
+                    )}
                             </div>
 
                             <div class="search-result-info">
@@ -5812,8 +6127,7 @@
         }
 
 
-        function closeSearchResults()
-        {
+        function closeSearchResults() {
             searchResults.classList.remove('active');
         }
 
@@ -5838,8 +6152,7 @@
         |--------------------------------------------------------------------------
         */
 
-        async function previewSearchTarget(type, id)
-        {
+        async function previewSearchTarget(type, id) {
             try {
 
                 closeSearchResults();
@@ -5895,8 +6208,7 @@
         }
 
 
-        function openPreviewBuildingResult(data)
-        {
+        function openPreviewBuildingResult(data) {
             const locationId =
                 data.location?.id;
 
@@ -5941,8 +6253,7 @@
         }
 
 
-        function openPreviewRoomResult(data)
-        {
+        function openPreviewRoomResult(data) {
             const locationId =
                 data.location?.id;
 
@@ -6030,8 +6341,7 @@
         }
 
 
-        function highlightRoom(roomId)
-        {
+        function highlightRoom(roomId) {
             document
                 .querySelectorAll('.public-room')
                 .forEach(function (roomElement) {
@@ -6070,8 +6380,7 @@
         |--------------------------------------------------------------------------
         */
 
-        async function startNavigation(type, id)
-        {
+        async function startNavigation(type, id) {
             try {
 
                 closeSearchResults();
@@ -6139,9 +6448,9 @@
                     <div class="status-box status-error">
 
                         ${escapeHtml(
-                            error.message ||
-                            'Terjadi kesalahan saat menyiapkan navigasi.'
-                        )}
+                    error.message ||
+                    'Terjadi kesalahan saat menyiapkan navigasi.'
+                )}
 
                     </div>
 
@@ -6150,8 +6459,7 @@
         }
 
 
-        function startNavigationFromRoom()
-        {
+        function startNavigationFromRoom() {
             if (!currentRoom) {
                 return;
             }
@@ -6163,8 +6471,7 @@
         }
 
 
-        function startNavigationFromBuilding()
-        {
+        function startNavigationFromBuilding() {
             if (!currentBuilding) {
                 return;
             }
@@ -6176,8 +6483,7 @@
         }
 
 
-        function showNavigationLoading()
-        {
+        function showNavigationLoading() {
             document.getElementById(
                 'navigation-content'
             ).innerHTML = `
@@ -6203,8 +6509,7 @@
         |--------------------------------------------------------------------------
         */
 
-        function requestUserLocation(target)
-        {
+        function requestUserLocation(target) {
             if (!navigator.geolocation) {
 
                 showNavigationError(
@@ -6277,8 +6582,7 @@
             latitude,
             longitude,
             target
-        )
-        {
+        ) {
             let nearestCampus = null;
 
             let nearestDistance = Infinity;
@@ -6366,36 +6670,33 @@
                 );
 
 
-            const isInsideTargetCampus =
-                targetDistance <= targetRadius;
+            const isAtTargetCampus =
+                (Number(nearestCampus.id) === targetLocationId) &&
+                (nearestDistance <= targetRadius);
 
+            const isAtOtherCampus =
+                (Number(nearestCampus.id) !== targetLocationId) &&
+                (nearestDistance <= Number(nearestCampus.radius || 0));
 
-            if (isInsideTargetCampus) {
-
+            if (isAtTargetCampus) {
                 showInsideTargetCampus(
                     targetCampus,
-                    target
-                );
-
-                return;
-            }
-
-
-            const insideAnotherCampus =
-                nearestDistance <=
-                Number(nearestCampus.radius || 0);
-
-
-            if (insideAnotherCampus) {
-
-                showDifferentCampus(
                     target,
-                    nearestCampus
+                    false
                 );
-
                 return;
             }
 
+            if (isAtOtherCampus) {
+                showInsideTargetCampus(
+                    nearestCampus,
+                    target,
+                    true,
+                    nearestCampus,
+                    targetCampus
+                );
+                return;
+            }
 
             showOutsideCampus(
                 target,
@@ -6409,8 +6710,7 @@
             lon1,
             lat2,
             lon2
-        )
-        {
+        ) {
             const earthRadius = 6371000;
 
 
@@ -6444,8 +6744,7 @@
         }
 
 
-        function toRadians(value)
-        {
+        function toRadians(value) {
             return value *
                 Math.PI /
                 180;
@@ -6460,9 +6759,11 @@
 
         function showInsideTargetCampus(
             campus,
-            target
-        )
-        {
+            target,
+            isCrossCampus = false,
+            originCampus = null,
+            targetCampus = null
+        ) {
             currentNavigationCampus =
                 campus;
 
@@ -6476,6 +6777,28 @@
                     ? campus.buildings
                     : [];
 
+            const headerHtml = (isCrossCampus && originCampus && targetCampus)
+                ? `
+                    <h3>
+                        🗺️ Navigasi Antar Kampus: ${escapeHtml(originCampus.name)} ➔ ${escapeHtml(targetCampus.name)}
+                    </h3>
+                    <p style="margin:0 0 10px; color:#475569;">
+                        GPS mendeteksi Anda saat ini berada di wilayah <strong>${escapeHtml(originCampus.name)}</strong>, sedangkan tujuan Anda adalah <strong>${escapeHtml(target.building?.name || 'Gedung Tujuan')}${target.room ? ' (' + escapeHtml(target.room.room_number || target.room.name) + ')' : ''}</strong> di <strong>${escapeHtml(targetCampus.name)}</strong>.
+                    </p>
+                    <div class="status-box status-info" style="margin-bottom:16px;">
+                        Silakan tentukan posisi awal Anda di <strong>${escapeHtml(originCampus.name)}</strong> (apakah di dalam gedung atau area luar kampus). SiberMap akan memandu Anda menuju gerbang keluar kampus.
+                    </div>
+                `
+                : `
+                    <h3>
+                        ✅ Anda berada di
+                        ${escapeHtml(campus.name)}
+                    </h3>
+                    <p>
+                        GPS berhasil mendeteksi bahwa
+                        Anda berada di wilayah kampus tujuan.
+                    </p>
+                `;
 
             document.getElementById(
                 'navigation-content'
@@ -6483,16 +6806,7 @@
 
                 <div class="navigation-panel">
 
-                    <h3>
-                        ✅ Anda berada di
-                        ${escapeHtml(campus.name)}
-                    </h3>
-
-                    <p>
-                        GPS berhasil mendeteksi bahwa
-                        Anda berada di wilayah kampus tujuan.
-                    </p>
-
+                    ${headerHtml}
 
                    <div class="manual-navigation-form">
 
@@ -6720,1944 +7034,1907 @@
             );
         }
 
-/* =========================================================
-   FORM POSISI AWAL PENGGUNA
-   ========================================================= */
+        /* =========================================================
+           FORM POSISI AWAL PENGGUNA
+           ========================================================= */
 
-function setupStartLocationForm(campus)
-{
-    currentNavigationCampus = campus;
+        function setupStartLocationForm(campus) {
+            currentNavigationCampus = campus;
 
-    const locationSelect =
-        document.getElementById('start-location');
+            const locationSelect =
+                document.getElementById('start-location');
 
-    const buildingSelect =
-        document.getElementById('start-building');
+            const buildingSelect =
+                document.getElementById('start-building');
 
-    const floorSelect =
-        document.getElementById('start-floor');
+            const floorSelect =
+                document.getElementById('start-floor');
 
-    const roomSelect =
-        document.getElementById('start-room');
+            const roomSelect =
+                document.getElementById('start-room');
 
-    const areaSelect =
-        document.getElementById('start-area');
+            const areaSelect =
+                document.getElementById('start-area');
 
-    const buildingSection =
-        document.getElementById('start-building-section');
+            const buildingSection =
+                document.getElementById('start-building-section');
 
-    const areaSection =
-        document.getElementById('start-area-section');
+            const areaSection =
+                document.getElementById('start-area-section');
 
-    const buildingTypeButton =
-        document.getElementById('start-type-building');
+            const buildingTypeButton =
+                document.getElementById('start-type-building');
 
-    const areaTypeButton =
-        document.getElementById('start-type-area');
+            const areaTypeButton =
+                document.getElementById('start-type-area');
 
-    const continueButton =
-        document.getElementById(
-            'continue-internal-navigation'
-        );
-
-    if (
-        !locationSelect ||
-        !buildingSelect ||
-        !floorSelect ||
-        !roomSelect ||
-        !areaSelect ||
-        !continueButton
-    ) {
-        return;
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | DETEKSI LOKASI KAMPUS OTOMATIS DARI GPS
-    |--------------------------------------------------------------------------
-    */
-    function detectCampusFromGPS()
-    {
-        const locationSelect =
-            document.getElementById(
-                'start-location'
-            );
-
-        if (!locationSelect) {
-            return;
-        }
-
-        if (!navigator.geolocation) {
-            showGPSCampusStatus(
-                '⚠️ Browser tidak mendukung GPS. Silakan pilih lokasi kampus manual.',
-                'warning'
-            );
-            return;
-        }
-
-        showGPSCampusStatus(
-            '📡 Mendeteksi lokasi kampus dari GPS...',
-            'loading'
-        );
-
-        navigator.geolocation.getCurrentPosition(
-            function(position)
-            {
-                const latitude =
-                    Number(
-                        position.coords.latitude
-                    );
-
-                const longitude =
-                    Number(
-                        position.coords.longitude
-                    );
-
-                const accuracy =
-                    Number(
-                        position.coords.accuracy || 0
-                    );
-
-                let nearestCampus = null;
-                let nearestDistance = Infinity;
-
-                campusData.forEach(
-                    function(campus)
-                    {
-                        const campusLatitude =
-                            Number(
-                                campus.latitude
-                            );
-
-                        const campusLongitude =
-                            Number(
-                                campus.longitude
-                            );
-
-                        if (
-                            !Number.isFinite(
-                                campusLatitude
-                            ) ||
-                            !Number.isFinite(
-                                campusLongitude
-                            )
-                        ) {
-                            return;
-                        }
-
-                        const distance =
-                            calculateDistanceMeters(
-                                latitude,
-                                longitude,
-                                campusLatitude,
-                                campusLongitude
-                            );
-
-                        if (
-                            distance <
-                            nearestDistance
-                        ) {
-                            nearestDistance =
-                                distance;
-                            nearestCampus =
-                                campus;
-                        }
-                    }
+            const continueButton =
+                document.getElementById(
+                    'continue-internal-navigation'
                 );
 
-                if (!nearestCampus) {
+            if (
+                !locationSelect ||
+                !buildingSelect ||
+                !floorSelect ||
+                !roomSelect ||
+                !areaSelect ||
+                !continueButton
+            ) {
+                return;
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | DETEKSI LOKASI KAMPUS OTOMATIS DARI GPS
+            |--------------------------------------------------------------------------
+            */
+            function detectCampusFromGPS() {
+                const locationSelect =
+                    document.getElementById(
+                        'start-location'
+                    );
+
+                if (!locationSelect) {
+                    return;
+                }
+
+                if (!navigator.geolocation) {
                     showGPSCampusStatus(
-                        '⚠️ Koordinat kampus belum tersedia. Silakan pilih lokasi secara manual.',
+                        '⚠️ Browser tidak mendukung GPS. Silakan pilih lokasi kampus manual.',
                         'warning'
                     );
                     return;
                 }
 
-                const campusRadius =
-                    Number(
-                        nearestCampus.radius || 0
-                    );
+                showGPSCampusStatus(
+                    '📡 Mendeteksi lokasi kampus dari GPS...',
+                    'loading'
+                );
 
-                if (
-                    campusRadius > 0 &&
-                    nearestDistance <= campusRadius
-                ) {
-                    currentNavigationCampus =
-                        nearestCampus;
+                navigator.geolocation.getCurrentPosition(
+                    function (position) {
+                        const latitude =
+                            Number(
+                                position.coords.latitude
+                            );
 
-                    locationSelect.value =
-                        String(
-                            nearestCampus.id
+                        const longitude =
+                            Number(
+                                position.coords.longitude
+                            );
+
+                        const accuracy =
+                            Number(
+                                position.coords.accuracy || 0
+                            );
+
+                        let nearestCampus = null;
+                        let nearestDistance = Infinity;
+
+                        campusData.forEach(
+                            function (campus) {
+                                const campusLatitude =
+                                    Number(
+                                        campus.latitude
+                                    );
+
+                                const campusLongitude =
+                                    Number(
+                                        campus.longitude
+                                    );
+
+                                if (
+                                    !Number.isFinite(
+                                        campusLatitude
+                                    ) ||
+                                    !Number.isFinite(
+                                        campusLongitude
+                                    )
+                                ) {
+                                    return;
+                                }
+
+                                const distance =
+                                    calculateDistanceMeters(
+                                        latitude,
+                                        longitude,
+                                        campusLatitude,
+                                        campusLongitude
+                                    );
+
+                                if (
+                                    distance <
+                                    nearestDistance
+                                ) {
+                                    nearestDistance =
+                                        distance;
+                                    nearestCampus =
+                                        campus;
+                                }
+                            }
                         );
 
-                    locationSelect.dispatchEvent(
-                        new Event('change')
+                        if (!nearestCampus) {
+                            showGPSCampusStatus(
+                                '⚠️ Koordinat kampus belum tersedia. Silakan pilih lokasi secara manual.',
+                                'warning'
+                            );
+                            return;
+                        }
+
+                        const campusRadius =
+                            Number(
+                                nearestCampus.radius || 0
+                            );
+
+                        if (
+                            campusRadius > 0 &&
+                            nearestDistance <= campusRadius
+                        ) {
+                            currentNavigationCampus =
+                                nearestCampus;
+
+                            locationSelect.value =
+                                String(
+                                    nearestCampus.id
+                                );
+
+                            locationSelect.dispatchEvent(
+                                new Event('change')
+                            );
+
+                            showGPSCampusStatus(
+                                '📍 Lokasi kampus terdeteksi otomatis: ' +
+                                nearestCampus.name +
+                                ' • Akurasi GPS ±' +
+                                Math.round(accuracy) +
+                                ' meter',
+                                'success'
+                            );
+                            return;
+                        }
+
+                        showGPSCampusStatus(
+                            '⚠️ GPS mendeteksi lokasi sekitar ' +
+                            nearestCampus.name +
+                            ', tetapi Anda berada di luar radius kampus. Silakan pilih kampus secara manual.',
+                            'warning'
+                        );
+                    },
+                    function (error) {
+                        console.warn(
+                            'GPS error:',
+                            error
+                        );
+
+                        let message =
+                            '⚠️ Lokasi GPS tidak dapat digunakan. Silakan pilih lokasi kampus secara manual.';
+
+                        if (
+                            error.code ===
+                            error.PERMISSION_DENIED
+                        ) {
+                            message =
+                                '⚠️ Izin lokasi ditolak. Silakan izinkan lokasi atau pilih kampus secara manual.';
+                        }
+
+                        if (
+                            error.code ===
+                            error.POSITION_UNAVAILABLE
+                        ) {
+                            message =
+                                '⚠️ Lokasi GPS tidak tersedia. Silakan pilih kampus secara manual.';
+                        }
+
+                        if (
+                            error.code ===
+                            error.TIMEOUT
+                        ) {
+                            message =
+                                '⚠️ Waktu pencarian GPS habis. Silakan pilih kampus secara manual.';
+                        }
+
+                        showGPSCampusStatus(
+                            message,
+                            'warning'
+                        );
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 30000
+                    }
+                );
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | STATUS GPS
+            |--------------------------------------------------------------------------
+            */
+            function showGPSCampusStatus(
+                message,
+                type = 'info'
+            ) {
+                const locationSelect =
+                    document.getElementById(
+                        'start-location'
                     );
 
-                    showGPSCampusStatus(
-                        '📍 Lokasi kampus terdeteksi otomatis: ' +
-                        nearestCampus.name +
-                        ' • Akurasi GPS ±' +
-                        Math.round(accuracy) +
-                        ' meter',
-                        'success'
-                    );
+                if (!locationSelect) {
                     return;
                 }
 
-                showGPSCampusStatus(
-                    '⚠️ GPS mendeteksi lokasi sekitar ' +
-                    nearestCampus.name +
-                    ', tetapi Anda berada di luar radius kampus. Silakan pilih kampus secara manual.',
-                    'warning'
-                );
-            },
-            function(error)
-            {
-                console.warn(
-                    'GPS error:',
-                    error
-                );
+                let status =
+                    document.getElementById(
+                        'start-gps-status'
+                    );
 
-                let message =
-                    '⚠️ Lokasi GPS tidak dapat digunakan. Silakan pilih lokasi kampus secara manual.';
+                if (!status) {
+                    status =
+                        document.createElement(
+                            'div'
+                        );
+                    status.id =
+                        'start-gps-status';
 
-                if (
-                    error.code ===
-                    error.PERMISSION_DENIED
-                ) {
-                    message =
-                        '⚠️ Izin lokasi ditolak. Silakan izinkan lokasi atau pilih kampus secara manual.';
+                    locationSelect.parentNode.appendChild(
+                        status
+                    );
                 }
 
-                if (
-                    error.code ===
-                    error.POSITION_UNAVAILABLE
-                ) {
-                    message =
-                        '⚠️ Lokasi GPS tidak tersedia. Silakan pilih kampus secara manual.';
-                }
+                status.textContent =
+                    message;
 
-                if (
-                    error.code ===
-                    error.TIMEOUT
-                ) {
-                    message =
-                        '⚠️ Waktu pencarian GPS habis. Silakan pilih kampus secara manual.';
-                }
-
-                showGPSCampusStatus(
-                    message,
-                    'warning'
-                );
-            },
-            {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 30000
+                status.className =
+                    'start-gps-status ' +
+                    'start-gps-status-' +
+                    type;
             }
-        );
-    }
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | STATUS GPS
-    |--------------------------------------------------------------------------
-    */
-    function showGPSCampusStatus(
-        message,
-        type = 'info'
-    )
-    {
-        const locationSelect =
-            document.getElementById(
-                'start-location'
-            );
+            /*
+            |--------------------------------------------------------------------------
+            | HELPER
+            |--------------------------------------------------------------------------
+            */
 
-        if (!locationSelect) {
-            return;
-        }
+            function setContinueButton() {
+                const selectedType =
+                    document.querySelector(
+                        '.start-type-button.active'
+                    )?.dataset.startType || 'building';
 
-        let status =
-            document.getElementById(
-                'start-gps-status'
-            );
+                let canContinue = false;
 
-        if (!status) {
-            status =
-                document.createElement(
-                    'div'
-                );
-            status.id =
-                'start-gps-status';
+                if (selectedType === 'building') {
 
-            locationSelect.parentNode.appendChild(
-                status
-            );
-        }
+                    canContinue =
+                        Number(buildingSelect.value) > 0 &&
+                        Number(floorSelect.value) > 0;
 
-        status.textContent =
-            message;
+                } else {
 
-        status.className =
-            'start-gps-status ' +
-            'start-gps-status-' +
-            type;
-    }
+                    canContinue =
+                        areaSelect.value !== '' || window.selectedMapStartPosition !== null;
+                }
+
+                continueButton.disabled = !canContinue;
+            }
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | HELPER
-    |--------------------------------------------------------------------------
-    */
-
-    function setContinueButton()
-    {
-        const selectedType =
-            document.querySelector(
-                '.start-type-button.active'
-            )?.dataset.startType || 'building';
-
-        let canContinue = false;
-
-        if (selectedType === 'building') {
-
-            canContinue =
-                Number(buildingSelect.value) > 0 &&
-                Number(floorSelect.value) > 0;
-
-        } else {
-
-            canContinue =
-                areaSelect.value !== '' || window.selectedMapStartPosition !== null;
-        }
-
-        continueButton.disabled = !canContinue;
-    }
-
-
-    function resetBuildingForm()
-    {
-        buildingSelect.innerHTML = `
+            function resetBuildingForm() {
+                buildingSelect.innerHTML = `
             <option value="">
                 -- Pilih Gedung --
             </option>
         `;
 
-        floorSelect.innerHTML = `
+                floorSelect.innerHTML = `
             <option value="">
                 -- Pilih Lantai --
             </option>
         `;
 
-        roomSelect.innerHTML = `
+                roomSelect.innerHTML = `
             <option value="">
                 -- Tidak memilih ruangan --
             </option>
         `;
 
-        floorSelect.disabled = true;
-        roomSelect.disabled = true;
-    }
+                floorSelect.disabled = true;
+                roomSelect.disabled = true;
+            }
 
 
-    function resetAreaForm()
-    {
-        areaSelect.innerHTML = `
+            function resetAreaForm() {
+                areaSelect.innerHTML = `
             <option value="">
                 -- Pilih Area / Titik --
             </option>
         `;
-    }
+            }
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | ISI DROPDOWN LOKASI KAMPUS
-    |--------------------------------------------------------------------------
-    */
+            /*
+            |--------------------------------------------------------------------------
+            | ISI DROPDOWN LOKASI KAMPUS
+            |--------------------------------------------------------------------------
+            */
 
-    locationSelect.innerHTML = `
+            locationSelect.innerHTML = `
         <option value="">
             -- Pilih Lokasi Kampus --
         </option>
     `;
 
-    campusData.forEach(function(location) {
-        const option = document.createElement('option');
-        option.value = location.id;
-        option.textContent = location.name;
-        locationSelect.appendChild(option);
-    });
+            campusData.forEach(function (location) {
+                const option = document.createElement('option');
+                option.value = location.id;
+                option.textContent = location.name;
+                locationSelect.appendChild(option);
+            });
 
-/*
-|--------------------------------------------------------------------------
-| RENDER DENAH + PILIH POSISI USER
-|--------------------------------------------------------------------------
-*/
+            /*
+            |--------------------------------------------------------------------------
+            | RENDER DENAH + PILIH POSISI USER
+            |--------------------------------------------------------------------------
+            */
 
-function highlightStartMapObject(type, id, posX, posY, label) {
-    const map = document.getElementById('start-campus-map');
-    if (!map) return;
+            function highlightStartMapObject(type, id, posX, posY, label) {
+                const map = document.getElementById('start-campus-map');
+                if (!map) return;
 
-    map.querySelectorAll('.start-map-building, .start-map-area, .start-map-point').forEach(function(el) {
-        el.classList.remove('is-selected');
-    });
+                map.querySelectorAll('.start-map-building, .start-map-area, .start-map-point').forEach(function (el) {
+                    el.classList.remove('is-selected');
+                });
 
-    if (type === 'building') {
-        const el = map.querySelector(`.start-map-building[data-building-id="${id}"]`);
-        if (el) el.classList.add('is-selected');
-    } else if (type === 'area') {
-        const el = map.querySelector(`.start-map-area[data-area-id="${id}"]`);
-        if (el) el.classList.add('is-selected');
-    } else if (type === 'point') {
-        const el = map.querySelector(`.start-map-point[data-point-id="${id}"]`);
-        if (el) el.classList.add('is-selected');
-    }
+                if (type === 'building') {
+                    const el = map.querySelector(`.start-map-building[data-building-id="${id}"]`);
+                    if (el) el.classList.add('is-selected');
+                } else if (type === 'area') {
+                    const el = map.querySelector(`.start-map-area[data-area-id="${id}"]`);
+                    if (el) el.classList.add('is-selected');
+                } else if (type === 'point') {
+                    const el = map.querySelector(`.start-map-point[data-point-id="${id}"]`);
+                    if (el) el.classList.add('is-selected');
+                }
 
-    if (posX !== undefined && posY !== undefined) {
-        let marker = map.querySelector('.start-map-user-marker');
-        if (!marker) {
-            marker = document.createElement('div');
-            marker.className = 'start-map-user-marker';
-            marker.innerHTML = `
+                if (posX !== undefined && posY !== undefined) {
+                    let marker = map.querySelector('.start-map-user-marker');
+                    if (!marker) {
+                        marker = document.createElement('div');
+                        marker.className = 'start-map-user-marker';
+                        marker.innerHTML = `
                 <div class="start-map-user-marker-pin">📍</div>
                 <div class="start-map-user-marker-label"></div>
             `;
-            map.appendChild(marker);
-        }
-        marker.style.left = `${(posX / 1000) * 100}%`;
-        marker.style.top = `${(posY / 600) * 100}%`;
-        const labelEl = marker.querySelector('.start-map-user-marker-label');
-        if (labelEl) labelEl.textContent = label || 'Posisi Anda';
-    }
-}
+                        map.appendChild(marker);
+                    }
+                    marker.style.left = `${(posX / 1000) * 100}%`;
+                    marker.style.top = `${(posY / 600) * 100}%`;
+                    const labelEl = marker.querySelector('.start-map-user-marker-label');
+                    if (labelEl) labelEl.textContent = label || 'Posisi Anda';
+                }
+            }
 
-function renderStartCampusMap()
-{
-    const map =
-        document.getElementById(
-            'start-campus-map'
-        );
+            function renderStartCampusMap() {
+                const map =
+                    document.getElementById(
+                        'start-campus-map'
+                    );
 
-    if (!map) {
-        return;
-    }
+                if (!map) {
+                    return;
+                }
 
-    map.innerHTML = '';
+                map.innerHTML = '';
 
 
-    if (!currentNavigationCampus) {
+                if (!currentNavigationCampus) {
 
-        map.innerHTML = `
+                    map.innerHTML = `
             <div class="start-campus-map-empty">
                 Pilih lokasi kampus terlebih dahulu.
             </div>
         `;
 
-        return;
-    }
+                    return;
+                }
 
 
-    const buildings =
-        Array.isArray(
-            currentNavigationCampus.buildings
-        )
-            ? currentNavigationCampus.buildings
-            : [];
+                const buildings =
+                    Array.isArray(
+                        currentNavigationCampus.buildings
+                    )
+                        ? currentNavigationCampus.buildings
+                        : [];
 
 
-    const campusAreas =
-        Array.isArray(
-            currentNavigationCampus.campus_areas
-        )
-            ? currentNavigationCampus.campus_areas
-            : (
-                Array.isArray(
-                    currentNavigationCampus.campusAreas
-                )
-                    ? currentNavigationCampus.campusAreas
-                    : []
-            );
+                const campusAreas =
+                    Array.isArray(
+                        currentNavigationCampus.campus_areas
+                    )
+                        ? currentNavigationCampus.campus_areas
+                        : (
+                            Array.isArray(
+                                currentNavigationCampus.campusAreas
+                            )
+                                ? currentNavigationCampus.campusAreas
+                                : []
+                        );
 
 
-    const navigationPoints =
-        Array.isArray(
-            currentNavigationCampus.navigation_points
-        )
-            ? currentNavigationCampus.navigation_points
-            : (
-                Array.isArray(
-                    currentNavigationCampus.navigationPoints
-                )
-                    ? currentNavigationCampus.navigationPoints
-                    : []
-            );
+                const navigationPoints =
+                    Array.isArray(
+                        currentNavigationCampus.navigation_points
+                    )
+                        ? currentNavigationCampus.navigation_points
+                        : (
+                            Array.isArray(
+                                currentNavigationCampus.navigationPoints
+                            )
+                                ? currentNavigationCampus.navigationPoints
+                                : []
+                        );
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | GEDUNG
-    |--------------------------------------------------------------------------
-    */
+                /*
+                |--------------------------------------------------------------------------
+                | GEDUNG
+                |--------------------------------------------------------------------------
+                */
 
-    buildings.forEach(function(building) {
+                buildings.forEach(function (building) {
 
-        const element =
-            document.createElement('div');
+                    const element =
+                        document.createElement('div');
 
-        const x =
-            Number(building.position_x) || 0;
+                    const x =
+                        Number(building.position_x) || 0;
 
-        const y =
-            Number(building.position_y) || 0;
+                    const y =
+                        Number(building.position_y) || 0;
 
-        const width =
-            Number(building.width) || 150;
+                    const width =
+                        Number(building.width) || 150;
 
-        const height =
-            Number(building.height) || 100;
+                    const height =
+                        Number(building.height) || 100;
 
 
-        element.className =
-            'start-map-building';
+                    element.className =
+                        'start-map-building';
 
-        element.dataset.buildingId =
-            building.id;
+                    element.dataset.buildingId =
+                        building.id;
 
 
-        element.style.left =
-            `${(x / 1000) * 100}%`;
+                    element.style.left =
+                        `${(x / 1000) * 100}%`;
 
-        element.style.top =
-            `${(y / 600) * 100}%`;
+                    element.style.top =
+                        `${(y / 600) * 100}%`;
 
-        element.style.width =
-            `${(width / 1000) * 100}%`;
+                    element.style.width =
+                        `${(width / 1000) * 100}%`;
 
-        element.style.height =
-            `${(height / 600) * 100}%`;
+                    element.style.height =
+                        `${(height / 600) * 100}%`;
 
-        element.style.transform =
-            `rotate(${Number(building.rotation || 0)}deg)`;
+                    element.style.transform =
+                        `rotate(${Number(building.rotation || 0)}deg)`;
 
-        element.style.transformOrigin =
-            'center center';
+                    element.style.transformOrigin =
+                        'center center';
 
+                    const _floors = getBuildingFloorCount(building);
+                    const _extrusionH = Math.min(_floors * 12, 48);
 
-        element.textContent =
-            `🏢 ${building.name || 'Gedung'}`;
+                    element.style.setProperty('--extrusion-h', `${_extrusionH}px`);
+                    element.style.setProperty('--floor-count', String(_floors));
+                    element.style.zIndex = String(5 + _floors);
 
+                    element.innerHTML =
+                        getBuilding3dInnerHtml(building, false);
 
-        element.title =
-            'Klik untuk memilih posisi di gedung ini';
 
+                    element.title =
+                        'Klik untuk memilih posisi di gedung ini';
 
-        element.style.pointerEvents =
-            'auto';
 
-        element.style.cursor =
-            'pointer';
+                    element.style.pointerEvents =
+                        'auto';
 
+                    element.style.cursor =
+                        'pointer';
 
-        element.addEventListener(
-            'click',
-            function(event)
-            {
-                event.stopPropagation();
 
+                    element.addEventListener(
+                        'click',
+                        function (event) {
+                            event.stopPropagation();
 
-                buildingTypeButton?.classList.add(
-                    'active'
-                );
 
-                areaTypeButton?.classList.remove(
-                    'active'
-                );
+                            buildingTypeButton?.classList.add(
+                                'active'
+                            );
 
+                            areaTypeButton?.classList.remove(
+                                'active'
+                            );
 
-                buildingSection.style.display =
-                    'grid';
 
-                areaSection.style.display =
-                    'none';
+                            buildingSection.style.display =
+                                'grid';
 
+                            areaSection.style.display =
+                                'none';
 
-                buildingSelect.value =
-                    String(building.id);
 
+                            buildingSelect.value =
+                                String(building.id);
 
-                buildingSelect.dispatchEvent(
-                    new Event('change')
-                );
 
+                            buildingSelect.dispatchEvent(
+                                new Event('change')
+                            );
 
-                window.selectedMapStartPosition = {
-                    type: 'building',
-                    building_id: building.id,
-                    position_x: x,
-                    position_y: y
-                };
 
-                highlightStartMapObject('building', building.id, x + width / 2, y + height / 2, building.name || 'Gedung');
+                            window.selectedMapStartPosition = {
+                                type: 'building',
+                                building_id: building.id,
+                                position_x: x,
+                                position_y: y
+                            };
 
+                            highlightStartMapObject('building', building.id, x + width / 2, y + height / 2, building.name || 'Gedung');
 
-                setTimeout(function() {
 
-                    floorSelect.focus();
+                            setTimeout(function () {
 
-                }, 50);
-            }
-        );
+                                floorSelect.focus();
 
+                            }, 50);
+                        }
+                    );
 
-        map.appendChild(element);
-    });
 
+                    map.appendChild(element);
+                });
 
-    /*
-    |--------------------------------------------------------------------------
-    | AREA KAMPUS
-    |--------------------------------------------------------------------------
-    */
 
-    campusAreas.forEach(function(area) {
+                /*
+                |--------------------------------------------------------------------------
+                | AREA KAMPUS
+                |--------------------------------------------------------------------------
+                */
 
-        const element =
-            document.createElement('div');
+                campusAreas.forEach(function (area) {
 
-        const x =
-            Number(area.position_x) || 0;
+                    const element =
+                        document.createElement('div');
 
-        const y =
-            Number(area.position_y) || 0;
+                    const x =
+                        Number(area.position_x) || 0;
 
-        const width =
-            Number(area.width) || 200;
+                    const y =
+                        Number(area.position_y) || 0;
 
-        const height =
-            Number(area.height) || 100;
+                    const width =
+                        Number(area.width) || 200;
 
+                    const height =
+                        Number(area.height) || 100;
 
-        element.className =
-            'start-map-area';
 
-        element.dataset.areaId =
-            area.id;
+                    const _areaMeta = getCampusAreaMeta(area.type);
 
+                    element.className =
+                        `start-map-area ${_areaMeta.className}`;
 
-        element.style.left =
-            `${(x / 1000) * 100}%`;
+                    element.dataset.areaId =
+                        area.id;
 
-        element.style.top =
-            `${(y / 600) * 100}%`;
 
-        element.style.width =
-            `${(width / 1000) * 100}%`;
+                    element.style.left =
+                        `${(x / 1000) * 100}%`;
 
-        element.style.height =
-            `${(height / 600) * 100}%`;
+                    element.style.top =
+                        `${(y / 600) * 100}%`;
 
-        element.style.transform =
-            `rotate(${Number(area.rotation || 0)}deg)`;
+                    element.style.width =
+                        `${(width / 1000) * 100}%`;
 
-        element.style.transformOrigin =
-            'center center';
+                    element.style.height =
+                        `${(height / 600) * 100}%`;
 
+                    element.style.transform =
+                        `rotate(${Number(area.rotation || 0)}deg)`;
 
-        let icon = '📍';
+                    element.style.transformOrigin =
+                        'center center';
 
-        if (area.type === 'parking') {
-            icon = '🅿️';
-        }
-        else if (area.type === 'garden') {
-            icon = '🌳';
-        }
-        else if (area.type === 'field') {
-            icon = '⚽';
-        }
-        else if (area.type === 'open_area') {
-            icon = '⬜';
-        }
 
+                    element.innerHTML =
+                        `<span class="public-campus-area-icon">${_areaMeta.icon}</span><span class="public-campus-area-name">${escapeHtml(area.name || 'Area')}</span>`;
 
-        element.textContent =
-            `${icon} ${area.name || 'Area'}`;
 
+                    element.title =
+                        'Klik untuk memilih area ini';
 
-        element.title =
-            'Klik untuk memilih area ini';
 
+                    element.style.pointerEvents =
+                        'auto';
 
-        element.style.pointerEvents =
-            'auto';
+                    element.style.cursor =
+                        'pointer';
 
-        element.style.cursor =
-            'pointer';
 
+                    element.addEventListener(
+                        'click',
+                        function (event) {
+                            event.stopPropagation();
 
-        element.addEventListener(
-            'click',
-            function(event)
-            {
-                event.stopPropagation();
 
+                            areaTypeButton?.classList.add(
+                                'active'
+                            );
 
-                areaTypeButton?.classList.add(
-                    'active'
-                );
+                            buildingTypeButton?.classList.remove(
+                                'active'
+                            );
 
-                buildingTypeButton?.classList.remove(
-                    'active'
-                );
 
+                            buildingSection.style.display =
+                                'none';
 
-                buildingSection.style.display =
-                    'none';
+                            areaSection.style.display =
+                                'grid';
 
-                areaSection.style.display =
-                    'grid';
 
+                            areaSelect.value =
+                                `area:${area.id}`;
 
-                areaSelect.value =
-                    `area:${area.id}`;
 
+                            window.selectedMapStartPosition = {
+                                type: 'area',
+                                campus_area_id: area.id,
+                                position_x: x,
+                                position_y: y
+                            };
 
-                window.selectedMapStartPosition = {
-                    type: 'area',
-                    campus_area_id: area.id,
-                    position_x: x,
-                    position_y: y
-                };
+                            highlightStartMapObject('area', area.id, x + width / 2, y + height / 2, area.name || 'Area');
 
-                highlightStartMapObject('area', area.id, x + width / 2, y + height / 2, area.name || 'Area');
 
+                            setContinueButton();
+                        }
+                    );
 
-                setContinueButton();
-            }
-        );
 
+                    map.appendChild(element);
+                });
 
-        map.appendChild(element);
-    });
 
+                /*
+                |--------------------------------------------------------------------------
+                | TITIK NAVIGASI
+                |--------------------------------------------------------------------------
+                */
 
-    /*
-    |--------------------------------------------------------------------------
-    | TITIK NAVIGASI
-    |--------------------------------------------------------------------------
-    */
+                navigationPoints.forEach(function (point) {
 
-    navigationPoints.forEach(function(point) {
+                    const element =
+                        document.createElement('div');
 
-        const element =
-            document.createElement('div');
+                    const x =
+                        Number(point.position_x) || 0;
 
-        const x =
-            Number(point.position_x) || 0;
+                    const y =
+                        Number(point.position_y) || 0;
 
-        const y =
-            Number(point.position_y) || 0;
 
+                    element.className =
+                        'start-map-point' + (point.type === 'junction' ? ' type-junction' : '');
 
-        element.className =
-            'start-map-point' + (point.type === 'junction' ? ' type-junction' : '');
 
+                    element.style.left =
+                        `${(x / 1000) * 100}%`;
 
-        element.style.left =
-            `${(x / 1000) * 100}%`;
+                    element.style.top =
+                        `${(y / 600) * 100}%`;
 
-        element.style.top =
-            `${(y / 600) * 100}%`;
 
+                    let icon = '📍';
 
-        let icon = '📍';
+                    if (
+                        point.type ===
+                        'campus_entrance'
+                    ) {
+                        icon = '🚪';
+                    }
+                    else if (
+                        point.type ===
+                        'campus_exit'
+                    ) {
+                        icon = '🚶';
+                    }
+                    else if (
+                        point.type ===
+                        'building_entrance'
+                    ) {
+                        icon = '🏢';
+                    }
+                    else if (
+                        point.type ===
+                        'junction'
+                    ) {
+                        icon = '↪';
+                    }
 
-        if (
-            point.type ===
-            'campus_entrance'
-        ) {
-            icon = '🚪';
-        }
-        else if (
-            point.type ===
-            'campus_exit'
-        ) {
-            icon = '🚶';
-        }
-        else if (
-            point.type ===
-            'building_entrance'
-        ) {
-            icon = '🏢';
-        }
-        else if (
-            point.type ===
-            'junction'
-        ) {
-            icon = '↪';
-        }
 
+                    element.textContent =
+                        icon;
 
-        element.textContent =
-            icon;
 
+                    element.title =
+                        point.name ||
+                        'Titik Navigasi';
 
-        element.title =
-            point.name ||
-            'Titik Navigasi';
 
+                    element.dataset.pointId =
+                        point.id;
 
-        element.dataset.pointId =
-            point.id;
 
+                    element.style.pointerEvents =
+                        'auto';
 
-        element.style.pointerEvents =
-            'auto';
+                    element.style.cursor =
+                        'pointer';
 
-        element.style.cursor =
-            'pointer';
 
+                    element.addEventListener(
+                        'click',
+                        function (event) {
+                            event.stopPropagation();
 
-        element.addEventListener(
-            'click',
-            function(event)
-            {
-                event.stopPropagation();
 
+                            areaTypeButton?.classList.add(
+                                'active'
+                            );
 
-                areaTypeButton?.classList.add(
-                    'active'
-                );
+                            buildingTypeButton?.classList.remove(
+                                'active'
+                            );
 
-                buildingTypeButton?.classList.remove(
-                    'active'
-                );
 
+                            buildingSection.style.display =
+                                'none';
 
-                buildingSection.style.display =
-                    'none';
+                            areaSection.style.display =
+                                'grid';
 
-                areaSection.style.display =
-                    'grid';
 
+                            areaSelect.value =
+                                `point:${point.id}`;
 
-                areaSelect.value =
-                    `point:${point.id}`;
 
+                            window.selectedMapStartPosition = {
+                                type: 'navigation_point',
+                                navigation_point_id: point.id,
+                                building_id: point.building_id || null,
+                                position_x: x,
+                                position_y: y
+                            };
 
-                window.selectedMapStartPosition = {
-                    type: 'navigation_point',
-                    navigation_point_id: point.id,
-                    building_id: point.building_id || null,
-                    position_x: x,
-                    position_y: y
-                };
+                            highlightStartMapObject('point', point.id, x, y, point.name || 'Titik Navigasi');
 
-                highlightStartMapObject('point', point.id, x, y, point.name || 'Titik Navigasi');
 
+                            setContinueButton();
+                        }
+                    );
 
-                setContinueButton();
-            }
-        );
 
+                    map.appendChild(element);
+                });
 
-        map.appendChild(element);
-    });
 
+                if (
+                    buildings.length === 0 &&
+                    campusAreas.length === 0 &&
+                    navigationPoints.length === 0
+                ) {
 
-    if (
-        buildings.length === 0 &&
-        campusAreas.length === 0 &&
-        navigationPoints.length === 0
-    ) {
-
-        map.innerHTML = `
+                    map.innerHTML = `
             <div class="start-campus-map-empty">
                 Belum ada objek pada denah lokasi kampus.
             </div>
         `;
-    }
-
-    renderStartNavigationPaths(
-        map,
-        currentNavigationCampus
-    );
-
-    if (window.startCampusPanZoom && typeof window.startCampusPanZoom.fitView === 'function') {
-        requestAnimationFrame(function() {
-            window.startCampusPanZoom.fitView();
-        });
-    }
-}
-
-    /*
-    |--------------------------------------------------------------------------
-    | RENDER JALUR NAVIGASI SIBERMAP PADA POSISI AWAL
-    |--------------------------------------------------------------------------
-    */
-    function renderStartNavigationPaths(mapElement, campus)
-    {
-        if (!mapElement || !campus) {
-            return;
-        }
-
-        const navigationPoints =
-            Array.isArray(campus.navigation_points)
-                ? campus.navigation_points
-                : (
-                    Array.isArray(campus.navigationPoints)
-                        ? campus.navigationPoints
-                        : []
-                );
-
-        const navigationPaths =
-            Array.isArray(campus.navigation_paths)
-                ? campus.navigation_paths
-                : (
-                    Array.isArray(campus.navigationPaths)
-                        ? campus.navigationPaths
-                        : []
-                );
-
-        if (
-            navigationPoints.length === 0 ||
-            navigationPaths.length === 0
-        ) {
-            return;
-        }
-
-        const oldLayer =
-            mapElement.querySelector(
-                '.start-map-navigation-layer'
-            );
-
-        if (oldLayer) {
-            oldLayer.remove();
-        }
-
-        const svg =
-            document.createElementNS(
-                'http://www.w3.org/2000/svg',
-                'svg'
-            );
-
-        svg.classList.add(
-            'start-map-navigation-layer'
-        );
-
-        svg.setAttribute(
-            'viewBox',
-            '0 0 1000 600'
-        );
-
-        svg.setAttribute(
-            'preserveAspectRatio',
-            'none'
-        );
-
-        // LAYER 1: ROAD CASING (Batas Luar / Aspal Gelap)
-        navigationPaths.forEach(function (path) {
-            const fromPoint = navigationPoints.find(p => Number(p.id) === Number(path.from_point_id));
-            const toPoint = navigationPoints.find(p => Number(p.id) === Number(path.to_point_id));
-            if (!fromPoint || !toPoint) return;
-
-            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            line.classList.add('campus-road-casing');
-            line.setAttribute('x1', Number(fromPoint.position_x || 0));
-            line.setAttribute('y1', Number(fromPoint.position_y || 0));
-            line.setAttribute('x2', Number(toPoint.position_x || 0));
-            line.setAttribute('y2', Number(toPoint.position_y || 0));
-            svg.appendChild(line);
-        });
-
-        // LAYER 2: ROAD SURFACE (Permukaan Jalan / Paving)
-        navigationPaths.forEach(function (path) {
-            const fromPoint = navigationPoints.find(p => Number(p.id) === Number(path.from_point_id));
-            const toPoint = navigationPoints.find(p => Number(p.id) === Number(path.to_point_id));
-            if (!fromPoint || !toPoint) return;
-
-            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            line.classList.add('campus-road-surface');
-            line.setAttribute('x1', Number(fromPoint.position_x || 0));
-            line.setAttribute('y1', Number(fromPoint.position_y || 0));
-            line.setAttribute('x2', Number(toPoint.position_x || 0));
-            line.setAttribute('y2', Number(toPoint.position_y || 0));
-            svg.appendChild(line);
-        });
-
-        // LAYER 3: ROAD MARKING (Garis Putus-putus Marka Jalan)
-        navigationPaths.forEach(function (path) {
-            const fromPoint = navigationPoints.find(p => Number(p.id) === Number(path.from_point_id));
-            const toPoint = navigationPoints.find(p => Number(p.id) === Number(path.to_point_id));
-            if (!fromPoint || !toPoint) return;
-
-            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            line.classList.add('campus-road-marking');
-            line.setAttribute('x1', Number(fromPoint.position_x || 0));
-            line.setAttribute('y1', Number(fromPoint.position_y || 0));
-            line.setAttribute('x2', Number(toPoint.position_x || 0));
-            line.setAttribute('y2', Number(toPoint.position_y || 0));
-            svg.appendChild(line);
-        });
-
-        mapElement.appendChild(svg);
-    }
-
-
-    function populateBuildings()
-    {
-        resetBuildingForm();
-
-        const buildings =
-            Array.isArray(
-                currentNavigationCampus?.buildings
-            )
-                ? currentNavigationCampus.buildings
-                : [];
-
-
-        buildings.forEach(function(building) {
-
-            const option =
-                document.createElement('option');
-
-            option.value =
-                building.id;
-
-            option.textContent =
-                building.name || 'Gedung';
-
-            buildingSelect.appendChild(option);
-        });
-    }
-
-
-    function populateAreasAndPoints()
-    {
-        resetAreaForm();
-
-        const campusAreas =
-            Array.isArray(
-                currentNavigationCampus?.campus_areas
-            )
-                ? currentNavigationCampus.campus_areas
-                : (
-                    Array.isArray(
-                        currentNavigationCampus?.campusAreas
-                    )
-                        ? currentNavigationCampus.campusAreas
-                        : []
-                );
-
-
-        const navigationPoints =
-            Array.isArray(
-                currentNavigationCampus?.navigation_points
-            )
-                ? currentNavigationCampus.navigation_points
-                : (
-                    Array.isArray(
-                        currentNavigationCampus?.navigationPoints
-                    )
-                        ? currentNavigationCampus.navigationPoints
-                        : []
-                );
-
-
-        if (campusAreas.length > 0) {
-
-            const areaGroup =
-                document.createElement('optgroup');
-
-            areaGroup.label =
-                'Area Kampus';
-
-
-            campusAreas.forEach(function(area) {
-
-                const option =
-                    document.createElement('option');
-
-                option.value =
-                    `area:${area.id}`;
-
-                let icon = '📍';
-
-                if (area.type === 'parking') {
-                    icon = '🅿️';
-                } else if (area.type === 'garden') {
-                    icon = '🌳';
-                } else if (area.type === 'field') {
-                    icon = '⚽';
-                } else if (area.type === 'open_area') {
-                    icon = '⬜';
                 }
 
-                option.textContent =
-                    `${icon} ${area.name || 'Area'}`;
+                renderStartNavigationPaths(
+                    map,
+                    currentNavigationCampus
+                );
 
-                areaGroup.appendChild(option);
-            });
+                if (window.startCampusPanZoom && typeof window.startCampusPanZoom.fitView === 'function') {
+                    requestAnimationFrame(function () {
+                        window.startCampusPanZoom.fitView();
+                    });
+                }
+            }
 
+            /*
+            |--------------------------------------------------------------------------
+            | RENDER JALUR NAVIGASI SIBERMAP PADA POSISI AWAL
+            |--------------------------------------------------------------------------
+            */
+            function renderStartNavigationPaths(mapElement, campus) {
+                if (!mapElement || !campus) {
+                    return;
+                }
 
-            areaSelect.appendChild(areaGroup);
-        }
+                const navigationPoints =
+                    Array.isArray(campus.navigation_points)
+                        ? campus.navigation_points
+                        : (
+                            Array.isArray(campus.navigationPoints)
+                                ? campus.navigationPoints
+                                : []
+                        );
 
-
-        if (navigationPoints.length > 0) {
-
-            const pointGroup =
-                document.createElement('optgroup');
-
-            pointGroup.label =
-                'Titik Navigasi';
-
-
-            navigationPoints.forEach(function(point) {
-
-                const option =
-                    document.createElement('option');
-
-                option.value =
-                    `point:${point.id}`;
-
-
-                let icon = '📍';
+                const navigationPaths =
+                    Array.isArray(campus.navigation_paths)
+                        ? campus.navigation_paths
+                        : (
+                            Array.isArray(campus.navigationPaths)
+                                ? campus.navigationPaths
+                                : []
+                        );
 
                 if (
-                    point.type ===
-                    'campus_entrance'
+                    navigationPoints.length === 0 ||
+                    navigationPaths.length === 0
                 ) {
-                    icon = '🚪';
-                } else if (
-                    point.type ===
-                    'campus_exit'
-                ) {
-                    icon = '🚶';
-                } else if (
-                    point.type ===
-                    'building_entrance'
-                ) {
-                    icon = '🏢';
-                } else if (
-                    point.type ===
-                    'junction'
-                ) {
-                    icon = '↪';
+                    return;
                 }
 
+                const oldLayer =
+                    mapElement.querySelector(
+                        '.start-map-navigation-layer'
+                    );
 
-                option.textContent =
-                    `${icon} ${point.name || 'Titik Navigasi'}`;
+                if (oldLayer) {
+                    oldLayer.remove();
+                }
+
+                const svg =
+                    document.createElementNS(
+                        'http://www.w3.org/2000/svg',
+                        'svg'
+                    );
+
+                svg.classList.add(
+                    'start-map-navigation-layer'
+                );
+
+                svg.setAttribute(
+                    'viewBox',
+                    '0 0 1000 600'
+                );
+
+                svg.setAttribute(
+                    'preserveAspectRatio',
+                    'none'
+                );
+
+                // LAYER 1: ROAD CASING (Batas Luar / Aspal Gelap)
+                navigationPaths.forEach(function (path) {
+                    const fromPoint = navigationPoints.find(p => Number(p.id) === Number(path.from_point_id));
+                    const toPoint = navigationPoints.find(p => Number(p.id) === Number(path.to_point_id));
+                    if (!fromPoint || !toPoint) return;
+
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.classList.add('campus-road-casing');
+                    line.setAttribute('x1', Number(fromPoint.position_x || 0));
+                    line.setAttribute('y1', Number(fromPoint.position_y || 0));
+                    line.setAttribute('x2', Number(toPoint.position_x || 0));
+                    line.setAttribute('y2', Number(toPoint.position_y || 0));
+                    svg.appendChild(line);
+                });
+
+                // LAYER 2: ROAD SURFACE (Permukaan Jalan / Paving)
+                navigationPaths.forEach(function (path) {
+                    const fromPoint = navigationPoints.find(p => Number(p.id) === Number(path.from_point_id));
+                    const toPoint = navigationPoints.find(p => Number(p.id) === Number(path.to_point_id));
+                    if (!fromPoint || !toPoint) return;
+
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.classList.add('campus-road-surface');
+                    line.setAttribute('x1', Number(fromPoint.position_x || 0));
+                    line.setAttribute('y1', Number(fromPoint.position_y || 0));
+                    line.setAttribute('x2', Number(toPoint.position_x || 0));
+                    line.setAttribute('y2', Number(toPoint.position_y || 0));
+                    svg.appendChild(line);
+                });
+
+                // LAYER 3: ROAD MARKING (Garis Putus-putus Marka Jalan)
+                navigationPaths.forEach(function (path) {
+                    const fromPoint = navigationPoints.find(p => Number(p.id) === Number(path.from_point_id));
+                    const toPoint = navigationPoints.find(p => Number(p.id) === Number(path.to_point_id));
+                    if (!fromPoint || !toPoint) return;
+
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.classList.add('campus-road-marking');
+                    line.setAttribute('x1', Number(fromPoint.position_x || 0));
+                    line.setAttribute('y1', Number(fromPoint.position_y || 0));
+                    line.setAttribute('x2', Number(toPoint.position_x || 0));
+                    line.setAttribute('y2', Number(toPoint.position_y || 0));
+                    svg.appendChild(line);
+                });
+
+                mapElement.appendChild(svg);
+            }
 
 
-                pointGroup.appendChild(option);
-            });
-
-
-            areaSelect.appendChild(pointGroup);
-        }
-
-
-        if (
-            campusAreas.length === 0 &&
-            navigationPoints.length === 0
-        ) {
-
-            const option =
-                document.createElement('option');
-
-            option.value = '';
-
-            option.textContent =
-                '-- Belum ada area/titik --';
-
-            areaSelect.appendChild(option);
-        }
-    }
-
-
-    locationSelect.addEventListener(
-        'change',
-        function()
-        {
-            const locationId =
-                Number(this.value);
-
-
-            if (!locationId) {
-
-                currentNavigationCampus = null;
-
+            function populateBuildings() {
                 resetBuildingForm();
-                resetAreaForm();
 
-                continueButton.disabled = true;
-
-                renderStartCampusMap();
-
-                return;
-            }
-
-
-            const selectedCampus =
-                campusData.find(
-                    function(location)
-                    {
-                        return Number(location.id) ===
-                            locationId;
-                    }
-                );
+                const buildings =
+                    Array.isArray(
+                        currentNavigationCampus?.buildings
+                    )
+                        ? currentNavigationCampus.buildings
+                        : [];
 
 
-            if (!selectedCampus) {
-                return;
-            }
+                buildings.forEach(function (building) {
 
+                    const option =
+                        document.createElement('option');
 
-            currentNavigationCampus =
-                selectedCampus;
+                    option.value =
+                        building.id;
 
+                    option.textContent =
+                        building.name || 'Gedung';
 
-            populateBuildings();
-
-            populateAreasAndPoints();
-
-            renderStartCampusMap();
-
-            if (!window.startCampusPanZoom || !window.startCampusPanZoom.exists()) {
-                window.startCampusPanZoom = createPanZoom(
-                    'start-campus-map-wrapper',
-                    'start-campus-map',
-                    'start-campus-zoom-level',
-                    'start-campus-gesture-hint'
-                );
-            } else {
-                requestAnimationFrame(function() {
-                    window.startCampusPanZoom.fitView();
+                    buildingSelect.appendChild(option);
                 });
             }
 
 
-            buildingTypeButton?.classList.add(
-                'active'
+            function populateAreasAndPoints() {
+                resetAreaForm();
+
+                const campusAreas =
+                    Array.isArray(
+                        currentNavigationCampus?.campus_areas
+                    )
+                        ? currentNavigationCampus.campus_areas
+                        : (
+                            Array.isArray(
+                                currentNavigationCampus?.campusAreas
+                            )
+                                ? currentNavigationCampus.campusAreas
+                                : []
+                        );
+
+
+                const navigationPoints =
+                    Array.isArray(
+                        currentNavigationCampus?.navigation_points
+                    )
+                        ? currentNavigationCampus.navigation_points
+                        : (
+                            Array.isArray(
+                                currentNavigationCampus?.navigationPoints
+                            )
+                                ? currentNavigationCampus.navigationPoints
+                                : []
+                        );
+
+
+                if (campusAreas.length > 0) {
+
+                    const areaGroup =
+                        document.createElement('optgroup');
+
+                    areaGroup.label =
+                        'Area Kampus';
+
+
+                    campusAreas.forEach(function (area) {
+
+                        const option =
+                            document.createElement('option');
+
+                        option.value =
+                            `area:${area.id}`;
+
+                        let icon = '📍';
+
+                        if (area.type === 'parking') {
+                            icon = '🅿️';
+                        } else if (area.type === 'garden') {
+                            icon = '🌳';
+                        } else if (area.type === 'field') {
+                            icon = '⚽';
+                        } else if (area.type === 'open_area') {
+                            icon = '⬜';
+                        }
+
+                        option.textContent =
+                            `${icon} ${area.name || 'Area'}`;
+
+                        areaGroup.appendChild(option);
+                    });
+
+
+                    areaSelect.appendChild(areaGroup);
+                }
+
+
+                if (navigationPoints.length > 0) {
+
+                    const pointGroup =
+                        document.createElement('optgroup');
+
+                    pointGroup.label =
+                        'Titik Navigasi';
+
+
+                    navigationPoints.forEach(function (point) {
+
+                        const option =
+                            document.createElement('option');
+
+                        option.value =
+                            `point:${point.id}`;
+
+
+                        let icon = '📍';
+
+                        if (
+                            point.type ===
+                            'campus_entrance'
+                        ) {
+                            icon = '🚪';
+                        } else if (
+                            point.type ===
+                            'campus_exit'
+                        ) {
+                            icon = '🚶';
+                        } else if (
+                            point.type ===
+                            'building_entrance'
+                        ) {
+                            icon = '🏢';
+                        } else if (
+                            point.type ===
+                            'junction'
+                        ) {
+                            icon = '↪';
+                        }
+
+
+                        option.textContent =
+                            `${icon} ${point.name || 'Titik Navigasi'}`;
+
+
+                        pointGroup.appendChild(option);
+                    });
+
+
+                    areaSelect.appendChild(pointGroup);
+                }
+
+
+                if (
+                    campusAreas.length === 0 &&
+                    navigationPoints.length === 0
+                ) {
+
+                    const option =
+                        document.createElement('option');
+
+                    option.value = '';
+
+                    option.textContent =
+                        '-- Belum ada area/titik --';
+
+                    areaSelect.appendChild(option);
+                }
+            }
+
+
+            locationSelect.addEventListener(
+                'change',
+                function () {
+                    const locationId =
+                        Number(this.value);
+
+
+                    if (!locationId) {
+
+                        currentNavigationCampus = null;
+
+                        resetBuildingForm();
+                        resetAreaForm();
+
+                        continueButton.disabled = true;
+
+                        renderStartCampusMap();
+
+                        return;
+                    }
+
+
+                    const selectedCampus =
+                        campusData.find(
+                            function (location) {
+                                return Number(location.id) ===
+                                    locationId;
+                            }
+                        );
+
+
+                    if (!selectedCampus) {
+                        return;
+                    }
+
+
+                    currentNavigationCampus =
+                        selectedCampus;
+
+
+                    populateBuildings();
+
+                    populateAreasAndPoints();
+
+                    renderStartCampusMap();
+
+                    if (!window.startCampusPanZoom || !window.startCampusPanZoom.exists()) {
+                        window.startCampusPanZoom = createPanZoom(
+                            'start-campus-map-wrapper',
+                            'start-campus-map',
+                            'start-campus-zoom-level',
+                            'start-campus-gesture-hint'
+                        );
+                    } else {
+                        requestAnimationFrame(function () {
+                            window.startCampusPanZoom.fitView();
+                        });
+                    }
+
+
+                    buildingTypeButton?.classList.add(
+                        'active'
+                    );
+
+                    areaTypeButton?.classList.remove(
+                        'active'
+                    );
+
+                    buildingSection.style.display =
+                        'grid';
+
+                    areaSection.style.display =
+                        'none';
+
+
+                    continueButton.disabled =
+                        true;
+                }
             );
 
-            areaTypeButton?.classList.remove(
-                'active'
-            );
 
-            buildingSection.style.display =
-                'grid';
+            buildingTypeButton?.addEventListener(
+                'click',
+                function () {
+                    buildingTypeButton.classList.add(
+                        'active'
+                    );
 
-            areaSection.style.display =
-                'none';
-
-
-            continueButton.disabled =
-                true;
-        }
-    );
+                    areaTypeButton.classList.remove(
+                        'active'
+                    );
 
 
-    buildingTypeButton?.addEventListener(
-        'click',
-        function()
-        {
-            buildingTypeButton.classList.add(
-                'active'
-            );
+                    buildingSection.style.display =
+                        'grid';
 
-            areaTypeButton.classList.remove(
-                'active'
+                    areaSection.style.display =
+                        'none';
+
+
+                    setContinueButton();
+                }
             );
 
 
-            buildingSection.style.display =
-                'grid';
+            areaTypeButton?.addEventListener(
+                'click',
+                function () {
+                    areaTypeButton.classList.add(
+                        'active'
+                    );
 
-            areaSection.style.display =
-                'none';
+                    buildingTypeButton.classList.remove(
+                        'active'
+                    );
 
 
-            setContinueButton();
-        }
-    );
+                    buildingSection.style.display =
+                        'none';
+
+                    areaSection.style.display =
+                        'grid';
 
 
-    areaTypeButton?.addEventListener(
-        'click',
-        function()
-        {
-            areaTypeButton.classList.add(
-                'active'
+                    setContinueButton();
+                }
             );
 
-            buildingTypeButton.classList.remove(
-                'active'
-            );
+
+            buildingSelect.addEventListener(
+                'change',
+                function () {
+                    const buildingId =
+                        Number(this.value);
 
 
-            buildingSection.style.display =
-                'none';
-
-            areaSection.style.display =
-                'grid';
-
-
-            setContinueButton();
-        }
-    );
-
-
-    buildingSelect.addEventListener(
-        'change',
-        function()
-        {
-            const buildingId =
-                Number(this.value);
-
-
-            floorSelect.innerHTML = `
+                    floorSelect.innerHTML = `
                 <option value="">
                     -- Pilih Lantai --
                 </option>
             `;
 
-            roomSelect.innerHTML = `
+                    roomSelect.innerHTML = `
                 <option value="">
                     -- Tidak memilih ruangan --
                 </option>
             `;
 
 
-            floorSelect.disabled =
-                true;
+                    floorSelect.disabled =
+                        true;
 
-            roomSelect.disabled =
-                true;
-
-
-            if (!buildingId) {
-
-                setContinueButton();
-
-                return;
-            }
+                    roomSelect.disabled =
+                        true;
 
 
-            const building =
-                currentNavigationCampus.buildings.find(
-                    function(item)
-                    {
-                        return Number(item.id) ===
-                            buildingId;
+                    if (!buildingId) {
+
+                        setContinueButton();
+
+                        return;
                     }
-                );
 
 
-            if (!building) {
+                    const building =
+                        currentNavigationCampus.buildings.find(
+                            function (item) {
+                                return Number(item.id) ===
+                                    buildingId;
+                            }
+                        );
 
-                setContinueButton();
 
+                    if (!building) {
+
+                        setContinueButton();
+
+                        return;
+                    }
+
+                    const bx = Number(building.position_x) || 0;
+                    const by = Number(building.position_y) || 0;
+                    const bw = Number(building.width) || 150;
+                    const bh = Number(building.height) || 100;
+                    highlightStartMapObject('building', building.id, bx + bw / 2, by + bh / 2, building.name || 'Gedung');
+
+                    const floors =
+                        Array.isArray(building.floors)
+                            ? building.floors
+                            : [];
+
+
+                    floors.forEach(function (floor) {
+
+                        const option =
+                            document.createElement('option');
+
+                        option.value =
+                            floor.id;
+
+                        option.textContent =
+                            formatFloorDisplayName(floor);
+
+                        floorSelect.appendChild(option);
+                    });
+
+
+                    floorSelect.disabled =
+                        floors.length === 0;
+
+
+                    setContinueButton();
+                }
+            );
+
+
+            floorSelect.addEventListener(
+                'change',
+                function () {
+                    const buildingId =
+                        Number(buildingSelect.value);
+
+                    const floorId =
+                        Number(this.value);
+
+
+                    roomSelect.innerHTML = `
+                <option value="">
+                    -- Tidak memilih ruangan --
+                </option>
+            `;
+
+
+                    roomSelect.disabled =
+                        true;
+
+
+                    if (!buildingId || !floorId) {
+
+                        setContinueButton();
+
+                        return;
+                    }
+
+
+                    const building =
+                        currentNavigationCampus.buildings.find(
+                            function (item) {
+                                return Number(item.id) ===
+                                    buildingId;
+                            }
+                        );
+
+
+                    if (!building) {
+
+                        setContinueButton();
+
+                        return;
+                    }
+
+
+                    const floor =
+                        building.floors.find(
+                            function (item) {
+                                return Number(item.id) ===
+                                    floorId;
+                            }
+                        );
+
+
+                    if (!floor) {
+
+                        setContinueButton();
+
+                        return;
+                    }
+
+
+                    const rooms =
+                        Array.isArray(floor.rooms)
+                            ? floor.rooms
+                            : [];
+
+
+                    rooms.forEach(function (room) {
+
+                        const option =
+                            document.createElement('option');
+
+                        option.value =
+                            room.id;
+
+                        option.textContent =
+                            room.room_number ||
+                            room.name ||
+                            'Ruangan';
+
+                        roomSelect.appendChild(option);
+                    });
+
+
+                    roomSelect.disabled =
+                        rooms.length === 0;
+
+
+                    setContinueButton();
+                }
+            );
+
+
+            roomSelect.addEventListener(
+                'change',
+                function () {
+                    setContinueButton();
+                }
+            );
+
+
+            areaSelect.addEventListener(
+                'change',
+                function () {
+                    const val = this.value;
+                    if (val.startsWith('area:')) {
+                        const areaId = Number(val.replace('area:', ''));
+                        window.selectedMapStartPosition = {
+                            type: 'area',
+                            campus_area_id: areaId
+                        };
+                        const areas = Array.isArray(currentNavigationCampus?.campus_areas)
+                            ? currentNavigationCampus.campus_areas
+                            : (currentNavigationCampus?.campusAreas || []);
+                        const a = areas.find(function (item) { return Number(item.id) === areaId; });
+                        if (a) {
+                            const ax = Number(a.position_x) || 0;
+                            const ay = Number(a.position_y) || 0;
+                            const aw = Number(a.width) || 200;
+                            const ah = Number(a.height) || 100;
+                            highlightStartMapObject('area', a.id, ax + aw / 2, ay + ah / 2, a.name || 'Area');
+                        }
+                    } else if (val.startsWith('point:')) {
+                        const pointId = Number(val.replace('point:', ''));
+                        window.selectedMapStartPosition = {
+                            type: 'navigation_point',
+                            navigation_point_id: pointId
+                        };
+                        const points = Array.isArray(currentNavigationCampus?.navigation_points)
+                            ? currentNavigationCampus.navigation_points
+                            : (currentNavigationCampus?.navigationPoints || []);
+                        const pt = points.find(function (item) { return Number(item.id) === pointId; });
+                        if (pt) {
+                            const px = Number(pt.position_x) || 0;
+                            const py = Number(pt.position_y) || 0;
+                            highlightStartMapObject('point', pt.id, px, py, pt.name || 'Titik Navigasi');
+                        }
+                    }
+                    setContinueButton();
+                }
+            );
+
+
+            resetBuildingForm();
+
+            resetAreaForm();
+
+            continueButton.disabled =
+                true;
+
+            if (campus && campus.id) {
+                locationSelect.value = String(campus.id);
+                populateBuildings();
+                populateAreasAndPoints();
+            }
+
+            renderStartCampusMap();
+
+            // Attach pan/zoom to the start campus map
+            if (window.startCampusPanZoom && typeof window.startCampusPanZoom.destroy === 'function') {
+                window.startCampusPanZoom.destroy();
+            }
+            window.startCampusPanZoom = createPanZoom(
+                'start-campus-map-wrapper',
+                'start-campus-map',
+                'start-campus-zoom-level',
+                'start-campus-gesture-hint'
+            );
+
+            detectCampusFromGPS();
+        }
+
+
+        /* =========================================================
+           LANJUT INTERNAL NAVIGATION
+           ========================================================= */
+
+        function continueInternalNavigation() {
+            console.log('=== LANJUTKAN NAVIGASI ===');
+
+            if (!currentNavigationCampus) {
+                console.warn('currentNavigationCampus belum tersedia.');
+                alert('Silakan pilih lokasi kampus terlebih dahulu.');
                 return;
             }
 
-            const bx = Number(building.position_x) || 0;
-            const by = Number(building.position_y) || 0;
-            const bw = Number(building.width) || 150;
-            const bh = Number(building.height) || 100;
-            highlightStartMapObject('building', building.id, bx + bw / 2, by + bh / 2, building.name || 'Gedung');
+            const mapStart =
+                window.selectedMapStartPosition || null;
 
-            const floors =
-                Array.isArray(building.floors)
-                    ? building.floors
-                    : [];
+            console.log('Posisi dari denah:', mapStart);
 
+            const buildingElement =
+                document.getElementById('start-building');
 
-            floors.forEach(function(floor) {
+            const floorElement =
+                document.getElementById('start-floor');
 
-                const option =
-                    document.createElement('option');
-
-                option.value =
-                    floor.id;
-
-                option.textContent =
-                    formatFloorDisplayName(floor);
-
-                floorSelect.appendChild(option);
-            });
+            const roomElement =
+                document.getElementById('start-room');
 
 
-            floorSelect.disabled =
-                floors.length === 0;
-
-
-            setContinueButton();
-        }
-    );
-
-
-    floorSelect.addEventListener(
-        'change',
-        function()
-        {
             const buildingId =
-                Number(buildingSelect.value);
+                buildingElement && buildingElement.value
+                    ? Number(buildingElement.value)
+                    : null;
+
 
             const floorId =
-                Number(this.value);
+                floorElement && floorElement.value
+                    ? Number(floorElement.value)
+                    : null;
 
 
-            roomSelect.innerHTML = `
-                <option value="">
-                    -- Tidak memilih ruangan --
-                </option>
-            `;
+            const roomId =
+                roomElement && roomElement.value
+                    ? Number(roomElement.value)
+                    : null;
 
 
-            roomSelect.disabled =
-                true;
+            console.log('Building:', buildingId);
+            console.log('Floor:', floorId);
+            console.log('Room:', roomId);
+
+            let startType = null;
 
 
-            if (!buildingId || !floorId) {
+            if (mapStart && mapStart.type) {
 
-                setContinueButton();
+                startType = mapStart.type;
+
+            } else if (buildingId) {
+
+                startType = 'building';
+
+            } else {
+
+                alert(
+                    'Silakan pilih posisi awal Anda pada denah kampus.'
+                );
+
+                return;
+            }
+
+            if (startType === 'building') {
+
+                if (!buildingId) {
+
+                    alert(
+                        'Silakan pilih gedung Anda sekarang.'
+                    );
+
+                    return;
+                }
+
+
+                if (!floorId) {
+
+                    alert(
+                        'Silakan pilih lantai Anda sekarang.'
+                    );
+
+                    return;
+                }
+
+            }
+
+
+            if (startType === 'area') {
+
+                if (
+                    !mapStart ||
+                    !mapStart.campus_area_id
+                ) {
+
+                    alert(
+                        'Silakan pilih area kampus pada denah.'
+                    );
+
+                    return;
+                }
+
+            }
+
+
+            if (startType === 'navigation_point') {
+
+                if (
+                    !mapStart ||
+                    !mapStart.navigation_point_id
+                ) {
+
+                    alert(
+                        'Silakan pilih titik navigasi pada denah.'
+                    );
+
+                    return;
+                }
+
+            }
+
+            selectedStartLocation = {
+
+                location_id:
+                    Number(
+                        currentNavigationCampus.id
+                    ),
+
+                location_name:
+                    currentNavigationCampus.name,
+
+                start_type:
+                    startType,
+
+                building_id:
+                    mapStart?.building_id
+                        ? Number(mapStart.building_id)
+                        : buildingId,
+
+                floor_id:
+                    floorId || null,
+
+                room_id:
+                    roomId || null,
+
+                campus_area_id:
+                    mapStart?.campus_area_id
+                        ? Number(mapStart.campus_area_id)
+                        : null,
+
+                navigation_point_id:
+                    mapStart?.navigation_point_id
+                        ? Number(mapStart.navigation_point_id)
+                        : null,
+
+                position_x:
+                    mapStart?.position_x ?? null,
+
+                position_y:
+                    mapStart?.position_y ?? null
+            };
+
+
+            console.log(
+                'selectedStartLocation:',
+                selectedStartLocation
+            );
+
+            localStorage.setItem(
+                'sibermap_start_location',
+                JSON.stringify(
+                    selectedStartLocation
+                )
+            );
+
+            determineNavigationScenario();
+        }
+
+
+        /* =========================================================
+           SKENARIO NAVIGASI
+           ========================================================= */
+
+        function determineNavigationScenario() {
+            console.log('=== MENENTUKAN SKENARIO NAVIGASI ===');
+
+            console.log(
+                'Start:',
+                selectedStartLocation
+            );
+
+            console.log(
+                'Target:',
+                selectedTarget
+            );
+
+
+            if (
+                !selectedStartLocation ||
+                !selectedTarget
+            ) {
+
+                console.warn(
+                    'Start atau target belum tersedia.'
+                );
+
+                alert(
+                    'Data posisi awal atau tujuan belum lengkap.'
+                );
 
                 return;
             }
 
 
-            const building =
-                currentNavigationCampus.buildings.find(
-                    function(item)
-                    {
-                        return Number(item.id) ===
-                            buildingId;
-                    }
+            const targetLocationId =
+                Number(
+                    selectedTarget.location?.id
                 );
 
 
-            if (!building) {
-
-                setContinueButton();
-
-                return;
-            }
-
-
-            const floor =
-                building.floors.find(
-                    function(item)
-                    {
-                        return Number(item.id) ===
-                            floorId;
-                    }
+            const startLocationId =
+                Number(
+                    selectedStartLocation.location_id
                 );
 
+            if (
+                targetLocationId !==
+                startLocationId
+            ) {
+                console.log(
+                    'Skenario: BEDA KAMPUS'
+                );
 
-            if (!floor) {
-
-                setContinueButton();
+                startCrossCampusNavigation(
+                    selectedTarget,
+                    currentNavigationCampus,
+                    selectedStartLocation
+                );
 
                 return;
             }
 
-
-            const rooms =
-                Array.isArray(floor.rooms)
-                    ? floor.rooms
-                    : [];
-
-
-            rooms.forEach(function(room) {
-
-                const option =
-                    document.createElement('option');
-
-                option.value =
-                    room.id;
-
-                option.textContent =
-                    room.room_number ||
-                    room.name ||
-                    'Ruangan';
-
-                roomSelect.appendChild(option);
-            });
-
-
-            roomSelect.disabled =
-                rooms.length === 0;
-
-
-            setContinueButton();
-        }
-    );
-
-
-    roomSelect.addEventListener(
-        'change',
-        function()
-        {
-            setContinueButton();
-        }
-    );
-
-
-    areaSelect.addEventListener(
-        'change',
-        function()
-        {
-            const val = this.value;
-            if (val.startsWith('area:')) {
-                const areaId = Number(val.replace('area:', ''));
-                window.selectedMapStartPosition = {
-                    type: 'area',
-                    campus_area_id: areaId
-                };
-                const areas = Array.isArray(currentNavigationCampus?.campus_areas)
-                    ? currentNavigationCampus.campus_areas
-                    : (currentNavigationCampus?.campusAreas || []);
-                const a = areas.find(function(item) { return Number(item.id) === areaId; });
-                if (a) {
-                    const ax = Number(a.position_x) || 0;
-                    const ay = Number(a.position_y) || 0;
-                    const aw = Number(a.width) || 200;
-                    const ah = Number(a.height) || 100;
-                    highlightStartMapObject('area', a.id, ax + aw / 2, ay + ah / 2, a.name || 'Area');
-                }
-            } else if (val.startsWith('point:')) {
-                const pointId = Number(val.replace('point:', ''));
-                window.selectedMapStartPosition = {
-                    type: 'navigation_point',
-                    navigation_point_id: pointId
-                };
-                const points = Array.isArray(currentNavigationCampus?.navigation_points)
-                    ? currentNavigationCampus.navigation_points
-                    : (currentNavigationCampus?.navigationPoints || []);
-                const pt = points.find(function(item) { return Number(item.id) === pointId; });
-                if (pt) {
-                    const px = Number(pt.position_x) || 0;
-                    const py = Number(pt.position_y) || 0;
-                    highlightStartMapObject('point', pt.id, px, py, pt.name || 'Titik Navigasi');
-                }
-            }
-            setContinueButton();
-        }
-    );
-
-
-    resetBuildingForm();
-
-    resetAreaForm();
-
-    continueButton.disabled =
-        true;
-
-    if (campus && campus.id) {
-        locationSelect.value = String(campus.id);
-        populateBuildings();
-        populateAreasAndPoints();
-    }
-
-    renderStartCampusMap();
-
-    // Attach pan/zoom to the start campus map
-    if (window.startCampusPanZoom && typeof window.startCampusPanZoom.destroy === 'function') {
-        window.startCampusPanZoom.destroy();
-    }
-    window.startCampusPanZoom = createPanZoom(
-        'start-campus-map-wrapper',
-        'start-campus-map',
-        'start-campus-zoom-level',
-        'start-campus-gesture-hint'
-    );
-
-    detectCampusFromGPS();
-}
-
-
-/* =========================================================
-   LANJUT INTERNAL NAVIGATION
-   ========================================================= */
-
-function continueInternalNavigation()
-{
-    console.log('=== LANJUTKAN NAVIGASI ===');
-
-    if (!currentNavigationCampus) {
-        console.warn('currentNavigationCampus belum tersedia.');
-        alert('Silakan pilih lokasi kampus terlebih dahulu.');
-        return;
-    }
-
-    const mapStart =
-        window.selectedMapStartPosition || null;
-
-    console.log('Posisi dari denah:', mapStart);
-
-    const buildingElement =
-        document.getElementById('start-building');
-
-    const floorElement =
-        document.getElementById('start-floor');
-
-    const roomElement =
-        document.getElementById('start-room');
-
-
-    const buildingId =
-        buildingElement && buildingElement.value
-            ? Number(buildingElement.value)
-            : null;
-
-
-    const floorId =
-        floorElement && floorElement.value
-            ? Number(floorElement.value)
-            : null;
-
-
-    const roomId =
-        roomElement && roomElement.value
-            ? Number(roomElement.value)
-            : null;
-
-
-    console.log('Building:', buildingId);
-    console.log('Floor:', floorId);
-    console.log('Room:', roomId);
-
-    let startType = null;
-
-
-    if (mapStart && mapStart.type) {
-
-        startType = mapStart.type;
-
-    } else if (buildingId) {
-
-        startType = 'building';
-
-    } else {
-
-        alert(
-            'Silakan pilih posisi awal Anda pada denah kampus.'
-        );
-
-        return;
-    }
-
-    if (startType === 'building') {
-
-        if (!buildingId) {
-
-            alert(
-                'Silakan pilih gedung Anda sekarang.'
-            );
-
-            return;
-        }
-
-
-        if (!floorId) {
-
-            alert(
-                'Silakan pilih lantai Anda sekarang.'
-            );
-
-            return;
-        }
-
-    }
-
-
-    if (startType === 'area') {
-
-        if (
-            !mapStart ||
-            !mapStart.campus_area_id
-        ) {
-
-            alert(
-                'Silakan pilih area kampus pada denah.'
-            );
-
-            return;
-        }
-
-    }
-
-
-    if (startType === 'navigation_point') {
-
-        if (
-            !mapStart ||
-            !mapStart.navigation_point_id
-        ) {
-
-            alert(
-                'Silakan pilih titik navigasi pada denah.'
-            );
-
-            return;
-        }
-
-    }
-
-    selectedStartLocation = {
-
-        location_id:
-            Number(
-                currentNavigationCampus.id
-            ),
-
-        location_name:
-            currentNavigationCampus.name,
-
-        start_type:
-            startType,
-
-        building_id:
-            mapStart?.building_id
-                ? Number(mapStart.building_id)
-                : buildingId,
-
-        floor_id:
-            floorId || null,
-
-        room_id:
-            roomId || null,
-
-        campus_area_id:
-            mapStart?.campus_area_id
-                ? Number(mapStart.campus_area_id)
-                : null,
-
-        navigation_point_id:
-            mapStart?.navigation_point_id
-                ? Number(mapStart.navigation_point_id)
-                : null,
-
-        position_x:
-            mapStart?.position_x ?? null,
-
-        position_y:
-            mapStart?.position_y ?? null
-    };
-
-
-    console.log(
-        'selectedStartLocation:',
-        selectedStartLocation
-    );
-
-    localStorage.setItem(
-        'sibermap_start_location',
-        JSON.stringify(
-            selectedStartLocation
-        )
-    );
-
-    determineNavigationScenario();
-}
-
-
-/* =========================================================
-   SKENARIO NAVIGASI
-   ========================================================= */
-
-function determineNavigationScenario()
-{
-    console.log('=== MENENTUKAN SKENARIO NAVIGASI ===');
-
-    console.log(
-        'Start:',
-        selectedStartLocation
-    );
-
-    console.log(
-        'Target:',
-        selectedTarget
-    );
-
-
-    if (
-        !selectedStartLocation ||
-        !selectedTarget
-    ) {
-
-        console.warn(
-            'Start atau target belum tersedia.'
-        );
-
-        alert(
-            'Data posisi awal atau tujuan belum lengkap.'
-        );
-
-        return;
-    }
-
-
-    const targetLocationId =
-        Number(
-            selectedTarget.location?.id
-        );
-
-
-    const startLocationId =
-        Number(
-            selectedStartLocation.location_id
-        );
-
-    if (
-        targetLocationId !==
-        startLocationId
-    ) {
-        console.log(
-            'Skenario: BEDA KAMPUS'
-        );
-
-        startCrossCampusNavigation(
-            selectedTarget,
-            currentNavigationCampus,
-            selectedStartLocation
-        );
-
-        return;
-    }
-
-    const startBuildingId =
-        selectedStartLocation.building_id
-            ? Number(
+            const startBuildingId =
                 selectedStartLocation.building_id
-            )
-            : null;
+                    ? Number(
+                        selectedStartLocation.building_id
+                    )
+                    : null;
 
-    const targetBuildingId =
-        selectedTarget.building?.id
-            ? Number(
-                selectedTarget.building.id
-            )
-            : null;
+            const targetBuildingId =
+                selectedTarget.building?.id
+                    ? Number(
+                        selectedTarget.building.id
+                    )
+                    : null;
 
-    if (
-        selectedStartLocation.start_type ===
-        'navigation_point' &&
-        startBuildingId &&
-        targetBuildingId &&
-        startBuildingId === targetBuildingId
-    ) {
+            if (
+                selectedStartLocation.start_type ===
+                'navigation_point' &&
+                startBuildingId &&
+                targetBuildingId &&
+                startBuildingId === targetBuildingId
+            ) {
 
-        console.log(
-            'Skenario: TITIK NAVIGASI → GEDUNG YANG SAMA'
-        );
+                console.log(
+                    'Skenario: TITIK NAVIGASI → GEDUNG YANG SAMA'
+                );
 
-        showSameBuildingNavigation();
+                showSameBuildingNavigation();
 
-        return;
-    }
+                return;
+            }
 
-    if (
-        selectedStartLocation.start_type ===
-        'building' &&
-        startBuildingId &&
-        targetBuildingId &&
-        startBuildingId === targetBuildingId
-    ) {
+            if (
+                selectedStartLocation.start_type ===
+                'building' &&
+                startBuildingId &&
+                targetBuildingId &&
+                startBuildingId === targetBuildingId
+            ) {
 
-        console.log(
-            'Skenario: GEDUNG YANG SAMA'
-        );
+                console.log(
+                    'Skenario: GEDUNG YANG SAMA'
+                );
 
-        showSameBuildingNavigation();
+                showSameBuildingNavigation();
 
-        return;
-    }
+                return;
+            }
 
-    console.log(
-        'Skenario: JALUR INTERNAL KAMPUS (ANTAR GEDUNG)'
-    );
+            console.log(
+                'Skenario: JALUR INTERNAL KAMPUS (ANTAR GEDUNG)'
+            );
 
-    startInterBuildingNavigation();
-}
+            startInterBuildingNavigation();
+        }
 
 
-/* =========================================================
-   INTER-BUILDING MULTI-STAGE NAVIGATION (BEDA GEDUNG)
-   ========================================================= */
+        /* =========================================================
+           INTER-BUILDING MULTI-STAGE NAVIGATION (BEDA GEDUNG)
+           ========================================================= */
 
-let currentInterBuildingState = null;
+        let currentInterBuildingState = null;
 
-function startInterBuildingNavigation()
-{
-    if (!selectedStartLocation || !selectedTarget) {
-        alert('Data posisi awal atau tujuan belum lengkap.');
-        return;
-    }
+        function startInterBuildingNavigation() {
+            if (!selectedStartLocation || !selectedTarget) {
+                alert('Data posisi awal atau tujuan belum lengkap.');
+                return;
+            }
 
-    const startBuildingId = selectedStartLocation.building_id ? Number(selectedStartLocation.building_id) : null;
-    const targetBuildingId = selectedTarget.building?.id ? Number(selectedTarget.building.id) : null;
-    const startFloorId = selectedStartLocation.floor_id ? Number(selectedStartLocation.floor_id) : null;
-    const startRoomId = selectedStartLocation.room_id ? Number(selectedStartLocation.room_id) : null;
+            const startBuildingId = selectedStartLocation.building_id ? Number(selectedStartLocation.building_id) : null;
+            const targetBuildingId = selectedTarget.building?.id ? Number(selectedTarget.building.id) : null;
+            const startFloorId = selectedStartLocation.floor_id ? Number(selectedStartLocation.floor_id) : null;
+            const startRoomId = selectedStartLocation.room_id ? Number(selectedStartLocation.room_id) : null;
 
-    // Cek apakah posisi awal user berada di dalam gedung (ruangan / lantai)
-    const hasIndoorStart = Boolean(startBuildingId && (startRoomId || startFloorId || selectedStartLocation.start_type === 'building'));
-    const hasIndoorTarget = Boolean(targetBuildingId && (selectedTarget.room?.id || selectedTarget.floor?.id || selectedTarget.type === 'room'));
+            // Cek apakah posisi awal user berada di dalam gedung (ruangan / lantai)
+            const hasIndoorStart = Boolean(startBuildingId && (startRoomId || startFloorId || selectedStartLocation.start_type === 'building'));
+            const hasIndoorTarget = Boolean(targetBuildingId && (selectedTarget.room?.id || selectedTarget.floor?.id || selectedTarget.type === 'room'));
 
-    const startBuilding = findBuildingById(currentNavigationCampus, startBuildingId);
-    const targetBuilding = findBuildingById(currentNavigationCampus, targetBuildingId);
+            const startBuilding = findBuildingById(currentNavigationCampus, startBuildingId);
+            const targetBuilding = findBuildingById(currentNavigationCampus, targetBuildingId);
 
-    const startBuildingName = startBuilding?.name || 'Gedung Asal';
-    const targetBuildingName = targetBuilding?.name || selectedTarget.building?.name || 'Gedung Tujuan';
+            const startBuildingName = startBuilding?.name || 'Gedung Asal';
+            const targetBuildingName = targetBuilding?.name || selectedTarget.building?.name || 'Gedung Tujuan';
 
-    currentInterBuildingState = {
-        hasIndoorStart: hasIndoorStart,
-        hasIndoorTarget: hasIndoorTarget,
-        step: hasIndoorStart ? 1 : 2,
-        startBuildingId: startBuildingId,
-        startFloorId: startFloorId,
-        startRoomId: startRoomId,
-        targetBuildingId: targetBuildingId,
-        targetFloorId: selectedTarget.floor?.id ? Number(selectedTarget.floor.id) : null,
-        targetRoomId: selectedTarget.room?.id ? Number(selectedTarget.room.id) : null,
-        startBuildingName: startBuildingName,
-        targetBuildingName: targetBuildingName,
-    };
+            currentInterBuildingState = {
+                hasIndoorStart: hasIndoorStart,
+                hasIndoorTarget: hasIndoorTarget,
+                step: hasIndoorStart ? 1 : 2,
+                startBuildingId: startBuildingId,
+                startFloorId: startFloorId,
+                startRoomId: startRoomId,
+                targetBuildingId: targetBuildingId,
+                targetFloorId: selectedTarget.floor?.id ? Number(selectedTarget.floor.id) : null,
+                targetRoomId: selectedTarget.room?.id ? Number(selectedTarget.room.id) : null,
+                startBuildingName: startBuildingName,
+                targetBuildingName: targetBuildingName,
+            };
 
-    renderInterBuildingStep(currentInterBuildingState.step);
-}
+            renderInterBuildingStep(currentInterBuildingState.step);
+        }
 
-function showDifferentBuildingNavigation()
-{
-    startInterBuildingNavigation();
-}
+        function showDifferentBuildingNavigation() {
+            startInterBuildingNavigation();
+        }
 
-function getInterBuildingStepperHtml(activeStep)
-{
-    const s = currentInterBuildingState;
-    if (!s) return '';
+        function getInterBuildingStepperHtml(activeStep) {
+            const s = currentInterBuildingState;
+            if (!s) return '';
 
-    const steps = [];
-    if (s.hasIndoorStart) {
-        steps.push({ num: 1, label: '1. Keluar Gedung Asal', icon: '🚪' });
-        steps.push({ num: 2, label: '2. Rute Luar (Outdoor)', icon: '🚶' });
-        steps.push({ num: 3, label: '3. Masuk Gedung & Ruangan', icon: '🎯' });
-    } else {
-        steps.push({ num: 2, label: '1. Rute Luar (Outdoor)', icon: '🚶' });
-        steps.push({ num: 3, label: '2. Masuk Gedung & Ruangan', icon: '🎯' });
-    }
+            const steps = [];
+            const hasTargetRoom = Boolean(s.targetRoomId);
+            const indoorTargetLabel = hasTargetRoom ? 'Masuk Gedung & Ruangan' : 'Masuk Gedung';
 
-    const currentIdx = steps.findIndex(st => st.num === activeStep);
-    const totalSteps = steps.length;
+            if (s.hasIndoorStart) {
+                steps.push({ num: 1, label: '1. Keluar Gedung Asal', icon: '🚪' });
+                steps.push({ num: 2, label: '2. Rute Luar (Outdoor)', icon: '🚶' });
+                steps.push({ num: 3, label: `3. ${indoorTargetLabel}`, icon: '🎯' });
+            } else {
+                steps.push({ num: 2, label: '1. Rute Luar (Outdoor)', icon: '🚶' });
+                steps.push({ num: 3, label: `2. ${indoorTargetLabel}`, icon: '🎯' });
+            }
 
-    return `
+            const currentIdx = steps.findIndex(st => st.num === activeStep);
+            const totalSteps = steps.length;
+
+            return `
         <div class="inter-building-journey-header" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:18px; padding:18px 20px; margin-bottom:18px; box-shadow:0 4px 16px rgba(0,0,0,0.04);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
                 <div>
@@ -8672,9 +8949,9 @@ function getInterBuildingStepperHtml(activeStep)
 
             <div class="journey-stepper-bar" style="margin:0;">
                 ${steps.map(cfg => {
-                    const isActive = cfg.num === activeStep;
-                    const isDone = cfg.num < activeStep;
-                    return `
+                const isActive = cfg.num === activeStep;
+                const isDone = cfg.num < activeStep;
+                return `
                         <div class="journey-step-cell ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''}" 
                              onclick="renderInterBuildingStep(${cfg.num})" 
                              style="cursor:pointer;" 
@@ -8683,49 +8960,48 @@ function getInterBuildingStepperHtml(activeStep)
                             <span>${escapeHtml(cfg.label)}</span>
                         </div>
                     `;
-                }).join('')}
+            }).join('')}
             </div>
         </div>
     `;
-}
+        }
 
-async function renderInterBuildingStep(stepNumber)
-{
-    if (!currentInterBuildingState) {
-        startInterBuildingNavigation();
-        return;
-    }
-    const s = currentInterBuildingState;
-    s.step = stepNumber;
-
-    const navContent = document.getElementById('navigation-content');
-    if (!navContent) return;
-
-    const stepperHtml = getInterBuildingStepperHtml(stepNumber);
-
-    /* =======================================================
-       TAHAP 1: KELUAR GEDUNG ASAL (INDOOR MULTI-FLOOR EXIT)
-       ======================================================= */
-    if (stepNumber === 1 && s.hasIndoorStart) {
-        startIndoorMultiFloorNavigation({
-            building_id: s.startBuildingId,
-            start_floor_id: s.startFloorId,
-            start_room_id: s.startRoomId,
-            mode: 'to_exit',
-            fromOutdoor: false,
-            journeyHeaderHtml: stepperHtml,
-            onExitDone: function () {
-                renderInterBuildingStep(2);
+        async function renderInterBuildingStep(stepNumber) {
+            if (!currentInterBuildingState) {
+                startInterBuildingNavigation();
+                return;
             }
-        });
-        return;
-    }
+            const s = currentInterBuildingState;
+            s.step = stepNumber;
 
-    /* =======================================================
-       TAHAP 2: RUTE OUTDOOR KAMPUS MENUJU GEDUNG TUJUAN
-       ======================================================= */
-    if (stepNumber === 2) {
-        navContent.innerHTML = `
+            const navContent = document.getElementById('navigation-content');
+            if (!navContent) return;
+
+            const stepperHtml = getInterBuildingStepperHtml(stepNumber);
+
+            /* =======================================================
+               TAHAP 1: KELUAR GEDUNG ASAL (INDOOR MULTI-FLOOR EXIT)
+               ======================================================= */
+            if (stepNumber === 1 && s.hasIndoorStart) {
+                startIndoorMultiFloorNavigation({
+                    building_id: s.startBuildingId,
+                    start_floor_id: s.startFloorId,
+                    start_room_id: s.startRoomId,
+                    mode: 'to_exit',
+                    fromOutdoor: false,
+                    journeyHeaderHtml: stepperHtml,
+                    onExitDone: function () {
+                        renderInterBuildingStep(2);
+                    }
+                });
+                return;
+            }
+
+            /* =======================================================
+               TAHAP 2: RUTE OUTDOOR KAMPUS MENUJU GEDUNG TUJUAN
+               ======================================================= */
+            if (stepNumber === 2) {
+                navContent.innerHTML = `
             ${stepperHtml}
             <div class="navigation-panel" style="text-align:center; padding:35px 15px;">
                 <div style="font-size:40px; margin-bottom:12px; animation: bounce 1s infinite;">🧭</div>
@@ -8734,35 +9010,35 @@ async function renderInterBuildingStep(stepNumber)
             </div>
         `;
 
-        const locationId = Number(selectedStartLocation.location_id || currentNavigationCampus.id);
-        const params = new URLSearchParams();
-        params.set('location_id', locationId);
-        params.set('start_type', selectedStartLocation.start_type || 'building');
-        if (s.startBuildingId) params.set('start_building_id', s.startBuildingId);
-        if (selectedStartLocation.campus_area_id) params.set('start_campus_area_id', selectedStartLocation.campus_area_id);
-        if (selectedStartLocation.navigation_point_id) params.set('start_navigation_point_id', selectedStartLocation.navigation_point_id);
-        params.set('target_building_id', s.targetBuildingId);
+                const locationId = Number(selectedStartLocation.location_id || currentNavigationCampus.id);
+                const params = new URLSearchParams();
+                params.set('location_id', locationId);
+                params.set('start_type', selectedStartLocation.start_type || 'building');
+                if (s.startBuildingId) params.set('start_building_id', s.startBuildingId);
+                if (selectedStartLocation.campus_area_id) params.set('start_campus_area_id', selectedStartLocation.campus_area_id);
+                if (selectedStartLocation.navigation_point_id) params.set('start_navigation_point_id', selectedStartLocation.navigation_point_id);
+                params.set('target_building_id', s.targetBuildingId);
 
-        try {
-            const response = await fetch(INTERNAL_PATH_URL + '?' + params.toString(), {
-                method: 'GET',
-                headers: { 'Accept': 'application/json' }
-            });
-            const data = await response.json();
-            if (!response.ok || !data.success) {
-                throw new Error(data.message || 'Gagal menghitung jalur outdoor.');
-            }
+                try {
+                    const response = await fetch(INTERNAL_PATH_URL + '?' + params.toString(), {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    const data = await response.json();
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.message || 'Gagal menghitung jalur outdoor.');
+                    }
 
-            // Simpan ID pintu masuk gedung tujuan dari hasil routing outdoor
-            if (data.target_entrance_point_id) {
-                s.targetEntrancePointId = data.target_entrance_point_id;
-            }
+                    // Simpan ID pintu masuk gedung tujuan dari hasil routing outdoor
+                    if (data.target_entrance_point_id) {
+                        s.targetEntrancePointId = data.target_entrance_point_id;
+                    }
 
-            const path = Array.isArray(data.path) ? data.path : [];
-            const dist = Number(data.total_distance || 0);
-            const segments = Array.isArray(data.segments) ? data.segments : [];
+                    const path = Array.isArray(data.path) ? data.path : [];
+                    const dist = Number(data.total_distance || 0);
+                    const segments = Array.isArray(data.segments) ? data.segments : [];
 
-            navContent.innerHTML = `
+                    navContent.innerHTML = `
                 ${stepperHtml}
                 <div class="navigation-panel">
                     <div style="margin-bottom:16px;">
@@ -8799,9 +9075,8 @@ async function renderInterBuildingStep(stepNumber)
 
                     <!-- Tombol Aksi -->
                     <div class="navigation-actions" style="margin-top:20px; flex-wrap:wrap; gap:10px;">
-                        ${
-                            s.hasIndoorTarget
-                                ? `
+                        ${s.hasIndoorTarget
+                            ? `
                                      <button
                                          type="button"
                                          class="btn btn-primary"
@@ -8811,7 +9086,7 @@ async function renderInterBuildingStep(stepNumber)
                                          🏢 Sudah Sampai di ${escapeHtml(s.targetBuildingName)}? Masuk & Navigasi ke Ruangan (Indoor) →
                                      </button>
                                  `
-                                : `
+                            : `
                                      <button
                                          type="button"
                                          class="btn btn-primary"
@@ -8823,14 +9098,13 @@ async function renderInterBuildingStep(stepNumber)
                                  `
                         }
 
-                        ${
-                            s.hasIndoorStart
-                                ? `
+                        ${s.hasIndoorStart
+                            ? `
                                      <button type="button" class="btn btn-secondary" onclick="renderInterBuildingStep(1)">
                                          ← Lihat Kembali Denah Keluar ${escapeHtml(s.startBuildingName)}
                                      </button>
                                  `
-                                : ''
+                            : ''
                         }
 
                         <button type="button" class="btn btn-light" onclick="returnFromNavigation()">
@@ -8840,13 +9114,13 @@ async function renderInterBuildingStep(stepNumber)
                 </div>
             `;
 
-            setTimeout(function () {
-                renderNavInstructionMap('nav-instruction-map', path, dist, segments);
-            }, 60);
+                    setTimeout(function () {
+                        renderNavInstructionMap('nav-instruction-map', path, dist, segments);
+                    }, 60);
 
-        } catch (err) {
-            console.error('Outdoor route error:', err);
-            navContent.innerHTML = `
+                } catch (err) {
+                    console.error('Outdoor route error:', err);
+                    navContent.innerHTML = `
                 ${stepperHtml}
                 <div class="navigation-panel">
                     <div class="status-box status-warning">
@@ -8857,252 +9131,279 @@ async function renderInterBuildingStep(stepNumber)
                         <button type="button" class="btn btn-secondary" onclick="renderInterBuildingStep(2)">
                             🔄 Coba Lagi
                         </button>
-                        ${
-                            s.hasIndoorTarget
-                                ? `
+                        ${s.hasIndoorTarget
+                            ? `
                                     <button type="button" class="btn btn-primary" onclick="renderInterBuildingStep(3)">
                                         Langsung ke Navigasi Ruangan Tujuan →
                                     </button>
                                 `
-                                : ''
+                            : ''
                         }
                     </div>
                 </div>
             `;
-        }
-        return;
-    }
-
-    /* =======================================================
-       TAHAP 3: MASUK GEDUNG TUJUAN & MENUJU RUANGAN (INDOOR)
-       ======================================================= */
-    if (stepNumber === 3) {
-        startIndoorMultiFloorNavigation({
-            building_id: s.targetBuildingId,
-            target_floor_id: s.targetFloorId,
-            target_room_id: s.targetRoomId,
-            outdoor_point_id: s.targetEntrancePointId || null,
-            mode: 'to_room',
-            fromOutdoor: true,
-            journeyHeaderHtml: stepperHtml,
-            onBackToOutdoor: function () {
-                renderInterBuildingStep(2);
+                }
+                return;
             }
-        });
-        return;
-    }
-}
+
+            /* =======================================================
+               TAHAP 3: MASUK GEDUNG TUJUAN & MENUJU RUANGAN (INDOOR)
+               ======================================================= */
+            if (stepNumber === 3) {
+
+                /* Jika tujuan hanya gedung (bukan ruangan / lantai spesifik),
+                   tampilkan halaman tiba — tidak perlu navigasi indoor */
+                if (!s.targetRoomId && !s.targetFloorId) {
+                    const targetBuilding = findBuildingById(currentNavigationCampus, s.targetBuildingId);
+                    const bName = targetBuilding?.name || s.targetBuildingName || 'Gedung Tujuan';
+
+                    document.getElementById('navigation-content').innerHTML = `
+                        <div class="navigation-panel">
+                            ${stepperHtml}
+                            <div style="text-align:center; padding: 32px 20px;">
+                                <div style="font-size:56px; margin-bottom:12px;">🏢</div>
+                                <h3 style="margin:0 0 8px; color:#064e3b; font-size:20px; font-weight:800;">
+                                    Anda Telah Tiba di ${escapeHtml(bName)}
+                                </h3>
+                                <p style="margin:0 0 20px; color:#64748b; font-size:14px; line-height:1.6;">
+                                    Silakan masuk ke gedung melalui pintu masuk yang terdekat.
+                                </p>
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary"
+                                    onclick="renderInterBuildingStep(2)"
+                                    style="margin-top:4px;"
+                                >
+                                    ← Kembali ke Jalur Outdoor
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                startIndoorMultiFloorNavigation({
+                    building_id: s.targetBuildingId,
+                    target_floor_id: s.targetFloorId,
+                    target_room_id: s.targetRoomId,
+                    outdoor_point_id: s.targetEntrancePointId || null,
+                    mode: 'to_room',
+                    fromOutdoor: true,
+                    journeyHeaderHtml: stepperHtml,
+                    onBackToOutdoor: function () {
+                        renderInterBuildingStep(2);
+                    }
+                });
+                return;
+            }
+        }
 
 
-/* =========================================================
-   SHOW SAME BUILDING NAVIGATION (GEDUNG SAMA)
-   ========================================================= */
+        /* =========================================================
+           SHOW SAME BUILDING NAVIGATION (GEDUNG SAMA)
+           ========================================================= */
 
-function showSameBuildingNavigation()
-{
-    if (!selectedStartLocation || !selectedTarget) {
-        showNavigationError('Data posisi awal atau tujuan belum lengkap.');
-        return;
-    }
+        function showSameBuildingNavigation() {
+            if (!selectedStartLocation || !selectedTarget) {
+                showNavigationError('Data posisi awal atau tujuan belum lengkap.');
+                return;
+            }
 
-    const startBuildingId = Number(selectedStartLocation.building_id);
-    const targetBuildingId = Number(selectedTarget.building?.id);
+            const startBuildingId = Number(selectedStartLocation.building_id);
+            const targetBuildingId = Number(selectedTarget.building?.id);
 
-    const startBuilding = findBuildingById(currentNavigationCampus, startBuildingId);
-    const targetBuilding = findBuildingById(currentNavigationCampus, targetBuildingId);
+            const startBuilding = findBuildingById(currentNavigationCampus, startBuildingId);
+            const targetBuilding = findBuildingById(currentNavigationCampus, targetBuildingId);
 
-    if (!startBuilding || !targetBuilding) {
-        showNavigationError('Gedung awal atau tujuan tidak ditemukan.');
-        return;
-    }
+            if (!startBuilding || !targetBuilding) {
+                showNavigationError('Gedung awal atau tujuan tidak ditemukan.');
+                return;
+            }
 
-    if (selectedTarget.type === 'building' || !selectedTarget.floor) {
-        const buildingName = targetBuilding.name || 'Gedung tujuan';
-        const instructions = [
-            'Anda sudah berada di gedung yang sama.',
-            'Ikuti akses utama menuju area gedung tujuan.',
-            'Anda sudah berada di gedung ' + buildingName + '.'
-        ];
-        showNavigationInstructionPage(
-            'same-building',
-            '🏢 Gedung Tujuan',
-            'Posisi awal dan tujuan berada pada gedung yang sama.',
-            instructions
-        );
-        return;
-    }
+            if (selectedTarget.type === 'building' || !selectedTarget.floor) {
+                const buildingName = targetBuilding.name || 'Gedung tujuan';
+                const instructions = [
+                    'Anda sudah berada di gedung yang sama.',
+                    'Ikuti akses utama menuju area gedung tujuan.',
+                    'Anda sudah berada di gedung ' + buildingName + '.'
+                ];
+                showNavigationInstructionPage(
+                    'same-building',
+                    '🏢 Gedung Tujuan',
+                    'Posisi awal dan tujuan berada pada gedung yang sama.',
+                    instructions
+                );
+                return;
+            }
 
-    const startFloorId = selectedStartLocation.floor_id ? Number(selectedStartLocation.floor_id) : null;
-    const targetFloorId = selectedTarget.floor?.id ? Number(selectedTarget.floor.id) : null;
-    const startRoomId = selectedStartLocation.room_id ? Number(selectedStartLocation.room_id) : null;
-    const targetRoomId = selectedTarget.room?.id ? Number(selectedTarget.room.id) : null;
+            const startFloorId = selectedStartLocation.floor_id ? Number(selectedStartLocation.floor_id) : null;
+            const targetFloorId = selectedTarget.floor?.id ? Number(selectedTarget.floor.id) : null;
+            const startRoomId = selectedStartLocation.room_id ? Number(selectedStartLocation.room_id) : null;
+            const targetRoomId = selectedTarget.room?.id ? Number(selectedTarget.room.id) : null;
 
-    // Jalankan Navigasi Multi-Lantai Indoor dengan Algoritma Dijkstra
-    startIndoorMultiFloorNavigation({
-        building_id: startBuildingId,
-        start_floor_id: startFloorId,
-        start_room_id: startRoomId,
-        target_floor_id: targetFloorId,
-        target_room_id: targetRoomId,
-        mode: 'to_room',
-        fromOutdoor: false
-    });
-}
-
-
-/* =========================================================
-   RENDER NAVIGATION FLOOR MAP
-   ========================================================= */
-
-function renderNavigationFloorMap(
-    containerId,
-    floor,
-    startRoomId = null,
-    targetRoomId = null
-)
-{
-    const container =
-        document.getElementById(
-            containerId
-        );
+            // Jalankan Navigasi Multi-Lantai Indoor dengan Algoritma Dijkstra
+            startIndoorMultiFloorNavigation({
+                building_id: startBuildingId,
+                start_floor_id: startFloorId,
+                start_room_id: startRoomId,
+                target_floor_id: targetFloorId,
+                target_room_id: targetRoomId,
+                mode: 'to_room',
+                fromOutdoor: false
+            });
+        }
 
 
-    if (!container || !floor) {
-        return;
-    }
+        /* =========================================================
+           RENDER NAVIGATION FLOOR MAP
+           ========================================================= */
+
+        function renderNavigationFloorMap(
+            containerId,
+            floor,
+            startRoomId = null,
+            targetRoomId = null
+        ) {
+            const container =
+                document.getElementById(
+                    containerId
+                );
 
 
-    const rooms =
-        getFloorRooms(floor);
+            if (!container || !floor) {
+                return;
+            }
 
 
-    if (
-        !Array.isArray(rooms) ||
-        rooms.length === 0
-    ) {
+            const rooms =
+                getFloorRooms(floor);
 
-        container.innerHTML = `
+
+            if (
+                !Array.isArray(rooms) ||
+                rooms.length === 0
+            ) {
+
+                container.innerHTML = `
 
             <div class="status-box status-warning">
 
                 Belum ada ruangan pada denah
-                ${
-                    escapeHtml(
-                        formatFloorDisplayName(floor)
-                    )
-                }.
+                ${escapeHtml(
+                    formatFloorDisplayName(floor)
+                )
+                    }.
 
             </div>
 
         `;
 
-        return;
-    }
+                return;
+            }
 
-    const map =
-        document.createElement('div');
-
-
-    map.className =
-        'floor-map navigation-floor-map';
-
-    rooms.forEach(
-        function(room)
-        {
-            const x =
-                Number(
-                    room.position_x || 0
-                );
-
-
-            const y =
-                Number(
-                    room.position_y || 0
-                );
-
-
-            const width =
-                Number(
-                    room.width || 100
-                );
-
-
-            const height =
-                Number(
-                    room.height || 70
-                );
-
-
-            const roomId =
-                Number(room.id);
-
-
-            const isStart =
-                startRoomId &&
-                roomId ===
-                Number(startRoomId);
-
-
-            const isTarget =
-                targetRoomId &&
-                roomId ===
-                Number(targetRoomId);
-
-
-            const roomElement =
+            const map =
                 document.createElement('div');
 
 
-            roomElement.className =
-                'public-room';
+            map.className =
+                'floor-map navigation-floor-map';
+
+            rooms.forEach(
+                function (room) {
+                    const x =
+                        Number(
+                            room.position_x || 0
+                        );
 
 
-            if (isTarget) {
-
-                roomElement.classList.add(
-                    'target'
-                );
-            }
+                    const y =
+                        Number(
+                            room.position_y || 0
+                        );
 
 
-            if (isStart) {
-
-                roomElement.style.background =
-                    '#dbeafe';
-
-                roomElement.style.borderColor =
-                    '#2563eb';
-
-                roomElement.style.color =
-                    '#1d4ed8';
-
-                roomElement.style.boxShadow =
-                    '0 0 0 4px rgba(37,99,235,.20)';
-            }
+                    const width =
+                        Number(
+                            room.width || 100
+                        );
 
 
-            roomElement.style.left =
-                ((x / 1000) * 100) + '%';
+                    const height =
+                        Number(
+                            room.height || 70
+                        );
 
 
-            roomElement.style.top =
-                ((y / 600) * 100) + '%';
+                    const roomId =
+                        Number(room.id);
 
 
-            roomElement.style.width =
-                ((width / 1000) * 100) + '%';
+                    const isStart =
+                        startRoomId &&
+                        roomId ===
+                        Number(startRoomId);
 
 
-            roomElement.style.height =
-                ((height / 600) * 100) + '%';
+                    const isTarget =
+                        targetRoomId &&
+                        roomId ===
+                        Number(targetRoomId);
 
 
-            const sizeMetric = Math.min(width, height * 1.5);
-            const numSize = Math.max(10, Math.min(20, Math.round(10 + (sizeMetric / 100) * 4)));
-            const nameSize = Math.max(9, Math.min(15, Math.round(8.5 + (sizeMetric / 100) * 3)));
-            const isTall = height >= 90;
+                    const roomElement =
+                        document.createElement('div');
 
-            roomElement.innerHTML = `
+
+                    roomElement.className =
+                        'public-room';
+
+
+                    if (isTarget) {
+
+                        roomElement.classList.add(
+                            'target'
+                        );
+                    }
+
+
+                    if (isStart) {
+
+                        roomElement.style.background =
+                            '#dbeafe';
+
+                        roomElement.style.borderColor =
+                            '#2563eb';
+
+                        roomElement.style.color =
+                            '#1d4ed8';
+
+                        roomElement.style.boxShadow =
+                            '0 0 0 4px rgba(37,99,235,.20)';
+                    }
+
+
+                    roomElement.style.left =
+                        ((x / 1000) * 100) + '%';
+
+
+                    roomElement.style.top =
+                        ((y / 600) * 100) + '%';
+
+
+                    roomElement.style.width =
+                        ((width / 1000) * 100) + '%';
+
+
+                    roomElement.style.height =
+                        ((height / 600) * 100) + '%';
+
+
+                    const sizeMetric = Math.min(width, height * 1.5);
+                    const numSize = Math.max(10, Math.min(20, Math.round(10 + (sizeMetric / 100) * 4)));
+                    const nameSize = Math.max(9, Math.min(15, Math.round(8.5 + (sizeMetric / 100) * 3)));
+                    const isTall = height >= 90;
+
+                    roomElement.innerHTML = `
 
                 <div class="room-number" style="font-size: ${numSize}px; line-height: 1.2;">
                     ${escapeHtml(
@@ -9117,9 +9418,8 @@ function renderNavigationFloorMap(
                     )}
                 </div>
 
-                ${
-                    isStart
-                        ? `
+                ${isStart
+                            ? `
                             <div
                                 style="
                                     margin-top:3px;
@@ -9131,12 +9431,11 @@ function renderNavigationFloorMap(
                                 📍 AWAL
                             </div>
                         `
-                        : ''
-                }
+                            : ''
+                        }
 
-                ${
-                    isTarget
-                        ? `
+                ${isTarget
+                            ? `
                             <div
                                 style="
                                     margin-top:3px;
@@ -9148,69 +9447,67 @@ function renderNavigationFloorMap(
                                 🎯 TUJUAN
                             </div>
                         `
-                        : ''
-                }
+                            : ''
+                        }
 
             `;
 
-            roomElement.addEventListener(
-                'click',
-                function()
-                {
-                    currentLocation =
-                        currentNavigationCampus;
+                    roomElement.addEventListener(
+                        'click',
+                        function () {
+                            currentLocation =
+                                currentNavigationCampus;
 
 
-                    currentBuilding =
-                        findBuildingById(
-                            currentNavigationCampus,
-                            selectedTarget.building?.id ||
-                            selectedStartLocation.building_id
-                        );
+                            currentBuilding =
+                                findBuildingById(
+                                    currentNavigationCampus,
+                                    selectedTarget.building?.id ||
+                                    selectedStartLocation.building_id
+                                );
 
 
-                    currentFloor =
-                        floor;
+                            currentFloor =
+                                floor;
 
 
-                    currentRoom =
-                        room;
+                            currentRoom =
+                                room;
 
 
-                    renderRoomView();
+                            renderRoomView();
 
-                    showView(
-                        'room-view'
+                            showView(
+                                'room-view'
+                            );
+                        }
+                    );
+
+
+                    map.appendChild(
+                        roomElement
                     );
                 }
             );
 
+            if (startRoomId) {
 
-            map.appendChild(
-                roomElement
-            );
-        }
-    );
-
-    if (startRoomId) {
-
-        const startRoom =
-            rooms.find(
-                function(room)
-                {
-                    return Number(room.id) ===
-                        Number(startRoomId);
-                }
-            );
+                const startRoom =
+                    rooms.find(
+                        function (room) {
+                            return Number(room.id) ===
+                                Number(startRoomId);
+                        }
+                    );
 
 
-        if (startRoom) {
+                if (startRoom) {
 
-            const startLabel =
-                document.createElement('div');
+                    const startLabel =
+                        document.createElement('div');
 
 
-            startLabel.style.cssText = `
+                    startLabel.style.cssText = `
                 position:absolute;
                 top:10px;
                 left:10px;
@@ -9225,40 +9522,39 @@ function renderNavigationFloorMap(
             `;
 
 
-            startLabel.innerHTML =
-                '📍 Posisi awal: ' +
-                escapeHtml(
-                    startRoom.room_number ||
-                    startRoom.name ||
-                    'Ruangan'
-                );
+                    startLabel.innerHTML =
+                        '📍 Posisi awal: ' +
+                        escapeHtml(
+                            startRoom.room_number ||
+                            startRoom.name ||
+                            'Ruangan'
+                        );
 
 
-            map.appendChild(
-                startLabel
-            );
-        }
-    }
-
-    if (targetRoomId) {
-
-        const targetRoom =
-            rooms.find(
-                function(room)
-                {
-                    return Number(room.id) ===
-                        Number(targetRoomId);
+                    map.appendChild(
+                        startLabel
+                    );
                 }
-            );
+            }
+
+            if (targetRoomId) {
+
+                const targetRoom =
+                    rooms.find(
+                        function (room) {
+                            return Number(room.id) ===
+                                Number(targetRoomId);
+                        }
+                    );
 
 
-        if (targetRoom) {
+                if (targetRoom) {
 
-            const targetLabel =
-                document.createElement('div');
+                    const targetLabel =
+                        document.createElement('div');
 
 
-            targetLabel.style.cssText = `
+                    targetLabel.style.cssText = `
                 position:absolute;
                 top:10px;
                 right:10px;
@@ -9273,40 +9569,40 @@ function renderNavigationFloorMap(
             `;
 
 
-            targetLabel.innerHTML =
-                '🎯 Tujuan: ' +
-                escapeHtml(
-                    targetRoom.room_number ||
-                    targetRoom.name ||
-                    'Ruangan'
-                );
+                    targetLabel.innerHTML =
+                        '🎯 Tujuan: ' +
+                        escapeHtml(
+                            targetRoom.room_number ||
+                            targetRoom.name ||
+                            'Ruangan'
+                        );
 
 
-            map.appendChild(
-                targetLabel
-            );
-        }
-    }
+                    map.appendChild(
+                        targetLabel
+                    );
+                }
+            }
 
 
-    container.innerHTML = '';
+            container.innerHTML = '';
 
-    // Build a wrapper div for pan/zoom
-    const wrapperEl = document.createElement('div');
-    const wrapperId = containerId + '-wrapper';
-    const canvasId  = containerId + '-canvas';
-    const labelId   = containerId + '-zoom-label';
-    wrapperEl.id        = wrapperId;
-    wrapperEl.className = 'floor-map-wrapper';
-    wrapperEl.style.marginTop = '8px';
+            // Build a wrapper div for pan/zoom
+            const wrapperEl = document.createElement('div');
+            const wrapperId = containerId + '-wrapper';
+            const canvasId = containerId + '-canvas';
+            const labelId = containerId + '-zoom-label';
+            wrapperEl.id = wrapperId;
+            wrapperEl.className = 'floor-map-wrapper';
+            wrapperEl.style.marginTop = '8px';
 
-    // Give the map canvas a unique ID so createPanZoom can find it
-    map.id = canvasId;
+            // Give the map canvas a unique ID so createPanZoom can find it
+            map.id = canvasId;
 
-    // Floating zoom controls
-    const controlsEl = document.createElement('div');
-    controlsEl.className = 'map-floating-controls';
-    controlsEl.innerHTML = `
+            // Floating zoom controls
+            const controlsEl = document.createElement('div');
+            controlsEl.className = 'map-floating-controls';
+            controlsEl.innerHTML = `
         <button type="button" class="map-ctrl-btn" title="Zoom In"
             onclick="(window['_navPZ_${containerId}'] || {zoomIn:function(){}}).zoomIn()">+</button>
         <div class="map-zoom-level" id="${labelId}">100%</div>
@@ -9316,39 +9612,39 @@ function renderNavigationFloorMap(
             onclick="(window['_navPZ_${containerId}'] || {reset:function(){}}).reset()">↺</button>
     `;
 
-    const hintEl = document.createElement('div');
-    hintEl.className = 'map-gesture-hint';
-    hintEl.textContent = '👆 Geser & cubit untuk zoom';
-    hintEl.style.opacity = '0';
+            const hintEl = document.createElement('div');
+            hintEl.className = 'map-gesture-hint';
+            hintEl.textContent = '👆 Geser & cubit untuk zoom';
+            hintEl.style.opacity = '0';
 
-    wrapperEl.appendChild(map);
-    wrapperEl.appendChild(controlsEl);
-    wrapperEl.appendChild(hintEl);
-    container.appendChild(wrapperEl);
+            wrapperEl.appendChild(map);
+            wrapperEl.appendChild(controlsEl);
+            wrapperEl.appendChild(hintEl);
+            container.appendChild(wrapperEl);
 
-    // Init pan/zoom (store on window so onclick can reach it)
-    window['_navPZ_' + containerId] = createPanZoom(
-        wrapperId,
-        canvasId,
-        labelId,
-        null
-    );
-}
+            // Init pan/zoom (store on window so onclick can reach it)
+            window['_navPZ_' + containerId] = createPanZoom(
+                wrapperId,
+                canvasId,
+                labelId,
+                null
+            );
+        }
 
 
-/* =========================================================
-   INSTRUCTION PAGE (TEKS PETUNJUK + MAP TERHUBUNG)
-   ========================================================= */
+        /* =========================================================
+           INSTRUCTION PAGE (TEKS PETUNJUK + MAP TERHUBUNG)
+           ========================================================= */
 
-function showNavigationInstructionPage(
-    type,
-    title,
-    description,
-    instructions,
-    path = [],
-    totalDistance = 0
-) {
-    document.getElementById('navigation-content').innerHTML = `
+        function showNavigationInstructionPage(
+            type,
+            title,
+            description,
+            instructions,
+            path = [],
+            totalDistance = 0
+        ) {
+            document.getElementById('navigation-content').innerHTML = `
         <div class="navigation-panel">
 
             <h3>${escapeHtml(title)}</h3>
@@ -9357,16 +9653,15 @@ function showNavigationInstructionPage(
 
             <ol class="instruction-list">
                 ${instructions.map(function (item) {
-                    return `
+                return `
                         <li>
                             ${escapeHtml(item)}
                         </li>
                     `;
-                }).join('')}
+            }).join('')}
             </ol>
 
-            ${
-                type === 'different-building' && Array.isArray(path) && path.length > 0
+            ${type === 'different-building' && Array.isArray(path) && path.length > 0
                     ? `
                         <div
                             class="status-box"
@@ -9396,12 +9691,12 @@ function showNavigationInstructionPage(
                                 "
                             >
                                 ${path.map(function (point) {
-                                    return `
+                        return `
                                         <li style="margin-bottom: 6px;">
                                             ${escapeHtml(point.name || 'Titik navigasi')}
                                         </li>
                                     `;
-                                }).join('')}
+                    }).join('')}
                             </ol>
                         </div>
 
@@ -9425,13 +9720,12 @@ function showNavigationInstructionPage(
                         </div>
                     `
                     : ''
-            }
+                }
 
             <div class="navigation-actions" style="margin-top: 20px; flex-wrap: wrap; gap: 10px;">
 
-                ${
-                    selectedTarget?.type === 'room'
-                        ? `
+                ${selectedTarget?.type === 'room'
+                    ? `
                             <button
                                 type="button"
                                 class="btn btn-primary"
@@ -9448,7 +9742,7 @@ function showNavigationInstructionPage(
                                 👁 Lihat Denah Ruangan Tujuan
                             </button>
                         `
-                        : ''
+                    : ''
                 }
 
                 <button
@@ -9464,137 +9758,139 @@ function showNavigationInstructionPage(
         </div>
     `;
 
-    if (type === 'different-building' && Array.isArray(path) && path.length > 0) {
-        setTimeout(function () {
-            renderNavInstructionMap('nav-instruction-map', path, totalDistance);
-        }, 100);
-    }
-}
-
-
-/* =========================================================
-   HELPER JARAK SEGMEN OUTDOOR ANTAR DUA TITIK
-   ========================================================= */
-
-function getOutdoorSegmentDistance(from, to, segments = [], navigationPaths = [])
-{
-    if (!from || !to) return 0;
-
-    // 1. Cek dari array segments (hasil kalkulasi Dijkstra backend)
-    if (Array.isArray(segments) && segments.length > 0) {
-        const seg = segments.find(function (s) {
-            return (
-                (Number(s.from_id) === Number(from.id) && Number(s.to_id) === Number(to.id)) ||
-                (Number(s.from_id) === Number(to.id) && Number(s.to_id) === Number(from.id))
-            );
-        });
-        if (seg && seg.distance !== undefined && seg.distance !== null && Number(seg.distance) >= 0) {
-            return Number(seg.distance);
+            if (type === 'different-building' && Array.isArray(path) && path.length > 0) {
+                setTimeout(function () {
+                    renderNavInstructionMap('nav-instruction-map', path, totalDistance);
+                }, 100);
+            }
         }
-    }
 
-    // 2. Cek properti segment_distance langsung dari titik backend
-    if (from.segment_distance !== undefined && from.segment_distance !== null && Number(from.segment_distance) > 0) {
-        return Number(from.segment_distance);
-    }
 
-    // 3. Cek dari daftar relasi navigation_paths yang ada di database kampus
-    const paths = (Array.isArray(navigationPaths) && navigationPaths.length > 0)
-        ? navigationPaths
-        : (currentNavigationCampus?.navigation_paths || currentNavigationCampus?.navigationPaths || []);
+        /* =========================================================
+           HELPER JARAK SEGMEN OUTDOOR ANTAR DUA TITIK
+           ========================================================= */
 
-    if (Array.isArray(paths)) {
-        const edge = paths.find(function (p) {
-            return (
-                (Number(p.from_point_id) === Number(from.id) && Number(p.to_point_id) === Number(to.id)) ||
-                (Number(p.from_point_id) === Number(to.id) && Number(p.to_point_id) === Number(from.id))
-            );
-        });
-        if (edge && edge.distance !== undefined && edge.distance !== null && Number(edge.distance) > 0) {
-            return Number(edge.distance);
+        function getOutdoorSegmentDistance(from, to, segments = [], navigationPaths = []) {
+            if (!from || !to) return 0;
+
+            // 1. Cek dari array segments (hasil kalkulasi Dijkstra backend)
+            if (Array.isArray(segments) && segments.length > 0) {
+                const seg = segments.find(function (s) {
+                    return (
+                        (Number(s.from_id) === Number(from.id) && Number(s.to_id) === Number(to.id)) ||
+                        (Number(s.from_id) === Number(to.id) && Number(s.to_id) === Number(from.id))
+                    );
+                });
+                if (seg && seg.distance !== undefined && seg.distance !== null && Number(seg.distance) >= 0) {
+                    return Number(seg.distance);
+                }
+            }
+
+            // 2. Cek properti segment_distance langsung dari titik backend
+            if (from.segment_distance !== undefined && from.segment_distance !== null && Number(from.segment_distance) > 0) {
+                return Number(from.segment_distance);
+            }
+
+            // 3. Cek dari daftar relasi navigation_paths yang ada di database kampus
+            const paths = (Array.isArray(navigationPaths) && navigationPaths.length > 0)
+                ? navigationPaths
+                : (currentNavigationCampus?.navigation_paths || currentNavigationCampus?.navigationPaths || []);
+
+            if (Array.isArray(paths)) {
+                const edge = paths.find(function (p) {
+                    return (
+                        (Number(p.from_point_id) === Number(from.id) && Number(p.to_point_id) === Number(to.id)) ||
+                        (Number(p.from_point_id) === Number(to.id) && Number(p.to_point_id) === Number(from.id))
+                    );
+                });
+                if (edge && edge.distance !== undefined && edge.distance !== null && Number(edge.distance) > 0) {
+                    return Number(edge.distance);
+                }
+            }
+
+            // 4. Hitung menggunakan Haversine jika koordinat GPS latitude/longitude tersedia
+            if (from.latitude && from.longitude && to.latitude && to.longitude && typeof calculateDistanceMeters === 'function') {
+                const d = calculateDistanceMeters(
+                    Number(from.latitude),
+                    Number(from.longitude),
+                    Number(to.latitude),
+                    Number(to.longitude)
+                );
+                if (d > 0) return Math.round(d * 10) / 10;
+            }
+
+            // 5. Fallback Euclidean berbasis skala kanvas denah SVG (1000 x 600 px)
+            const dx = Number(to.position_x || 0) - Number(from.position_x || 0);
+            const dy = Number(to.position_y || 0) - Number(from.position_y || 0);
+            const pxDist = Math.hypot(dx, dy);
+            return Math.round(pxDist * 0.45 * 10) / 10;
         }
-    }
-
-    // 4. Hitung menggunakan Haversine jika koordinat GPS latitude/longitude tersedia
-    if (from.latitude && from.longitude && to.latitude && to.longitude && typeof calculateDistanceMeters === 'function') {
-        const d = calculateDistanceMeters(
-            Number(from.latitude),
-            Number(from.longitude),
-            Number(to.latitude),
-            Number(to.longitude)
-        );
-        if (d > 0) return Math.round(d * 10) / 10;
-    }
-
-    // 5. Fallback Euclidean berbasis skala kanvas denah SVG (1000 x 600 px)
-    const dx = Number(to.position_x || 0) - Number(from.position_x || 0);
-    const dy = Number(to.position_y || 0) - Number(from.position_y || 0);
-    const pxDist = Math.hypot(dx, dy);
-    return Math.round(pxDist * 0.45 * 10) / 10;
-}
 
 
-/* =========================================================
-   RENDER MAP PADA INSTRUCTION PAGE (INTERAKTIF & JALUR LENGKAP)
-   MENAMPILKAN JARAK ANTAR POINT & TOTAL JARAK YANG DITEMPUH
-   ========================================================= */
+        /* =========================================================
+           RENDER MAP PADA INSTRUCTION PAGE (INTERAKTIF & JALUR LENGKAP)
+           MENAMPILKAN JARAK ANTAR POINT & TOTAL JARAK YANG DITEMPUH
+           ========================================================= */
 
-function renderNavInstructionMap(containerId, path, totalDistance = null, segments = null)
-{
-    const mapElement = document.getElementById(containerId);
-    if (!mapElement || !currentNavigationCampus) return;
+        function renderNavInstructionMap(containerId, path, totalDistance = null, segments = null) {
+            const mapElement = document.getElementById(containerId);
+            if (!mapElement || !currentNavigationCampus) return;
 
-    const buildings = Array.isArray(currentNavigationCampus.buildings) ? currentNavigationCampus.buildings : [];
-    const campusAreas = Array.isArray(currentNavigationCampus.campus_areas) ? currentNavigationCampus.campus_areas : (Array.isArray(currentNavigationCampus.campusAreas) ? currentNavigationCampus.campusAreas : []);
-    const navigationPoints = Array.isArray(currentNavigationCampus.navigation_points) ? currentNavigationCampus.navigation_points : (Array.isArray(currentNavigationCampus.navigationPoints) ? currentNavigationCampus.navigationPoints : []);
-    const navigationPaths = Array.isArray(currentNavigationCampus.navigation_paths) ? currentNavigationCampus.navigation_paths : (Array.isArray(currentNavigationCampus.navigationPaths) ? currentNavigationCampus.navigationPaths : []);
+            const buildings = Array.isArray(currentNavigationCampus.buildings) ? currentNavigationCampus.buildings : [];
+            const campusAreas = Array.isArray(currentNavigationCampus.campus_areas) ? currentNavigationCampus.campus_areas : (Array.isArray(currentNavigationCampus.campusAreas) ? currentNavigationCampus.campusAreas : []);
+            const navigationPoints = Array.isArray(currentNavigationCampus.navigation_points) ? currentNavigationCampus.navigation_points : (Array.isArray(currentNavigationCampus.navigationPoints) ? currentNavigationCampus.navigationPoints : []);
+            const navigationPaths = Array.isArray(currentNavigationCampus.navigation_paths) ? currentNavigationCampus.navigation_paths : (Array.isArray(currentNavigationCampus.navigationPaths) ? currentNavigationCampus.navigationPaths : []);
 
-    let html = '';
+            let html = '';
 
-    // Render Area Kampus
-    campusAreas.forEach(function (area) {
-        const x = Number(area.position_x || 0);
-        const y = Number(area.position_y || 0);
-        const width = Number(area.width || 200);
-        const height = Number(area.height || 100);
-        html += `
-            <div class="public-campus-area" style="left:${(x/1000)*100}%; top:${(y/600)*100}%; width:${(width/1000)*100}%; height:${(height/600)*100}%; transform: rotate(${Number(area.rotation || 0)}deg); transform-origin: center center;">
+            // Render Area Kampus
+            campusAreas.forEach(function (area) {
+                const x = Number(area.position_x || 0);
+                const y = Number(area.position_y || 0);
+                const width = Number(area.width || 200);
+                const height = Number(area.height || 100);
+                const areaMeta = getCampusAreaMeta(area.type);
+                html += `
+            <div class="public-campus-area ${areaMeta.className}" style="left:${(x / 1000) * 100}%; top:${(y / 600) * 100}%; width:${(width / 1000) * 100}%; height:${(height / 600) * 100}%; transform: rotate(${Number(area.rotation || 0)}deg); transform-origin: center center;">
+                <span class="public-campus-area-icon">${areaMeta.icon}</span>
                 <span class="public-campus-area-name">${escapeHtml(area.name)}</span>
             </div>
         `;
-    });
+            });
 
-    // Render Gedung Kampus
-    buildings.forEach(function (building) {
-        const x = Number(building.position_x || 0);
-        const y = Number(building.position_y || 0);
-        const width = Number(building.width || 120);
-        const height = Number(building.height || 80);
-        const isTarget = selectedTarget?.building?.id === building.id;
-        html += `
-            <div class="public-building ${isTarget ? 'selected' : ''}" style="left:${(x/1000)*100}%; top:${(y/600)*100}%; width:${(width/1000)*100}%; height:${(height/600)*100}%; transform: rotate(${Number(building.rotation || 0)}deg); transform-origin: center center;">
-                ${escapeHtml(building.name)}
+            // Render Gedung Kampus
+            buildings.forEach(function (building) {
+                const x = Number(building.position_x || 0);
+                const y = Number(building.position_y || 0);
+                const width = Number(building.width || 120);
+                const height = Number(building.height || 80);
+                const isTarget = selectedTarget?.building?.id === building.id;
+                const navFloors = getBuildingFloorCount(building);
+                const navExtrusionH = Math.min(navFloors * 12, 48);
+                html += `
+            <div class="public-building ${isTarget ? 'selected' : ''}" style="left:${(x / 1000) * 100}%; top:${(y / 600) * 100}%; width:${(width / 1000) * 100}%; height:${(height / 600) * 100}%; transform: rotate(${Number(building.rotation || 0)}deg); transform-origin: center center; --extrusion-h: ${navExtrusionH}px; --floor-count: ${navFloors}; z-index: ${5 + navFloors};">
+                ${getBuilding3dInnerHtml(building, isTarget)}
             </div>
         `;
-    });
+            });
 
-    // Render Titik Navigasi Dasar
-    navigationPoints.forEach(function (point) {
-        const x = Number(point.position_x || 0);
-        const y = Number(point.position_y || 0);
-        const icon = getNavigationPointIcon(point.type);
-        const isJunction = (point.type === 'junction');
-        const isBuildingEntrance = (point.type === 'building_entrance');
+            // Render Titik Navigasi Dasar
+            navigationPoints.forEach(function (point) {
+                const x = Number(point.position_x || 0);
+                const y = Number(point.position_y || 0);
+                const icon = getNavigationPointIcon(point.type);
+                const isJunction = (point.type === 'junction');
+                const isBuildingEntrance = (point.type === 'building_entrance');
 
-        let labelHtml = '';
-        if (!isJunction) {
-            labelHtml = `<span class="navigation-point-label ${isBuildingEntrance ? 'interactive-label' : ''}">${escapeHtml(point.name)}</span>`;
-        }
+                let labelHtml = '';
+                if (!isJunction) {
+                    labelHtml = `<span class="navigation-point-label ${isBuildingEntrance ? 'interactive-label' : ''}">${escapeHtml(point.name)}</span>`;
+                }
 
-        html += `
+                html += `
             <div 
                 class="navigation-point type-${escapeAttribute(point.type)}" 
-                style="left:${(x/1000)*100}%; top:${(y/600)*100}%; pointer-events: auto; cursor: pointer;"
+                style="left:${(x / 1000) * 100}%; top:${(y / 600) * 100}%; pointer-events: auto; cursor: pointer;"
                 title="${escapeAttribute(point.name || 'Titik Navigasi')}"
                 onclick="event.stopPropagation(); this.classList.toggle('is-active'); openNavigationPoint(${Number(point.id)})"
             >
@@ -9602,231 +9898,231 @@ function renderNavInstructionMap(containerId, path, totalDistance = null, segmen
                 ${labelHtml}
             </div>
         `;
-    });
-
-    mapElement.innerHTML = html;
-
-    // Inisialisasi Elemen SVG
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 1000 600');
-    svg.setAttribute('preserveAspectRatio', 'none');
-    svg.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:35;';
-
-    // 1. Gambar Seluruh Jalur Dasar Sebagai Jalan (Road Network Casing)
-    navigationPaths.forEach(function (p) {
-        const fromPoint = navigationPoints.find(item => Number(item.id) === Number(p.from_point_id));
-        const toPoint = navigationPoints.find(item => Number(item.id) === Number(p.to_point_id));
-
-        if (fromPoint && toPoint) {
-            const casing = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            casing.setAttribute('x1', Number(fromPoint.position_x));
-            casing.setAttribute('y1', Number(fromPoint.position_y));
-            casing.setAttribute('x2', Number(toPoint.position_x));
-            casing.setAttribute('y2', Number(toPoint.position_y));
-            casing.setAttribute('stroke', '#94a3b8');
-            casing.setAttribute('stroke-width', '14');
-            casing.setAttribute('stroke-linecap', 'round');
-            casing.setAttribute('stroke-linejoin', 'round');
-            casing.setAttribute('opacity', '0.85');
-            svg.appendChild(casing);
-        }
-    });
-
-    // 2. Permukaan Jalan (Road Surface Aspal/Paving Halus)
-    navigationPaths.forEach(function (p) {
-        const fromPoint = navigationPoints.find(item => Number(item.id) === Number(p.from_point_id));
-        const toPoint = navigationPoints.find(item => Number(item.id) === Number(p.to_point_id));
-
-        if (fromPoint && toPoint) {
-            const surface = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            surface.setAttribute('x1', Number(fromPoint.position_x));
-            surface.setAttribute('y1', Number(fromPoint.position_y));
-            surface.setAttribute('x2', Number(toPoint.position_x));
-            surface.setAttribute('y2', Number(toPoint.position_y));
-            surface.setAttribute('stroke', '#f8fafc');
-            surface.setAttribute('stroke-width', '10');
-            surface.setAttribute('stroke-linecap', 'round');
-            surface.setAttribute('stroke-linejoin', 'round');
-            svg.appendChild(surface);
-        }
-    });
-
-    // 3. Marka Garis Tengah Jalan (Road Centerline)
-    navigationPaths.forEach(function (p) {
-        const fromPoint = navigationPoints.find(item => Number(item.id) === Number(p.from_point_id));
-        const toPoint = navigationPoints.find(item => Number(item.id) === Number(p.to_point_id));
-
-        if (fromPoint && toPoint) {
-            const mark = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            mark.setAttribute('x1', Number(fromPoint.position_x));
-            mark.setAttribute('y1', Number(fromPoint.position_y));
-            mark.setAttribute('x2', Number(toPoint.position_x));
-            mark.setAttribute('y2', Number(toPoint.position_y));
-            mark.setAttribute('stroke', '#cbd5e1');
-            mark.setAttribute('stroke-width', '1.5');
-            mark.setAttribute('stroke-linecap', 'round');
-            mark.setAttribute('stroke-dasharray', '4 6');
-            mark.setAttribute('opacity', '0.75');
-            svg.appendChild(mark);
-        }
-    });
-
-    // Kalkulasi Jarak Per Segmen & Total Jarak
-    let computedTotalDistance = 0;
-    const resolvedSegments = [];
-
-    if (Array.isArray(path) && path.length > 1) {
-        for (let i = 0; i < path.length - 1; i++) {
-            const from = path[i];
-            const to = path[i + 1];
-            const segDist = getOutdoorSegmentDistance(from, to, segments, navigationPaths);
-            computedTotalDistance += segDist;
-
-            resolvedSegments.push({
-                step: i + 1,
-                from: from,
-                to: to,
-                distance: segDist
             });
-        }
-    }
 
-    const finalTotalDistance = (totalDistance !== null && totalDistance !== undefined && Number(totalDistance) > 0)
-        ? Number(totalDistance)
-        : computedTotalDistance;
+            mapElement.innerHTML = html;
 
-    // Render Garis Rute Aktif & Badge Jarak Antar Point pada SVG (Garis Biru di Atas Jalan)
-    if (resolvedSegments.length > 0) {
-        resolvedSegments.forEach(function (seg) {
-            const from = seg.from;
-            const to = seg.to;
+            // Inisialisasi Elemen SVG
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 1000 600');
+            svg.setAttribute('preserveAspectRatio', 'none');
+            svg.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:20;';
 
-            // 1. Garis Glow Luar (Aura Biru Muda pada Jalan)
-            const glowLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            glowLine.setAttribute('x1', Number(from.position_x));
-            glowLine.setAttribute('y1', Number(from.position_y));
-            glowLine.setAttribute('x2', Number(to.position_x));
-            glowLine.setAttribute('y2', Number(to.position_y));
-            glowLine.setAttribute('stroke', '#38bdf8');
-            glowLine.setAttribute('stroke-width', '16');
-            glowLine.setAttribute('stroke-linecap', 'round');
-            glowLine.setAttribute('stroke-linejoin', 'round');
-            glowLine.setAttribute('opacity', '0.45');
-            svg.appendChild(glowLine);
+            // 1. Gambar Seluruh Jalur Dasar Sebagai Jalan (Road Network Casing)
+            navigationPaths.forEach(function (p) {
+                const fromPoint = navigationPoints.find(item => Number(item.id) === Number(p.from_point_id));
+                const toPoint = navigationPoints.find(item => Number(item.id) === Number(p.to_point_id));
 
-            // 2. Garis Utama Rute (Biru dengan Animasi Pulse di Atas Permukaan Jalan)
-            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            line.setAttribute('x1', Number(from.position_x));
-            line.setAttribute('y1', Number(from.position_y));
-            line.setAttribute('x2', Number(to.position_x));
-            line.setAttribute('y2', Number(to.position_y));
-            line.setAttribute('stroke', '#0284c7');
-            line.setAttribute('stroke-width', '7');
-            line.setAttribute('stroke-linecap', 'round');
-            line.setAttribute('stroke-linejoin', 'round');
-            line.setAttribute('class', 'nav-path-active nav-path-active-pulse');
-            line.setAttribute('opacity', '0.98');
-            svg.appendChild(line);
+                if (fromPoint && toPoint) {
+                    const casing = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    casing.setAttribute('x1', Number(fromPoint.position_x));
+                    casing.setAttribute('y1', Number(fromPoint.position_y));
+                    casing.setAttribute('x2', Number(toPoint.position_x));
+                    casing.setAttribute('y2', Number(toPoint.position_y));
+                    casing.setAttribute('stroke', '#94a3b8');
+                    casing.setAttribute('stroke-width', '14');
+                    casing.setAttribute('stroke-linecap', 'round');
+                    casing.setAttribute('stroke-linejoin', 'round');
+                    casing.setAttribute('opacity', '0.85');
+                    svg.appendChild(casing);
+                }
+            });
 
-            // 3. BADGE JARAK ANTAR POINT (Tengah-Tengah Segmen)
-            const midX = (Number(from.position_x) + Number(to.position_x)) / 2;
-            const midY = (Number(from.position_y) + Number(to.position_y)) / 2;
-            const distStr = formatNavigationDistance(seg.distance);
+            // 2. Permukaan Jalan (Road Surface Aspal/Paving Halus)
+            navigationPaths.forEach(function (p) {
+                const fromPoint = navigationPoints.find(item => Number(item.id) === Number(p.from_point_id));
+                const toPoint = navigationPoints.find(item => Number(item.id) === Number(p.to_point_id));
 
-            const badgeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-            badgeGroup.setAttribute('class', 'nav-segment-dist-badge');
-            badgeGroup.style.pointerEvents = 'auto';
-            badgeGroup.style.cursor = 'default';
+                if (fromPoint && toPoint) {
+                    const surface = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    surface.setAttribute('x1', Number(fromPoint.position_x));
+                    surface.setAttribute('y1', Number(fromPoint.position_y));
+                    surface.setAttribute('x2', Number(toPoint.position_x));
+                    surface.setAttribute('y2', Number(toPoint.position_y));
+                    surface.setAttribute('stroke', '#f8fafc');
+                    surface.setAttribute('stroke-width', '10');
+                    surface.setAttribute('stroke-linecap', 'round');
+                    surface.setAttribute('stroke-linejoin', 'round');
+                    svg.appendChild(surface);
+                }
+            });
 
-            const textLen = distStr.length;
-            const pillW = Math.max(54, textLen * 9 + 20);
-            const pillH = 22;
-            const rectX = midX - (pillW / 2);
-            const rectY = midY - (pillH / 2);
+            // 3. Marka Garis Tengah Jalan (Road Centerline)
+            navigationPaths.forEach(function (p) {
+                const fromPoint = navigationPoints.find(item => Number(item.id) === Number(p.from_point_id));
+                const toPoint = navigationPoints.find(item => Number(item.id) === Number(p.to_point_id));
 
-            // Kotak Pill Badge
-            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-            rect.setAttribute('x', rectX);
-            rect.setAttribute('y', rectY);
-            rect.setAttribute('width', pillW);
-            rect.setAttribute('height', pillH);
-            rect.setAttribute('rx', '11');
-            rect.setAttribute('ry', '11');
-            rect.setAttribute('fill', '#064e3b');
-            rect.setAttribute('stroke', '#34d399');
-            rect.setAttribute('stroke-width', '1.5');
-            badgeGroup.appendChild(rect);
+                if (fromPoint && toPoint) {
+                    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    mark.setAttribute('x1', Number(fromPoint.position_x));
+                    mark.setAttribute('y1', Number(fromPoint.position_y));
+                    mark.setAttribute('x2', Number(toPoint.position_x));
+                    mark.setAttribute('y2', Number(toPoint.position_y));
+                    mark.setAttribute('stroke', '#cbd5e1');
+                    mark.setAttribute('stroke-width', '1.5');
+                    mark.setAttribute('stroke-linecap', 'round');
+                    mark.setAttribute('stroke-dasharray', '4 6');
+                    mark.setAttribute('opacity', '0.75');
+                    svg.appendChild(mark);
+                }
+            });
 
-            // Teks Jarak
-            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-            text.setAttribute('x', midX);
-            text.setAttribute('y', midY + 4);
-            text.setAttribute('text-anchor', 'middle');
-            text.setAttribute('fill', '#ffffff');
-            text.setAttribute('font-size', '11');
-            text.setAttribute('font-weight', '800');
-            text.setAttribute('font-family', "'Plus Jakarta Sans', system-ui, sans-serif");
-            text.textContent = distStr;
-            badgeGroup.appendChild(text);
+            // Kalkulasi Jarak Per Segmen & Total Jarak
+            let computedTotalDistance = 0;
+            const resolvedSegments = [];
 
-            svg.appendChild(badgeGroup);
-        });
-    }
+            if (Array.isArray(path) && path.length > 1) {
+                for (let i = 0; i < path.length - 1; i++) {
+                    const from = path[i];
+                    const to = path[i + 1];
+                    const segDist = getOutdoorSegmentDistance(from, to, segments, navigationPaths);
+                    computedTotalDistance += segDist;
 
-    mapElement.appendChild(svg);
-
-    // Render Marker Khusus Tiap Titik Rute (Awal 🟢, Urutan Langkah 2..n, Tujuan 🎯)
-    if (Array.isArray(path) && path.length > 0) {
-        path.forEach(function (pt, idx) {
-            const isStart = (idx === 0);
-            const isTarget = (idx === path.length - 1);
-            const isJunction = (pt.type === 'junction');
-            const x = Number(pt.position_x || 0);
-            const y = Number(pt.position_y || 0);
-
-            let markerType = 'step';
-            let markerSymbol = (idx + 1).toString();
-            let markerLabel = pt.name || ('Titik ' + (idx + 1));
-
-            if (isStart) {
-                markerType = 'start';
-                markerSymbol = '🟢';
-                markerLabel = 'Mulai: ' + (pt.name || 'Titik Awal');
-            } else if (isTarget) {
-                markerType = 'target';
-                markerSymbol = '🎯';
-                markerLabel = 'Tujuan: ' + (pt.name || 'Gedung Tujuan');
+                    resolvedSegments.push({
+                        step: i + 1,
+                        from: from,
+                        to: to,
+                        distance: segDist
+                    });
+                }
             }
 
-            const markerEl = document.createElement('div');
-            markerEl.className = `nav-route-marker ${markerType} ${isJunction ? 'is-junction' : ''}`;
-            markerEl.style.left = `${(x / 1000) * 100}%`;
-            markerEl.style.top = `${(y / 600) * 100}%`;
+            const finalTotalDistance = (totalDistance !== null && totalDistance !== undefined && Number(totalDistance) > 0)
+                ? Number(totalDistance)
+                : computedTotalDistance;
 
-            // Tampilkan teks nama hanya untuk Mulai & Tujuan, sembunyikan untuk persimpangan & langkah perantara agar tidak menumpuk di mobile
-            const showLabel = !isJunction && (isStart || isTarget);
+            // Render Garis Rute Aktif & Badge Jarak Antar Point pada SVG (Garis Biru di Atas Jalan)
+            if (resolvedSegments.length > 0) {
+                resolvedSegments.forEach(function (seg) {
+                    const from = seg.from;
+                    const to = seg.to;
 
-            markerEl.innerHTML = `
+                    // 1. Garis Glow Luar (Aura Biru Muda pada Jalan)
+                    const glowLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    glowLine.setAttribute('x1', Number(from.position_x));
+                    glowLine.setAttribute('y1', Number(from.position_y));
+                    glowLine.setAttribute('x2', Number(to.position_x));
+                    glowLine.setAttribute('y2', Number(to.position_y));
+                    glowLine.setAttribute('stroke', '#38bdf8');
+                    glowLine.setAttribute('stroke-width', '16');
+                    glowLine.setAttribute('stroke-linecap', 'round');
+                    glowLine.setAttribute('stroke-linejoin', 'round');
+                    glowLine.setAttribute('opacity', '0.45');
+                    svg.appendChild(glowLine);
+
+                    // 2. Garis Utama Rute (Biru dengan Animasi Pulse di Atas Permukaan Jalan)
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', Number(from.position_x));
+                    line.setAttribute('y1', Number(from.position_y));
+                    line.setAttribute('x2', Number(to.position_x));
+                    line.setAttribute('y2', Number(to.position_y));
+                    line.setAttribute('stroke', '#0284c7');
+                    line.setAttribute('stroke-width', '7');
+                    line.setAttribute('stroke-linecap', 'round');
+                    line.setAttribute('stroke-linejoin', 'round');
+                    line.setAttribute('class', 'nav-path-active nav-path-active-pulse');
+                    line.setAttribute('opacity', '0.98');
+                    svg.appendChild(line);
+
+                    // 3. BADGE JARAK ANTAR POINT (Tengah-Tengah Segmen)
+                    const midX = (Number(from.position_x) + Number(to.position_x)) / 2;
+                    const midY = (Number(from.position_y) + Number(to.position_y)) / 2;
+                    const distStr = formatNavigationDistance(seg.distance);
+
+                    const badgeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                    badgeGroup.setAttribute('class', 'nav-segment-dist-badge');
+                    badgeGroup.style.pointerEvents = 'auto';
+                    badgeGroup.style.cursor = 'default';
+
+                    const textLen = distStr.length;
+                    const pillW = Math.max(54, textLen * 9 + 20);
+                    const pillH = 22;
+                    const rectX = midX - (pillW / 2);
+                    const rectY = midY - (pillH / 2);
+
+                    // Kotak Pill Badge
+                    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    rect.setAttribute('x', rectX);
+                    rect.setAttribute('y', rectY);
+                    rect.setAttribute('width', pillW);
+                    rect.setAttribute('height', pillH);
+                    rect.setAttribute('rx', '11');
+                    rect.setAttribute('ry', '11');
+                    rect.setAttribute('fill', '#064e3b');
+                    rect.setAttribute('stroke', '#34d399');
+                    rect.setAttribute('stroke-width', '1.5');
+                    badgeGroup.appendChild(rect);
+
+                    // Teks Jarak
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', midX);
+                    text.setAttribute('y', midY + 4);
+                    text.setAttribute('text-anchor', 'middle');
+                    text.setAttribute('fill', '#ffffff');
+                    text.setAttribute('font-size', '11');
+                    text.setAttribute('font-weight', '800');
+                    text.setAttribute('font-family', "'Plus Jakarta Sans', system-ui, sans-serif");
+                    text.textContent = distStr;
+                    badgeGroup.appendChild(text);
+
+                    svg.appendChild(badgeGroup);
+                });
+            }
+
+            mapElement.appendChild(svg);
+
+            // Render Marker Khusus Tiap Titik Rute (Awal 🟢, Urutan Langkah 2..n, Tujuan 🎯)
+            if (Array.isArray(path) && path.length > 0) {
+                path.forEach(function (pt, idx) {
+                    const isStart = (idx === 0);
+                    const isTarget = (idx === path.length - 1);
+                    const isJunction = (pt.type === 'junction');
+                    const x = Number(pt.position_x || 0);
+                    const y = Number(pt.position_y || 0);
+
+                    let markerType = 'step';
+                    let markerSymbol = (idx + 1).toString();
+                    let markerLabel = pt.name || ('Titik ' + (idx + 1));
+
+                    if (isStart) {
+                        markerType = 'start';
+                        markerSymbol = '🟢';
+                        markerLabel = 'Mulai: ' + (pt.name || 'Titik Awal');
+                    } else if (isTarget) {
+                        markerType = 'target';
+                        markerSymbol = '🎯';
+                        markerLabel = 'Tujuan: ' + (pt.name || 'Gedung Tujuan');
+                    }
+
+                    const markerEl = document.createElement('div');
+                    markerEl.className = `nav-route-marker ${markerType} ${isJunction ? 'is-junction' : ''}`;
+                    markerEl.style.left = `${(x / 1000) * 100}%`;
+                    markerEl.style.top = `${(y / 600) * 100}%`;
+
+                    // Tampilkan teks nama hanya untuk Mulai & Tujuan, sembunyikan untuk persimpangan & langkah perantara agar tidak menumpuk di mobile
+                    const showLabel = !isJunction && (isStart || isTarget);
+
+                    markerEl.innerHTML = `
                 <div class="nav-route-marker-pin" title="${escapeAttribute(markerLabel)}" onclick="event.stopPropagation(); this.closest('.nav-route-marker').classList.toggle('is-active');">
                     <span>${markerSymbol}</span>
                 </div>
                 ${!isJunction ? `<div class="nav-route-marker-label ${showLabel ? 'always-visible' : 'on-touch-only'}">${escapeHtml(markerLabel)}</div>` : ''}
             `;
-            mapElement.appendChild(markerEl);
-        });
-    }
+                    mapElement.appendChild(markerEl);
+                });
+            }
 
-    // FLOATING HUD TOTAL JARAK & ESTIMASI WAKTU PADA DENAH PETA
-    const wrapper = mapElement.closest('.campus-map-wrapper') || mapElement.parentElement;
-    if (wrapper) {
-        const oldHud = wrapper.querySelector('.outdoor-nav-hud');
-        if (oldHud) oldHud.remove();
+            // FLOATING HUD TOTAL JARAK & ESTIMASI WAKTU PADA DENAH PETA
+            const wrapper = mapElement.closest('.campus-map-wrapper') || mapElement.parentElement;
+            if (wrapper) {
+                const oldHud = wrapper.querySelector('.outdoor-nav-hud');
+                if (oldHud) oldHud.remove();
 
-        if (Array.isArray(path) && path.length > 1) {
-            const estMinutes = Math.max(1, Math.round(finalTotalDistance / 75)); // Asumsi ~75 meter per menit berjalan santai
-            const hud = document.createElement('div');
-            hud.className = 'outdoor-nav-hud';
-            hud.innerHTML = `
+                if (Array.isArray(path) && path.length > 1) {
+                    const estMinutes = Math.max(1, Math.round(finalTotalDistance / 75)); // Asumsi ~75 meter per menit berjalan santai
+                    const hud = document.createElement('div');
+                    hud.className = 'outdoor-nav-hud';
+                    hud.innerHTML = `
                 <div class="hud-item" title="Total Jarak Tempuh Rute Outdoor">
                     <span class="hud-icon">📏</span>
                     <div class="hud-text">
@@ -9851,24 +10147,24 @@ function renderNavInstructionMap(containerId, path, totalDistance = null, segmen
                     </div>
                 </div>
             `;
-            wrapper.appendChild(hud);
-        }
-    }
+                    wrapper.appendChild(hud);
+                }
+            }
 
-    // KARTU BREAKDOWN DETAIL JARAK ANTAR TITIK DI BAWAH PETA
-    if (wrapper && Array.isArray(resolvedSegments) && resolvedSegments.length > 0) {
-        let detailCard = wrapper.parentElement.querySelector('.outdoor-segments-card');
-        if (!detailCard) {
-            detailCard = document.createElement('div');
-            detailCard.className = 'outdoor-segments-card';
-            wrapper.insertAdjacentElement('afterend', detailCard);
-        }
+            // KARTU BREAKDOWN DETAIL JARAK ANTAR TITIK DI BAWAH PETA
+            if (wrapper && Array.isArray(resolvedSegments) && resolvedSegments.length > 0) {
+                let detailCard = wrapper.parentElement.querySelector('.outdoor-segments-card');
+                if (!detailCard) {
+                    detailCard = document.createElement('div');
+                    detailCard.className = 'outdoor-segments-card';
+                    wrapper.insertAdjacentElement('afterend', detailCard);
+                }
 
-        let segmentsListHtml = '';
-        let runningTotal = 0;
-        resolvedSegments.forEach(function (s) {
-            runningTotal += s.distance;
-            segmentsListHtml += `
+                let segmentsListHtml = '';
+                let runningTotal = 0;
+                resolvedSegments.forEach(function (s) {
+                    runningTotal += s.distance;
+                    segmentsListHtml += `
                 <div class="outdoor-segment-item">
                     <div class="outdoor-segment-endpoints">
                         <span class="outdoor-segment-step-num">${s.step}</span>
@@ -9882,9 +10178,9 @@ function renderNavInstructionMap(containerId, path, totalDistance = null, segmen
                     </div>
                 </div>
             `;
-        });
+                });
 
-        detailCard.innerHTML = `
+                detailCard.innerHTML = `
             <div class="outdoor-segments-header">
                 <div class="outdoor-segments-title">
                     <span>📊</span>
@@ -9898,150 +10194,178 @@ function renderNavInstructionMap(containerId, path, totalDistance = null, segmen
                 ${segmentsListHtml}
             </div>
         `;
-    }
-
-    // Inisialisasi Pan & Zoom pada denah rute navigasi
-    const wrapperId = wrapper ? wrapper.id : 'nav-instruction-map-wrapper';
-    const zoomLevelId = wrapper ? (wrapper.querySelector('.map-zoom-level')?.id || 'nav-instruction-zoom-level') : 'nav-instruction-zoom-level';
-    const gestureHintId = wrapper ? (wrapper.querySelector('.map-gesture-hint')?.id || 'nav-instruction-gesture-hint') : 'nav-instruction-gesture-hint';
-
-    if (window.navInstructionPanZoom && typeof window.navInstructionPanZoom.destroy === 'function') {
-        window.navInstructionPanZoom.destroy();
-    }
-    window.navInstructionPanZoom = createPanZoom(
-        wrapperId,
-        containerId,
-        zoomLevelId,
-        gestureHintId
-    );
-}
-
-
-/* =========================================================
-   LAUNCH INDOOR NAVIGATION (DARI OUTDOOR / RUANGAN)
-   ========================================================= */
-
-function launchIndoorNavigationForTarget()
-{
-    if (!selectedTarget) return;
-
-    if (currentInterBuildingState) {
-        renderInterBuildingStep(3);
-        return;
-    }
-
-    const buildingId = selectedTarget.building?.id || (selectedTarget.type === 'building' ? selectedTarget.id : null);
-    if (!buildingId) {
-        alert('Gedung tujuan tidak ditemukan.');
-        return;
-    }
-
-    const targetRoomId = selectedTarget.room?.id || (selectedTarget.type === 'room' ? selectedTarget.id : null);
-    const targetFloorId = selectedTarget.floor?.id || null;
-
-    startIndoorMultiFloorNavigation({
-        building_id: buildingId,
-        target_room_id: targetRoomId,
-        target_floor_id: targetFloorId,
-        mode: 'to_room',
-        fromOutdoor: true
-    });
-}
-
-
-/* =========================================================
-   START INDOOR MULTI-FLOOR NAVIGATION (DIJKSTRA MULTI-LANTAI)
-   ========================================================= */
-
-async function startIndoorMultiFloorNavigation(options = {})
-{
-    const buildingId = options.building_id || selectedTarget?.building?.id;
-    if (!buildingId) {
-        alert('Gedung tujuan belum dipilih.');
-        return;
-    }
-
-    // Pastikan currentBuilding dan currentLocation selalu sinkron dengan buildingId rute
-    if (Array.isArray(campusData)) {
-        for (const loc of campusData) {
-            const b = (loc.buildings || []).find(bld => Number(bld.id) === Number(buildingId));
-            if (b) {
-                currentLocation = loc;
-                currentBuilding = b;
-                break;
             }
+
+            // Inisialisasi Pan & Zoom pada denah rute navigasi
+            const wrapperId = wrapper ? wrapper.id : 'nav-instruction-map-wrapper';
+            const zoomLevelId = wrapper ? (wrapper.querySelector('.map-zoom-level')?.id || 'nav-instruction-zoom-level') : 'nav-instruction-zoom-level';
+            const gestureHintId = wrapper ? (wrapper.querySelector('.map-gesture-hint')?.id || 'nav-instruction-gesture-hint') : 'nav-instruction-gesture-hint';
+
+            if (window.navInstructionPanZoom && typeof window.navInstructionPanZoom.destroy === 'function') {
+                window.navInstructionPanZoom.destroy();
+            }
+            window.navInstructionPanZoom = createPanZoom(
+                wrapperId,
+                containerId,
+                zoomLevelId,
+                gestureHintId
+            );
         }
-    }
 
-    const startFloorId = options.start_floor_id || selectedStartLocation?.floor_id || null;
-    const startRoomId = options.start_room_id || selectedStartLocation?.room_id || null;
-    const startPointId = options.start_point_id || selectedStartLocation?.navigation_point_id || null;
-    const targetFloorId = options.target_floor_id || selectedTarget?.floor?.id || null;
-    const targetRoomId = options.target_room_id || selectedTarget?.room?.id || null;
-    const targetPointId = options.target_point_id || null;
-    const mode = options.mode || 'auto';
 
-    const navigationContent = document.getElementById('navigation-content');
-    if (navigationContent) {
-        navigationContent.innerHTML = `
+        /* =========================================================
+           LAUNCH INDOOR NAVIGATION (DARI OUTDOOR / RUANGAN)
+           ========================================================= */
+
+        function launchIndoorNavigationForTarget() {
+            if (!selectedTarget) return;
+
+            if (currentInterBuildingState) {
+                renderInterBuildingStep(3);
+                return;
+            }
+
+            const buildingId = selectedTarget.building?.id || (selectedTarget.type === 'building' ? selectedTarget.id : null);
+            if (!buildingId) {
+                alert('Gedung tujuan tidak ditemukan.');
+                return;
+            }
+
+            const targetRoomId = selectedTarget.room?.id || (selectedTarget.type === 'room' ? selectedTarget.id : null);
+            const targetFloorId = selectedTarget.floor?.id || null;
+
+            if (!targetRoomId && !targetFloorId) {
+                const bName = selectedTarget.building?.name || selectedTarget.name || 'Gedung Tujuan';
+                const navigationContent = document.getElementById('navigation-content');
+                if (navigationContent) {
+                    navigationContent.innerHTML = `
+                        <div class="navigation-panel" style="text-align:center; padding: 32px 20px;">
+                            <div style="font-size:56px; margin-bottom:12px;">🏢</div>
+                            <h3 style="margin:0 0 8px; color:#064e3b; font-size:20px; font-weight:800;">
+                                Anda Telah Tiba di ${escapeHtml(bName)}
+                            </h3>
+                            <p style="margin:0 0 20px; color:#64748b; font-size:14px; line-height:1.6;">
+                                Silakan masuk ke gedung melalui pintu masuk yang terdekat.
+                            </p>
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                onclick="showView('map-view')"
+                                style="margin-top:4px;"
+                            >
+                                ← Kembali ke Peta Kampus
+                            </button>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            startIndoorMultiFloorNavigation({
+                building_id: buildingId,
+                target_room_id: targetRoomId,
+                target_floor_id: targetFloorId,
+                mode: 'to_room',
+                fromOutdoor: true
+            });
+        }
+
+
+        /* =========================================================
+           START INDOOR MULTI-FLOOR NAVIGATION (DIJKSTRA MULTI-LANTAI)
+           ========================================================= */
+
+        async function startIndoorMultiFloorNavigation(options = {}) {
+            const buildingId = options.building_id || selectedTarget?.building?.id;
+            if (!buildingId) {
+                alert('Gedung tujuan belum dipilih.');
+                return;
+            }
+
+            // Pastikan currentBuilding dan currentLocation selalu sinkron dengan buildingId rute
+            if (Array.isArray(campusData)) {
+                for (const loc of campusData) {
+                    const b = (loc.buildings || []).find(bld => Number(bld.id) === Number(buildingId));
+                    if (b) {
+                        currentLocation = loc;
+                        currentBuilding = b;
+                        break;
+                    }
+                }
+            }
+
+            const isFromOutdoor = Boolean(options.fromOutdoor);
+            const startFloorId = options.start_floor_id || (!isFromOutdoor ? selectedStartLocation?.floor_id : null) || null;
+            const startRoomId = options.start_room_id || (!isFromOutdoor ? selectedStartLocation?.room_id : null) || null;
+            const startPointId = options.start_point_id || (!isFromOutdoor && selectedStartLocation?.floor_id ? selectedStartLocation?.navigation_point_id : null) || null;
+            const targetFloorId = options.target_floor_id || selectedTarget?.floor?.id || null;
+            const targetRoomId = options.target_room_id || selectedTarget?.room?.id || null;
+            const targetPointId = options.target_point_id || null;
+            const mode = options.mode || 'auto';
+
+            const outdoorPointId = options.outdoor_point_id || null;
+            const preference = options.preference || 'lift';
+
+            const navigationContent = document.getElementById('navigation-content');
+            if (navigationContent) {
+                navigationContent.innerHTML = `
             <div class="navigation-panel" style="text-align:center; padding: 45px 20px;">
-                <div style="font-size:44px; margin-bottom:14px; animation: bounce 1s infinite;">🪜</div>
+                <div style="font-size:44px; margin-bottom:14px; animation: bounce 1s infinite;">${preference === 'stair' ? '🪜' : '🛗'}</div>
                 <h3 style="margin:0 0 10px; color:#064e3b; font-size:20px;">Menghitung Navigasi Dalam Gedung...</h3>
                 <p style="color:#64748b; margin:0; font-size:14px;">
-                    SiberMap sedang menganalisis denah lantai, posisi tangga, dan mencari rute terpendek dengan Dijkstra...
+                    SiberMap sedang menganalisis denah lantai, mencari jalur ${preference === 'stair' ? 'tangga' : 'lift'}, dan menghitung rute terpendek dengan Dijkstra...
                 </p>
             </div>
         `;
-    }
+            }
 
-    const outdoorPointId = options.outdoor_point_id || null;
+            const params = new URLSearchParams();
+            params.set('building_id', buildingId);
+            if (startFloorId) params.set('start_floor_id', startFloorId);
+            if (startRoomId) params.set('start_room_id', startRoomId);
+            if (startPointId) params.set('start_point_id', startPointId);
+            if (targetFloorId) params.set('target_floor_id', targetFloorId);
+            if (targetRoomId) params.set('target_room_id', targetRoomId);
+            if (targetPointId) params.set('target_point_id', targetPointId);
+            if (outdoorPointId) params.set('outdoor_point_id', outdoorPointId);
+            params.set('mode', mode);
+            params.set('preference', preference);
 
-    const params = new URLSearchParams();
-    params.set('building_id', buildingId);
-    if (startFloorId) params.set('start_floor_id', startFloorId);
-    if (startRoomId) params.set('start_room_id', startRoomId);
-    if (startPointId) params.set('start_point_id', startPointId);
-    if (targetFloorId) params.set('target_floor_id', targetFloorId);
-    if (targetRoomId) params.set('target_room_id', targetRoomId);
-    if (targetPointId) params.set('target_point_id', targetPointId);
-    if (outdoorPointId) params.set('outdoor_point_id', outdoorPointId);
-    params.set('mode', mode);
+            try {
+                const response = await fetch(MULTI_FLOOR_PATH_URL + '?' + params.toString(), {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await response.json();
 
-    try {
-        const response = await fetch(MULTI_FLOOR_PATH_URL + '?' + params.toString(), {
-            method: 'GET',
-            headers: { 'Accept': 'application/json' }
-        });
-        const data = await response.json();
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || 'Gagal memuat rute navigasi dalam gedung.');
+                }
 
-        if (!response.ok || !data.success) {
-            throw new Error(data.message || 'Gagal memuat rute navigasi dalam gedung.');
-        }
+                currentMultiFloorData = data;
+                currentMultiFloorData._options = options;
+                currentMultiFloorData._options.preference = data.preference || preference;
+                currentMultiFloorStageIndex = 0;
 
-        currentMultiFloorData = data;
-        currentMultiFloorData._options = options;
-        currentMultiFloorStageIndex = 0;
+                renderMultiFloorNavigationUI();
 
-        renderMultiFloorNavigationUI();
-
-    } catch (err) {
-        console.error('Multi floor path error:', err);
-        if (navigationContent) {
-            navigationContent.innerHTML = `
+            } catch (err) {
+                console.error('Multi floor path error:', err);
+                if (navigationContent) {
+                    navigationContent.innerHTML = `
                 <div class="navigation-panel">
                     <div class="status-box status-warning">
                         <strong>⚠️ Jalur Dalam Gedung Belum Tersedia</strong><br><br>
                         ${escapeHtml(err.message || 'Data navigasi pada denah lantai gedung ini belum lengkap.')}
                     </div>
                     <div class="navigation-actions" style="margin-top:20px;">
-                        ${
-                            options.fromOutdoor
-                                ? `
+                        ${options.fromOutdoor
+                            ? `
                                     <button type="button" class="btn btn-secondary" onclick="showDifferentBuildingNavigation()">
                                         ← Kembali ke Denah Kampus
                                     </button>
                                 `
-                                : `
+                            : `
                                     <button type="button" class="btn btn-light" onclick="returnFromNavigation()">
                                         ← Kembali
                                     </button>
@@ -10050,25 +10374,32 @@ async function startIndoorMultiFloorNavigation(options = {})
                     </div>
                 </div>
             `;
+                }
+            }
         }
-    }
-}
 
 
-/* =========================================================
-   RENDER MULTI-FLOOR NAVIGATION UI (STEPPER & STAGE)
-   ========================================================= */
+        function switchMultiFloorTransitPreference(newPreference) {
+            if (!currentMultiFloorData || !currentMultiFloorData._options) return;
+            const nextOpts = Object.assign({}, currentMultiFloorData._options, {
+                preference: newPreference
+            });
+            startIndoorMultiFloorNavigation(nextOpts);
+        }
 
-function renderMultiFloorNavigationUI()
-{
-    const navContent = document.getElementById('navigation-content');
-    if (!navContent || !currentMultiFloorData) return;
+        /* =========================================================
+           RENDER MULTI-FLOOR NAVIGATION UI (STEPPER & STAGE)
+           ========================================================= */
 
-    const data = currentMultiFloorData;
-    const stages = Array.isArray(data.stages) ? data.stages : [];
+        function renderMultiFloorNavigationUI() {
+            const navContent = document.getElementById('navigation-content');
+            if (!navContent || !currentMultiFloorData) return;
 
-    if (stages.length === 0) {
-        navContent.innerHTML = `
+            const data = currentMultiFloorData;
+            const stages = Array.isArray(data.stages) ? data.stages : [];
+
+            if (stages.length === 0) {
+                navContent.innerHTML = `
             <div class="navigation-panel">
                 <div class="status-box status-warning">
                     Tidak ada denah lantai yang tersedia untuk navigasi gedung ini.
@@ -10078,34 +10409,46 @@ function renderMultiFloorNavigationUI()
                 </div>
             </div>
         `;
-        return;
-    }
+                return;
+            }
 
-    const currentStage = stages[currentMultiFloorStageIndex] || stages[0];
-    const isFirstStage = currentMultiFloorStageIndex === 0;
-    const isLastStage = currentMultiFloorStageIndex === stages.length - 1;
-    const options = data._options || {};
+            const currentStage = stages[currentMultiFloorStageIndex] || stages[0];
+            const isFirstStage = currentMultiFloorStageIndex === 0;
+            const isLastStage = currentMultiFloorStageIndex === stages.length - 1;
+            const options = data._options || {};
 
-    let stepperHtml = '';
-    stages.forEach((stage, idx) => {
-        const isActive = idx === currentMultiFloorStageIndex;
-        const isCompleted = idx < currentMultiFloorStageIndex;
-        let subtitleText = '';
-        if (stage.same_stair_skip) {
-            subtitleText = '🪜 Tangga Menerus';
-        } else if (stage.stage_type === 'start_floor') {
-            subtitleText = '📍 Titik Awal ➔ Tangga';
-        } else if (stage.stage_type === 'transfer_floor_walk') {
-            subtitleText = '🚶 Berpindah Tangga';
-        } else if (stage.stage_type === 'target_floor') {
-            subtitleText = '🎯 Tangga ➔ Tujuan';
-        } else if (stage.stage_type === 'same_floor') {
-            subtitleText = '🎯 Rute 1 Lantai';
-        } else {
-            subtitleText = 'Lantai ' + stage.floor_number;
-        }
+            const isMultiFloor = stages.length > 1;
+            const usedTransit = data.used_transit_type || (data._options && data._options.preference) || 'lift';
+            const isMixed = usedTransit === 'mixed';
+            const isUsingLift = usedTransit === 'lift';
+            const isUsingStair = usedTransit === 'stair';
+            const transitIcon = isMixed ? '🛗🪜' : (isUsingLift ? '🛗' : '🪜');
+            const transitName = isMixed ? 'Lift & Tangga' : (isUsingLift ? 'Lift' : 'Tangga');
 
-        stepperHtml += `
+            let stepperHtml = '';
+            stages.forEach((stage, idx) => {
+                const isActive = idx === currentMultiFloorStageIndex;
+                const isCompleted = idx < currentMultiFloorStageIndex;
+                const stageIsLift = stage.connector_type === 'lift' || (stage.title && stage.title.toLowerCase().includes('lift'));
+                const stageIcon = stageIsLift ? '🛗' : '🪜';
+                const stageName = stageIsLift ? 'Lift' : 'Tangga';
+
+                let subtitleText = '';
+                if (stage.same_stair_skip) {
+                    subtitleText = `${stageIcon} ${stageName} Menerus`;
+                } else if (stage.stage_type === 'start_floor') {
+                    subtitleText = `📍 Awal ➔ ${stageName}`;
+                } else if (stage.stage_type === 'transfer_floor_walk') {
+                    subtitleText = `🚶 Pindah ${stageName}`;
+                } else if (stage.stage_type === 'target_floor') {
+                    subtitleText = `🎯 ${stageName} ➔ Tujuan`;
+                } else if (stage.stage_type === 'same_floor') {
+                    subtitleText = '🎯 Rute 1 Lantai';
+                } else {
+                    subtitleText = 'Lantai ' + stage.floor_number;
+                }
+
+                stepperHtml += `
             <div class="floor-step-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}" onclick="goToMultiFloorStage(${idx})" title="Buka Tahap ${idx + 1}">
                 <div class="step-circle">${isCompleted ? '✓' : (idx + 1)}</div>
                 <div class="step-info">
@@ -10115,9 +10458,48 @@ function renderMultiFloorNavigationUI()
             </div>
             ${idx < stages.length - 1 ? '<div class="step-connector"></div>' : ''}
         `;
-    });
+            });
 
-    navContent.innerHTML = `
+            const currentStageIsLift = currentStage.connector_type === 'lift' || (currentStage.title && currentStage.title.toLowerCase().includes('lift'));
+            const currentStageIcon = currentStageIsLift ? '🛗' : '🪜';
+            const currentStageName = currentStageIsLift ? 'Lift' : 'Tangga';
+
+            /* badge pill class */
+            const transitPillClass = isMixed ? 'mixed-pill' : (isUsingLift ? 'lift-pill' : 'stair-pill');
+
+            /* transit-switch-card class & content */
+            const transitCardClass = isMixed ? 'using-mixed' : (isUsingLift ? 'using-lift' : 'using-stair');
+            let transitSwitchDesc = '';
+            let transitSwitchBtn = '';
+            if (isMixed) {
+                transitSwitchDesc = 'Rute menggunakan Lift dari lantai bawah, lalu beralih ke Tangga karena ada lantai yang tidak memiliki lift. Untuk rute tangga penuh, klik tombol di bawah.';
+                transitSwitchBtn = `
+                    <button type="button" class="btn-transit-toggle btn-use-stair" onclick="switchMultiFloorTransitPreference('stair')" title="Gunakan tangga dari lantai pertama">
+                        <span>🪜</span>
+                        <span>Gunakan Tangga Penuh</span>
+                    </button>
+                `;
+            } else if (isUsingLift) {
+                transitSwitchDesc = 'Secara default rute diarahkan menggunakan lift. Jika lift rusak, antre, atau tidak dapat digunakan, Anda dapat beralih ke tangga.';
+                transitSwitchBtn = `
+                    <button type="button" class="btn-transit-toggle btn-use-stair" onclick="switchMultiFloorTransitPreference('stair')" title="Jika lift tidak bisa digunakan, klik untuk menggunakan tangga">
+                        <span>🪜</span>
+                        <span>Gunakan Tangga</span>
+                    </button>
+                `;
+            } else {
+                transitSwitchDesc = 'Rute saat ini menggunakan tangga. Anda dapat beralih kembali ke jalur lift kapan saja.';
+                transitSwitchBtn = data.has_lift
+                    ? `
+                        <button type="button" class="btn-transit-toggle btn-use-lift" onclick="switchMultiFloorTransitPreference('lift')" title="Klik untuk beralih menggunakan lift">
+                            <span>🛗</span>
+                            <span>Gunakan Lift</span>
+                        </button>
+                    `
+                    : `<span class="badge-no-lift" title="Gedung ini tidak memiliki lift">Gedung Tanpa Lift</span>`;
+            }
+
+            navContent.innerHTML = `
         ${options.journeyHeaderHtml ? options.journeyHeaderHtml : ''}
         <div class="multi-floor-container">
 
@@ -10135,14 +10517,39 @@ function renderMultiFloorNavigationUI()
                 </div>
 
                 <div class="multi-stage-header-badges">
+                    ${isMultiFloor ? `
+                        <span class="stage-pill-badge ${transitPillClass}">
+                            ${transitIcon} Jalur ${transitName}
+                        </span>
+                    ` : ''}
                     <span class="stage-pill-badge">
-                        🪜 Tahap ${currentMultiFloorStageIndex + 1} dari ${stages.length}
+                        ${isMultiFloor ? (isMixed ? '🛗🪜' : transitIcon) : '📍'} Tahap ${currentMultiFloorStageIndex + 1} dari ${stages.length}
                     </span>
                     <span class="stage-pill-badge gold">
                         📏 Jarak Rute: ${formatNavigationDistance(data.total_distance)}
                     </span>
                 </div>
             </div>
+
+            <!-- KARTU PENGALIH TRANSIT (LIFT / TANGGA) UNTUK NAVIGASI BEDA LANTAI -->
+            ${isMultiFloor ? `
+                <div class="transit-switch-card ${transitCardClass}">
+                    <div class="transit-switch-info">
+                        <span class="transit-switch-icon">${transitIcon}</span>
+                        <div class="transit-switch-text">
+                            <div class="transit-switch-title">
+                                Navigasi Antar Lantai: <strong>Jalur ${transitName}</strong>
+                            </div>
+                            <div class="transit-switch-desc">
+                                ${transitSwitchDesc}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="transit-switch-action">
+                        ${transitSwitchBtn}
+                    </div>
+                </div>
+            ` : ''}
 
             <!-- STEPPER BAR HORIZONTAL (KLIK UNTUK PINDAH TAHAP) -->
             <div class="floor-stepper-wrap">
@@ -10155,7 +10562,7 @@ function renderMultiFloorNavigationUI()
             <div class="stage-instruction-card">
                 <div class="instruction-badge-row">
                     <span class="instruction-tag ${currentStage.same_stair_skip ? 'stair-direct' : ''}">
-                        ${currentStage.same_stair_skip ? '🪜 Tangga Menerus (Posisi Sama)' : '🗺️ Denah Lantai ' + currentStage.floor_number}
+                        ${currentStage.same_stair_skip ? `${currentStageIcon} ${currentStageName} Menerus (Posisi Sama)` : '🗺️ Denah Lantai ' + currentStage.floor_number}
                     </span>
                     <span style="font-size:12px; font-weight:700; color:#64748b;">
                         Jarak tahap ini: ${formatNavigationDistance(currentStage.distance)}
@@ -10166,19 +10573,18 @@ function renderMultiFloorNavigationUI()
                     ${escapeHtml(currentStage.instruction)}
                 </div>
 
-                ${
-                    currentStage.same_stair_skip
-                        ? `
+                ${currentStage.same_stair_skip
+                    ? `
                             <div class="instruction-callout-direct">
                                 <span style="font-size:24px;">💡</span>
                                 <div>
-                                    <strong>Tangga Terhubung Langsung:</strong>
-                                    Posisi tangga dari lantai sebelumnya ke lantai berikutnya berada pada titik yang sama persis.
-                                    Anda tidak perlu berjalan menyusuri lorong pada denah lantai ini, cukup lanjutkan naik/turun langsung menggunakan tangga tersebut!
+                                    <strong>${currentStageName} Terhubung Langsung:</strong>
+                                    Posisi ${currentStageName.toLowerCase()} dari lantai sebelumnya ke lantai berikutnya berada pada titik yang sama persis.
+                                    Anda tidak perlu berjalan menyusuri lorong pada denah lantai ini, cukup lanjutkan naik/turun langsung menggunakan ${currentStageName.toLowerCase()} tersebut!
                                 </div>
                             </div>
                         `
-                        : ''
+                    : ''
                 }
             </div>
 
@@ -10187,7 +10593,7 @@ function renderMultiFloorNavigationUI()
                 <div class="map-toolbar">
                     <div style="font-weight:800; color:#064e3b; display:flex; align-items:center; gap:8px;">
                         <span>🗺️ Denah ${escapeHtml(currentStage.floor_name || ('Lantai ' + currentStage.floor_number))}</span>
-                        ${currentStage.same_stair_skip ? '<span style="font-size:11px; padding:2px 8px; border-radius:999px; background:#fef3c7; color:#92400e;">Tangga Menerus</span>' : ''}
+                        ${currentStage.same_stair_skip ? `<span style="font-size:11px; padding:2px 8px; border-radius:999px; background:#fef3c7; color:#92400e;">${currentStageName} Menerus</span>` : ''}
                     </div>
 
                     <button type="button" class="btn btn-light" onclick="if(window.indoorMultiFloorPanZoom){window.indoorMultiFloorPanZoom.reset();}">
@@ -10217,129 +10623,134 @@ function renderMultiFloorNavigationUI()
 
             <!-- ACTION BUTTONS BAWAH -->
             <div class="navigation-actions" style="margin-top: 8px; flex-wrap: wrap; gap: 10px;">
-                ${
-                    !isFirstStage
-                        ? `
+                ${!isFirstStage
+                    ? `
                             <button type="button" class="btn btn-secondary" onclick="goToMultiFloorStage(${currentMultiFloorStageIndex - 1})">
                                 ← Lantai Sebelumnya
                             </button>
                         `
-                        : ''
+                    : ''
                 }
 
-                ${
-                    !isLastStage
-                        ? `
+                ${!isLastStage
+                    ? `
                             <button type="button" class="btn btn-primary" onclick="goToMultiFloorStage(${currentMultiFloorStageIndex + 1})" style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%);">
                                 Lanjut Lantai Berikutnya →
                             </button>
-                            ${
-                                options.mode === 'to_exit' && typeof currentMultiFloorData._options?.onExitDone === 'function'
-                                    ? `
+                            ${options.mode === 'to_exit' && typeof currentMultiFloorData._options?.onExitDone === 'function'
+                        ? `
                                         <button type="button" class="btn btn-secondary" onclick="currentMultiFloorData._options.onExitDone()">
                                             🚶 Lewati Langsung ke Rute Outdoor →
                                         </button>
                                     `
-                                    : ''
-                            }
+                        : ''
+                    }
                         `
-                        : (
-                            options.mode === 'to_exit'
-                                ? `
+                    : (
+                        options.mode === 'to_exit'
+                            ? `
                                     <button type="button" class="btn btn-primary" onclick="if(typeof currentMultiFloorData._options?.onExitDone === 'function'){ currentMultiFloorData._options.onExitDone(); } else { returnFromNavigation(); }" style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;">
                                         🚶 Sudah di Luar Gedung? Lanjut Navigasi Kampus →
                                     </button>
                                 `
-                                : `
+                            : `
                                     <button type="button" class="btn btn-primary" onclick="openTargetFromNavigation()" style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;">
                                         🎯 Buka Detail Ruangan Tujuan
                                     </button>
                                 `
-                        )
+                    )
                 }
 
-                ${
-                    currentStage.panorama
+                ${isMultiFloor
+                    ? (isUsingLift
                         ? `
-                            <button type="button" class="btn btn-secondary" onclick="openPanoramaModal('${escapeAttribute(currentStage.panorama)}', '${escapeAttribute(currentStage.floor_name || 'Lantai')}')">
-                                👁 Panorama 360°
+                            <button type="button" class="btn btn-secondary" onclick="switchMultiFloorTransitPreference('stair')" style="display:inline-flex; align-items:center; gap:6px; border-color:#f59e0b; color:#b45309; background:#fffbeb;" title="Jika lift bermasalah atau antre, klik untuk beralih ke tangga">
+                                <span>🪜</span> Gunakan Tangga
                             </button>
                         `
-                        : ''
+                        : (data.has_lift
+                            ? `
+                                <button type="button" class="btn btn-secondary" onclick="switchMultiFloorTransitPreference('lift')" style="display:inline-flex; align-items:center; gap:6px; border-color:#059669; color:#065f46; background:#ecfdf5;" title="Klik untuk beralih menggunakan lift">
+                                    <span>🛗</span> Gunakan Lift
+                                </button>
+                            `
+                            : ''
+                        )
+                    )
+                    : ''
                 }
 
-                ${
-                    typeof options.onBackToOutdoor === 'function'
-                        ? `
+
+
+                ${typeof options.onBackToOutdoor === 'function'
+                    ? `
                             <button type="button" class="btn btn-secondary" onclick="if(typeof currentMultiFloorData._options?.onBackToOutdoor === 'function'){ currentMultiFloorData._options.onBackToOutdoor(); }">
                                 ← Denah Kampus (Outdoor)
                             </button>
                         `
-                        : (options.fromOutdoor
-                            ? `
+                    : (options.fromOutdoor
+                        ? `
                                 <button type="button" class="btn btn-secondary" onclick="showDifferentBuildingNavigation()">
                                     ← Denah Kampus (Outdoor)
                                 </button>
                             `
-                            : `
+                        : `
                                 <button type="button" class="btn btn-light" onclick="returnFromNavigation()">
                                     ← Selesai
                                 </button>
                             `
-                        )
+                    )
                 }
             </div>
 
         </div>
     `;
 
-    setTimeout(function () {
-        renderIndoorFloorMapDOM('indoor-multifloor-map', currentStage);
-    }, 50);
-}
+            setTimeout(function () {
+                renderIndoorFloorMapDOM('indoor-multifloor-map', currentStage);
+            }, 50);
+        }
 
 
-function goToMultiFloorStage(stageIndex)
-{
-    if (!currentMultiFloorData || !Array.isArray(currentMultiFloorData.stages)) return;
-    if (stageIndex < 0 || stageIndex >= currentMultiFloorData.stages.length) return;
-    currentMultiFloorStageIndex = stageIndex;
-    renderMultiFloorNavigationUI();
-}
+        function goToMultiFloorStage(stageIndex) {
+            if (!currentMultiFloorData || !Array.isArray(currentMultiFloorData.stages)) return;
+            if (stageIndex < 0 || stageIndex >= currentMultiFloorData.stages.length) return;
+            currentMultiFloorStageIndex = stageIndex;
+            renderMultiFloorNavigationUI();
+        }
 
 
-/* =========================================================
-   RENDER INDOOR FLOOR MAP DOM (RUANGAN, POINT, & SVG ROUTE)
-   ========================================================= */
+        /* =========================================================
+           RENDER INDOOR FLOOR MAP DOM (RUANGAN, POINT, & SVG ROUTE)
+           ========================================================= */
 
-function renderIndoorFloorMapDOM(containerId, stage)
-{
-    const mapElement = document.getElementById(containerId);
-    if (!mapElement || !stage) return;
+        function renderIndoorFloorMapDOM(containerId, stage) {
+            const mapElement = document.getElementById(containerId);
+            if (!mapElement || !stage) return;
 
-    const rooms = Array.isArray(stage.rooms) ? stage.rooms : [];
-    const path = Array.isArray(stage.path) ? stage.path : [];
-    const startPoint = stage.start_point || null;
-    const targetPoint = stage.target_point || null;
+            const rooms = Array.isArray(stage.rooms) ? stage.rooms : [];
+            const path = Array.isArray(stage.path) ? stage.path : [];
+            const startPoint = stage.start_point || null;
+            const targetPoint = stage.target_point || null;
 
-    let html = '';
+            let html = '';
 
-    // Render Garis Batas Denah Lantai (Floor Boundary Outline)
-    const floorBoundaryData = stage ? stage.boundary : null;
-    html += getFloorBoundarySvgHtml(floorBoundaryData, rooms);
+            // Render Garis Batas Denah Lantai (Floor Boundary Outline)
+            const floorBoundaryData = stage ? stage.boundary : null;
+            html += getFloorBoundarySvgHtml(floorBoundaryData, rooms);
 
-    // Render Ruangan
-    rooms.forEach(function (room) {
-        const x = Number(room.position_x || 0);
-        const y = Number(room.position_y || 0);
-        const width = Number(room.width || 100);
-        const height = Number(room.height || 70);
-        const roomId = Number(room.id);
+            // Render Ruangan
+            rooms.forEach(function (room) {
+                const x = Number(room.position_x || 0);
+                const y = Number(room.position_y || 0);
+                const width = Number(room.width || 100);
+                const height = Number(room.height || 70);
+                const roomId = Number(room.id);
 
-        const isStartRoom = startPoint && (Number(startPoint.room_id) === roomId);
-        const isTargetRoom = targetPoint && (Number(targetPoint.room_id) === roomId);
+                const isStartRoom = startPoint && (Number(startPoint.room_id) === roomId);
+                const isTargetRoom = targetPoint && (Number(targetPoint.room_id) === roomId);
 
-        html += `
+                html += `
             <div
                 class="public-room ${isTargetRoom ? 'target' : ''}"
                 style="
@@ -10357,178 +10768,176 @@ function renderIndoorFloorMapDOM(containerId, stage)
                 ${isTargetRoom ? '<div style="margin-top:2px; font-size:9px; color:#ffffff; font-weight:900;">🎯 TUJUAN</div>' : ''}
             </div>
         `;
-    });
+            });
 
-    // Render Titik Denah Lantai Sebagai Kotak Arsitektural (Pintu Masuk Gedung, Tangga/Lift, Pintu Ruangan)
-    const pathPointIds = new Set(path.map(function(p) { return Number(p.id); }));
+            // Render Titik Denah Lantai Sebagai Kotak Arsitektural (Pintu Masuk Gedung, Tangga/Lift, Pintu Ruangan)
+            const pathPointIds = new Set(path.map(function (p) { return Number(p.id); }));
 
-    let pointsToRender = [];
-    if (Array.isArray(stage.all_points) && stage.all_points.length > 0) {
-        pointsToRender = stage.all_points;
-    } else {
-        const floorObj = currentBuilding ? findFloorById(currentBuilding, stage.floor_id) : null;
-        if (floorObj) {
-            pointsToRender = getFloorNavigationPoints(floorObj);
-        }
-        if (pointsToRender.length === 0) {
-            const ptMap = new Map();
-            path.forEach(function(p) { ptMap.set(Number(p.id), p); });
-            if (startPoint && startPoint.id) ptMap.set(Number(startPoint.id), startPoint);
-            if (targetPoint && targetPoint.id) ptMap.set(Number(targetPoint.id), targetPoint);
-            pointsToRender = Array.from(ptMap.values());
-        }
-    }
-
-    // Render Jalur Lorong Penghubung Latar Belakang (Floor Navigation Paths)
-    const currentFloorObj = currentBuilding ? findFloorById(currentBuilding, stage.floor_id) : null;
-    let allFloorPaths = (Array.isArray(stage.paths) && stage.paths.length > 0)
-        ? stage.paths
-        : (currentFloorObj ? getFloorNavigationPaths(currentFloorObj) : []);
-
-    // Fallback: Jika allFloorPaths kosong, telusuri campusData untuk mendapatkan data lorong lantai ini
-    if (allFloorPaths.length === 0 && Array.isArray(campusData)) {
-        for (const loc of campusData) {
-            for (const b of (loc.buildings || [])) {
-                const f = (b.floors || []).find(fl => Number(fl.id) === Number(stage.floor_id));
-                if (f) {
-                    allFloorPaths = getFloorNavigationPaths(f);
-                    if (pointsToRender.length === 0) {
-                        pointsToRender = getFloorNavigationPoints(f);
-                    }
-                    break;
+            let pointsToRender = [];
+            if (Array.isArray(stage.all_points) && stage.all_points.length > 0) {
+                pointsToRender = stage.all_points;
+            } else {
+                const floorObj = currentBuilding ? findFloorById(currentBuilding, stage.floor_id) : null;
+                if (floorObj) {
+                    pointsToRender = getFloorNavigationPoints(floorObj);
+                }
+                if (pointsToRender.length === 0) {
+                    const ptMap = new Map();
+                    path.forEach(function (p) { ptMap.set(Number(p.id), p); });
+                    if (startPoint && startPoint.id) ptMap.set(Number(startPoint.id), startPoint);
+                    if (targetPoint && targetPoint.id) ptMap.set(Number(targetPoint.id), targetPoint);
+                    pointsToRender = Array.from(ptMap.values());
                 }
             }
-            if (allFloorPaths.length > 0) break;
-        }
-    }
 
-    html += getFloorPathsSvgHtml(allFloorPaths, pointsToRender);
+            // Render Jalur Lorong Penghubung Latar Belakang (Floor Navigation Paths)
+            const currentFloorObj = currentBuilding ? findFloorById(currentBuilding, stage.floor_id) : null;
+            let allFloorPaths = (Array.isArray(stage.paths) && stage.paths.length > 0)
+                ? stage.paths
+                : (currentFloorObj ? getFloorNavigationPaths(currentFloorObj) : []);
 
-    pointsToRender.forEach(function (pt) {
-        const isOnRoute = pathPointIds.has(Number(pt.id));
-        html += renderFloorPointBoxHtml(pt, isOnRoute);
-    });
+            // Fallback: Jika allFloorPaths kosong, telusuri campusData untuk mendapatkan data lorong lantai ini
+            if (allFloorPaths.length === 0 && Array.isArray(campusData)) {
+                for (const loc of campusData) {
+                    for (const b of (loc.buildings || [])) {
+                        const f = (b.floors || []).find(fl => Number(fl.id) === Number(stage.floor_id));
+                        if (f) {
+                            allFloorPaths = getFloorNavigationPaths(f);
+                            if (pointsToRender.length === 0) {
+                                pointsToRender = getFloorNavigationPoints(f);
+                            }
+                            break;
+                        }
+                    }
+                    if (allFloorPaths.length > 0) break;
+                }
+            }
 
-    // Render Pulsing Dots for Start & Target
-    if (startPoint) {
-        const sx = Number(startPoint.position_x || 0);
-        const sy = Number(startPoint.position_y || 0);
-        html += `
+            html += getFloorPathsSvgHtml(allFloorPaths, pointsToRender);
+
+            pointsToRender.forEach(function (pt) {
+                const isOnRoute = pathPointIds.has(Number(pt.id));
+                html += renderFloorPointBoxHtml(pt, isOnRoute);
+            });
+
+            // Render Pulsing Dots for Start & Target
+            if (startPoint) {
+                const sx = Number(startPoint.position_x || 0);
+                const sy = Number(startPoint.position_y || 0);
+                html += `
             <div class="indoor-pulse-dot start" style="left:${(sx / 1000) * 100}%; top:${(sy / 600) * 100}%;" title="Mulai: ${escapeAttribute(startPoint.name || '')}">
                 📍
             </div>
         `;
-    }
+            }
 
-    if (targetPoint) {
-        const tx = Number(targetPoint.position_x || 0);
-        const ty = Number(targetPoint.position_y || 0);
-        html += `
+            if (targetPoint) {
+                const tx = Number(targetPoint.position_x || 0);
+                const ty = Number(targetPoint.position_y || 0);
+                html += `
             <div class="indoor-pulse-dot target" style="left:${(tx / 1000) * 100}%; top:${(ty / 600) * 100}%;" title="Tujuan: ${escapeAttribute(targetPoint.name || '')}">
                 🎯
             </div>
         `;
-    }
+            }
 
-    mapElement.innerHTML = html;
+            mapElement.innerHTML = html;
 
-    // Render SVG Dijkstra Route (3-Layer: Glow Pulse Halo + Solid Core + Flowing Animated Line)
-    if (path.length > 1) {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 1000 600');
-        svg.setAttribute('preserveAspectRatio', 'none');
-        svg.setAttribute('class', 'indoor-route-overlay');
+            // Render SVG Dijkstra Route (3-Layer: Glow Pulse Halo + Solid Core + Flowing Animated Line)
+            if (path.length > 1) {
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('viewBox', '0 0 1000 600');
+                svg.setAttribute('preserveAspectRatio', 'none');
+                svg.setAttribute('class', 'indoor-route-overlay');
 
-        const pointsStr = path.map(p => `${Number(p.position_x)},${Number(p.position_y)}`).join(' ');
+                const pointsStr = path.map(p => `${Number(p.position_x)},${Number(p.position_y)}`).join(' ');
 
-        // 1. Layer Pendaran (Glow Pulse) Luar - Menyorot rute secara mencolok
-        const polylineGlow = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-        polylineGlow.setAttribute('points', pointsStr);
-        polylineGlow.setAttribute('class', 'indoor-route-glow');
-        polylineGlow.setAttribute('fill', 'none');
-        svg.appendChild(polylineGlow);
+                // 1. Layer Pendaran (Glow Pulse) Luar - Menyorot rute secara mencolok
+                const polylineGlow = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+                polylineGlow.setAttribute('points', pointsStr);
+                polylineGlow.setAttribute('class', 'indoor-route-glow');
+                polylineGlow.setAttribute('fill', 'none');
+                svg.appendChild(polylineGlow);
 
-        // 2. Layer Garis Inti Solid (Biru Royal Tegas)
-        const polylineBase = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-        polylineBase.setAttribute('points', pointsStr);
-        polylineBase.setAttribute('class', 'indoor-route-base');
-        polylineBase.setAttribute('fill', 'none');
-        svg.appendChild(polylineBase);
+                // 2. Layer Garis Inti Solid (Biru Royal Tegas)
+                const polylineBase = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+                polylineBase.setAttribute('points', pointsStr);
+                polylineBase.setAttribute('class', 'indoor-route-base');
+                polylineBase.setAttribute('fill', 'none');
+                svg.appendChild(polylineBase);
 
-        // 3. Layer Aliran Animasi (Flowing Dashes) Menuju Ruangan Tujuan
-        const polylineDash = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-        polylineDash.setAttribute('points', pointsStr);
-        polylineDash.setAttribute('class', 'indoor-route-line');
-        polylineDash.setAttribute('fill', 'none');
-        svg.appendChild(polylineDash);
+                // 3. Layer Aliran Animasi (Flowing Dashes) Menuju Ruangan Tujuan
+                const polylineDash = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+                polylineDash.setAttribute('points', pointsStr);
+                polylineDash.setAttribute('class', 'indoor-route-line');
+                polylineDash.setAttribute('fill', 'none');
+                svg.appendChild(polylineDash);
 
-        mapElement.appendChild(svg);
-    }
+                mapElement.appendChild(svg);
+            }
 
-    // Attach Pan & Zoom
-    if (window.indoorMultiFloorPanZoom && typeof window.indoorMultiFloorPanZoom.destroy === 'function') {
-        window.indoorMultiFloorPanZoom.destroy();
-    }
+            // Attach Pan & Zoom
+            if (window.indoorMultiFloorPanZoom && typeof window.indoorMultiFloorPanZoom.destroy === 'function') {
+                window.indoorMultiFloorPanZoom.destroy();
+            }
 
-    window.indoorMultiFloorPanZoom = createPanZoom(
-        'indoor-multifloor-wrapper',
-        'indoor-multifloor-map',
-        'indoor-multifloor-zoom-level',
-        'indoor-multifloor-gesture-hint'
-    );
-}
-
-
-/* =========================================================
-   CROSS-CAMPUS MULTI-STAGE NAVIGATION (KAMPUS 1 ➔ KAMPUS 2)
-   ========================================================= */
-
-function startCrossCampusNavigation(target, currentCampus, startLoc)
-{
-    console.log('=== MEMULAI NAVIGASI ANTAR KAMPUS ===');
-    const startBuildingId = startLoc?.building_id ? Number(startLoc.building_id) : null;
-    const targetCampusId = Number(target.location?.id);
-    const targetBuildingId = Number(target.building?.id);
-    const targetRoomId = target.room?.id ? Number(target.room.id) : null;
-
-    currentCrossCampusState = {
-        step: startBuildingId ? 1 : 2,
-        target: target,
-        currentCampus: currentCampus,
-        startLoc: startLoc,
-        startBuildingId: startBuildingId,
-        startFloorId: startLoc?.floor_id ? Number(startLoc.floor_id) : null,
-        startRoomId: startLoc?.room_id ? Number(startLoc.room_id) : null,
-        targetCampusId: targetCampusId,
-        targetBuildingId: targetBuildingId,
-        targetRoomId: targetRoomId
-    };
-
-    renderCrossCampusStep(currentCrossCampusState.step);
-}
+            window.indoorMultiFloorPanZoom = createPanZoom(
+                'indoor-multifloor-wrapper',
+                'indoor-multifloor-map',
+                'indoor-multifloor-zoom-level',
+                'indoor-multifloor-gesture-hint'
+            );
+        }
 
 
-async function renderCrossCampusStep(stepNumber)
-{
-    if (!currentCrossCampusState) return;
-    currentCrossCampusState.step = stepNumber;
-    const s = currentCrossCampusState;
-    const navContent = document.getElementById('navigation-content');
-    if (!navContent) return;
+        /* =========================================================
+           CROSS-CAMPUS MULTI-STAGE NAVIGATION (KAMPUS 1 ➔ KAMPUS 2)
+           ========================================================= */
 
-    const targetCampus = findLocationById(s.targetCampusId) || s.target.location;
-    const originCampus = s.currentCampus;
+        function startCrossCampusNavigation(target, currentCampus, startLoc) {
+            console.log('=== MEMULAI NAVIGASI ANTAR KAMPUS ===');
+            const startBuildingId = startLoc?.building_id ? Number(startLoc.building_id) : null;
+            const targetCampusId = Number(target.location?.id);
+            const targetBuildingId = Number(target.building?.id);
+            const targetRoomId = target.room?.id ? Number(target.room.id) : null;
 
-    // STEPPER HEADER 5 TAHAP
-    const stepsConfig = [
-        { num: 1, label: '1. Keluar Gedung', icon: '🏢' },
-        { num: 2, label: '2. Gerbang Keluar', icon: '🚶' },
-        { num: 3, label: '3. Google Maps', icon: '🗺️' },
-        { num: 4, label: '4. Menuju Gedung Tujuan', icon: '📍' },
-        { num: 5, label: '5. Ruangan Tujuan', icon: '🪜' }
-    ];
+            currentCrossCampusState = {
+                step: startBuildingId ? 1 : 2,
+                target: target,
+                currentCampus: currentCampus,
+                startLoc: startLoc,
+                startBuildingId: startBuildingId,
+                startFloorId: startLoc?.floor_id ? Number(startLoc.floor_id) : null,
+                startRoomId: startLoc?.room_id ? Number(startLoc.room_id) : null,
+                targetCampusId: targetCampusId,
+                targetBuildingId: targetBuildingId,
+                targetRoomId: targetRoomId
+            };
 
-    let stepperBarHtml = `
+            renderCrossCampusStep(currentCrossCampusState.step);
+        }
+
+
+        async function renderCrossCampusStep(stepNumber) {
+            if (!currentCrossCampusState) return;
+            currentCrossCampusState.step = stepNumber;
+            const s = currentCrossCampusState;
+            const navContent = document.getElementById('navigation-content');
+            if (!navContent) return;
+
+            const targetCampus = findLocationById(s.targetCampusId) || s.target.location;
+            const originCampus = s.currentCampus;
+
+            // STEPPER HEADER 5 TAHAP
+            const stepsConfig = [
+                { num: 1, label: '1. Keluar Gedung', icon: '🏢' },
+                { num: 2, label: '2. Gerbang Keluar', icon: '🚶' },
+                { num: 3, label: '3. Google Maps', icon: '🗺️' },
+                { num: 4, label: '4. Menuju Gedung Tujuan', icon: '📍' },
+                { num: 5, label: '5. Ruangan Tujuan', icon: '🪜' }
+            ];
+
+            let stepperBarHtml = `
         <div class="cross-campus-journey-panel">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                 <div>
@@ -10546,28 +10955,28 @@ async function renderCrossCampusStep(stepNumber)
 
             <div class="journey-stepper-bar">
                 ${stepsConfig.map(cfg => {
-                    const isActive = cfg.num === stepNumber;
-                    const isDone = cfg.num < stepNumber;
-                    return `
+                const isActive = cfg.num === stepNumber;
+                const isDone = cfg.num < stepNumber;
+                return `
                         <div class="journey-step-cell ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''}">
                             <span class="journey-step-number">${cfg.icon} ${isDone ? '✓' : ''}</span>
                             <span>${escapeHtml(cfg.label)}</span>
                         </div>
                     `;
-                }).join('')}
+            }).join('')}
             </div>
 
             <div id="cross-campus-step-container"></div>
         </div>
     `;
 
-    navContent.innerHTML = stepperBarHtml;
-    const stepContainer = document.getElementById('cross-campus-step-container');
-    if (!stepContainer) return;
+            navContent.innerHTML = stepperBarHtml;
+            const stepContainer = document.getElementById('cross-campus-step-container');
+            if (!stepContainer) return;
 
-    /* TAHAP 1: KELUAR GEDUNG KAMPUS 1 (INDOOR MULTI-FLOOR EXIT) */
-    if (stepNumber === 1) {
-        stepContainer.innerHTML = `
+            /* TAHAP 1: KELUAR GEDUNG KAMPUS 1 (INDOOR MULTI-FLOOR EXIT) */
+            if (stepNumber === 1) {
+                stepContainer.innerHTML = `
             <div style="margin-top:10px;">
                 <div class="status-box status-info" style="margin-bottom:16px;">
                     <strong>Tahap 1: Keluar dari Gedung di ${escapeHtml(originCampus?.name || 'Kampus Asal')}</strong><br>
@@ -10577,21 +10986,21 @@ async function renderCrossCampusStep(stepNumber)
             </div>
         `;
 
-        startIndoorMultiFloorNavigation({
-            building_id: s.startBuildingId,
-            start_floor_id: s.startFloorId,
-            start_room_id: s.startRoomId,
-            mode: 'to_exit',
-            onExitDone: function () {
-                renderCrossCampusStep(2);
+                startIndoorMultiFloorNavigation({
+                    building_id: s.startBuildingId,
+                    start_floor_id: s.startFloorId,
+                    start_room_id: s.startRoomId,
+                    mode: 'to_exit',
+                    onExitDone: function () {
+                        renderCrossCampusStep(2);
+                    }
+                });
+                return;
             }
-        });
-        return;
-    }
 
-    /* TAHAP 2: OUTDOOR MENUJU PINTU KELUAR KAMPUS 1 */
-    if (stepNumber === 2) {
-        stepContainer.innerHTML = `
+            /* TAHAP 2: OUTDOOR MENUJU PINTU KELUAR KAMPUS 1 */
+            if (stepNumber === 2) {
+                stepContainer.innerHTML = `
             <div style="margin-top:10px;">
                 <div class="status-box status-info">
                     <strong>Tahap 2: Menuju Pintu Gerbang Keluar ${escapeHtml(originCampus?.name || 'Kampus Asal')}</strong><br>
@@ -10600,28 +11009,28 @@ async function renderCrossCampusStep(stepNumber)
             </div>
         `;
 
-        // Ambil jalur outdoor menuju campus_exit
-        const params = new URLSearchParams();
-        params.set('location_id', originCampus.id);
-        params.set('start_type', s.startLoc?.start_type || (s.startBuildingId ? 'building' : 'area'));
-        if (s.startBuildingId) params.set('start_building_id', s.startBuildingId);
-        if (s.startLoc?.campus_area_id) params.set('start_campus_area_id', s.startLoc.campus_area_id);
-        if (s.startLoc?.navigation_point_id) params.set('start_navigation_point_id', s.startLoc.navigation_point_id);
-        params.set('target_type', 'campus_exit');
+                // Ambil jalur outdoor menuju campus_exit
+                const params = new URLSearchParams();
+                params.set('location_id', originCampus.id);
+                params.set('start_type', s.startLoc?.start_type || (s.startBuildingId ? 'building' : 'area'));
+                if (s.startBuildingId) params.set('start_building_id', s.startBuildingId);
+                if (s.startLoc?.campus_area_id) params.set('start_campus_area_id', s.startLoc.campus_area_id);
+                if (s.startLoc?.navigation_point_id) params.set('start_navigation_point_id', s.startLoc.navigation_point_id);
+                params.set('target_type', 'campus_exit');
 
-        try {
-            const res = await fetch(INTERNAL_PATH_URL + '?' + params.toString(), {
-                headers: { 'Accept': 'application/json' }
-            });
-            const data = await res.json();
+                try {
+                    const res = await fetch(INTERNAL_PATH_URL + '?' + params.toString(), {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    const data = await res.json();
 
-            const path = (data.success && Array.isArray(data.path)) ? data.path : [];
-            const dist = data.total_distance || 0;
+                    const path = (data.success && Array.isArray(data.path)) ? data.path : [];
+                    const dist = data.total_distance || 0;
 
-            const destination = Number(targetCampus.latitude) + ',' + Number(targetCampus.longitude);
-            const googleMapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination);
+                    const destination = Number(targetCampus.latitude) + ',' + Number(targetCampus.longitude);
+                    const googleMapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination);
 
-            stepContainer.innerHTML = `
+                    stepContainer.innerHTML = `
                 <div style="margin-top:10px; display:flex; flex-direction:column; gap:16px;">
                     <div class="status-box" style="text-align:left;">
                         <strong>🚶 Jalur Menuju Gerbang Keluar ${escapeHtml(originCampus?.name || 'Kampus Asal')}</strong><br>
@@ -10655,39 +11064,38 @@ async function renderCrossCampusStep(stepNumber)
                             onclick="setTimeout(function(){ renderCrossCampusStep(3); }, 500);"
                             style="text-decoration:none; display:inline-flex; align-items:center; gap:8px; font-weight:800; background: linear-gradient(135deg, #047857 0%, #064e3b 100%);"
                         >
-                            🗺️ Sudah di Gerbang? Buka Google Maps ke ${escapeHtml(targetCampus?.name || 'Kampus 2')} →
+                            🗺️ Sudah di Gerbang? Buka Google Maps ke ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')} →
                         </a>
-                        ${
-                            s.startBuildingId
-                                ? `
+                        ${s.startBuildingId
+                            ? `
                                     <button type="button" class="btn btn-secondary" onclick="renderCrossCampusStep(1)">
                                         ← Kembali ke Denah Gedung
                                     </button>
                                 `
-                                : ''
+                            : ''
                         }
                     </div>
                 </div>
             `;
 
-            setTimeout(function () {
-                currentNavigationCampus = originCampus;
-                renderNavInstructionMap('cross-campus-outdoor-map', path, dist, data.segments);
-            }, 60);
+                    setTimeout(function () {
+                        currentNavigationCampus = originCampus;
+                        renderNavInstructionMap('cross-campus-outdoor-map', path, dist, data.segments);
+                    }, 60);
 
-        } catch (e) {
-            console.error('Cross campus outdoor step 2 error:', e);
-            renderCrossCampusStep(3);
-        }
-        return;
-    }
+                } catch (e) {
+                    console.error('Cross campus outdoor step 2 error:', e);
+                    renderCrossCampusStep(3);
+                }
+                return;
+            }
 
-    /* TAHAP 3: DALAM PERJALANAN VIA GOOGLE MAPS (TRANSIT) */
-    if (stepNumber === 3) {
-        const destination = Number(targetCampus.latitude) + ',' + Number(targetCampus.longitude);
-        const googleMapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination);
+            /* TAHAP 3: DALAM PERJALANAN VIA GOOGLE MAPS (TRANSIT) */
+            if (stepNumber === 3) {
+                const destination = Number(targetCampus.latitude) + ',' + Number(targetCampus.longitude);
+                const googleMapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination);
 
-        stepContainer.innerHTML = `
+                stepContainer.innerHTML = `
             <div style="margin-top:14px; text-align:center; padding: 25px 15px;">
                 <div style="font-size:48px; margin-bottom:12px; animation: bounce 1.2s infinite;">🚗</div>
                 <h3 style="margin:0 0 10px; color:#064e3b;">Perjalanan Menuju ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}</h3>
@@ -10721,15 +11129,15 @@ async function renderCrossCampusStep(stepNumber)
                 </div>
             </div>
         `;
-        return;
-    }
+                return;
+            }
 
-    /* TAHAP 4: TIBA DI KAMPUS 2 - OUTDOOR MENUJU GEDUNG TUJUAN */
-    if (stepNumber === 4) {
-        currentNavigationCampus = targetCampus;
-        currentLocation = targetCampus;
+            /* TAHAP 4: TIBA DI KAMPUS 2 - OUTDOOR MENUJU GEDUNG TUJUAN */
+            if (stepNumber === 4) {
+                currentNavigationCampus = targetCampus;
+                currentLocation = targetCampus;
 
-        stepContainer.innerHTML = `
+                stepContainer.innerHTML = `
             <div style="margin-top:10px;">
                 <div class="status-box status-info">
                     <strong>Tahap 4: Menuju Gedung Tujuan di ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}</strong><br>
@@ -10738,25 +11146,25 @@ async function renderCrossCampusStep(stepNumber)
             </div>
         `;
 
-        // Cari entrance point di Kampus 2
-        const campus2Points = Array.isArray(targetCampus.navigation_points) ? targetCampus.navigation_points : (Array.isArray(targetCampus.navigationPoints) ? targetCampus.navigationPoints : []);
-        let startPoint = campus2Points.find(p => p.type === 'campus_entrance') || campus2Points[0] || null;
+                // Cari entrance point di Kampus 2
+                const campus2Points = Array.isArray(targetCampus.navigation_points) ? targetCampus.navigation_points : (Array.isArray(targetCampus.navigationPoints) ? targetCampus.navigationPoints : []);
+                let startPoint = campus2Points.find(p => p.type === 'campus_entrance') || campus2Points[0] || null;
 
-        const params = new URLSearchParams();
-        params.set('location_id', targetCampus.id);
-        params.set('start_type', 'navigation_point');
-        if (startPoint) params.set('start_navigation_point_id', startPoint.id);
-        params.set('target_building_id', s.targetBuildingId);
+                const params = new URLSearchParams();
+                params.set('location_id', targetCampus.id);
+                params.set('start_type', 'navigation_point');
+                if (startPoint) params.set('start_navigation_point_id', startPoint.id);
+                params.set('target_building_id', s.targetBuildingId);
 
-        try {
-            const res = await fetch(INTERNAL_PATH_URL + '?' + params.toString(), {
-                headers: { 'Accept': 'application/json' }
-            });
-            const data = await res.json();
-            const path = (data.success && Array.isArray(data.path)) ? data.path : [];
-            const dist = data.total_distance || 0;
+                try {
+                    const res = await fetch(INTERNAL_PATH_URL + '?' + params.toString(), {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    const data = await res.json();
+                    const path = (data.success && Array.isArray(data.path)) ? data.path : [];
+                    const dist = data.total_distance || 0;
 
-            stepContainer.innerHTML = `
+                    stepContainer.innerHTML = `
                 <div style="margin-top:10px; display:flex; flex-direction:column; gap:16px;">
                     <div class="status-box" style="text-align:left;">
                         <strong>🎉 Selamat Datang di ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}!</strong><br>
@@ -10782,9 +11190,8 @@ async function renderCrossCampusStep(stepNumber)
                     </div>
 
                     <div class="navigation-actions" style="flex-wrap:wrap; gap:10px;">
-                        ${
-                            s.target.type === 'room' || s.targetRoomId
-                                ? `
+                        ${s.target.type === 'room' || s.targetRoomId
+                            ? `
                                     <button
                                         type="button"
                                         class="btn btn-primary"
@@ -10794,7 +11201,7 @@ async function renderCrossCampusStep(stepNumber)
                                         🏢 Sudah Sampai di Gedung? Lanjut Navigasi Ruangan (Indoor) →
                                     </button>
                                 `
-                                : `
+                            : `
                                     <button
                                         type="button"
                                         class="btn btn-primary"
@@ -10812,22 +11219,22 @@ async function renderCrossCampusStep(stepNumber)
                 </div>
             `;
 
-            setTimeout(function () {
-                renderNavInstructionMap('cross-campus-c2-map', path, dist, data.segments);
-            }, 60);
+                    setTimeout(function () {
+                        renderNavInstructionMap('cross-campus-c2-map', path, dist, data.segments);
+                    }, 60);
 
-        } catch (err) {
-            console.error('Cross campus step 4 error:', err);
-            if (s.target.type === 'room' || s.targetRoomId) {
-                renderCrossCampusStep(5);
+                } catch (err) {
+                    console.error('Cross campus step 4 error:', err);
+                    if (s.target.type === 'room' || s.targetRoomId) {
+                        renderCrossCampusStep(5);
+                    }
+                }
+                return;
             }
-        }
-        return;
-    }
 
-    /* TAHAP 5: INDOOR MULTI-LANTAI DI KAMPUS 2 MENUJU RUANGAN */
-    if (stepNumber === 5) {
-        stepContainer.innerHTML = `
+            /* TAHAP 5: INDOOR MULTI-LANTAI DI KAMPUS 2 MENUJU RUANGAN */
+            if (stepNumber === 5) {
+                stepContainer.innerHTML = `
             <div style="margin-top:10px;">
                 <div class="status-box status-info" style="margin-bottom:16px;">
                     <strong>Tahap 5: Navigasi Ruangan di ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}</strong><br>
@@ -10837,49 +11244,53 @@ async function renderCrossCampusStep(stepNumber)
             </div>
         `;
 
-        startIndoorMultiFloorNavigation({
-            building_id: s.targetBuildingId,
-            target_floor_id: s.target.floor?.id || null,
-            target_room_id: s.targetRoomId,
-            mode: 'to_room',
-            fromOutdoor: false
-        });
-        return;
-    }
-}
+                startIndoorMultiFloorNavigation({
+                    building_id: s.targetBuildingId,
+                    target_floor_id: s.target.floor?.id || null,
+                    target_room_id: s.targetRoomId,
+                    mode: 'to_room',
+                    fromOutdoor: false
+                });
+                return;
+            }
+        }
 
 
-/* Wrapper kompatibilitas showDifferentCampus */
-function showDifferentCampus(target, currentCampus)
-{
-    startCrossCampusNavigation(target, currentCampus, selectedStartLocation);
-}
+        /* Wrapper kompatibilitas showDifferentCampus */
+        function showDifferentCampus(target, currentCampus) {
+            if (selectedStartLocation) {
+                startCrossCampusNavigation(target, currentCampus, selectedStartLocation);
+            } else {
+                const targetLocationId = Number(target.location?.id);
+                const targetCampus = findLocationById(targetLocationId);
+                showInsideTargetCampus(currentCampus, target, true, currentCampus, targetCampus);
+            }
+        }
 
 
-/* =========================================================
-   LUAR SEMUA KAMPUS
-   ========================================================= */
+        /* =========================================================
+           LUAR SEMUA KAMPUS
+           ========================================================= */
 
-function showOutsideCampus(
-    target,
-    targetCampus
-)
-{
-    const destination =
-        Number(targetCampus.latitude) +
-        ',' +
-        Number(targetCampus.longitude);
-
-
-    const googleMapsUrl =
-        'https://www.google.com/maps/dir/?api=1' +
-        '&destination=' +
-        encodeURIComponent(destination);
+        function showOutsideCampus(
+            target,
+            targetCampus
+        ) {
+            const destination =
+                Number(targetCampus.latitude) +
+                ',' +
+                Number(targetCampus.longitude);
 
 
-    document.getElementById(
-        'navigation-content'
-    ).innerHTML = `
+            const googleMapsUrl =
+                'https://www.google.com/maps/dir/?api=1' +
+                '&destination=' +
+                encodeURIComponent(destination);
+
+
+            document.getElementById(
+                'navigation-content'
+            ).innerHTML = `
 
         <div class="navigation-panel">
 
@@ -10891,8 +11302,8 @@ function showOutsideCampus(
                 Tujuan berada di:
                 <strong>
                     ${escapeHtml(
-                        targetCampus.name
-                    )}
+                targetCampus.name
+            )}
                 </strong>
             </p>
 
@@ -10914,8 +11325,8 @@ function showOutsideCampus(
 
                 <a
                     href="${escapeAttribute(
-                        googleMapsUrl
-                    )}"
+                googleMapsUrl
+            )}"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="btn btn-primary"
@@ -10942,290 +11353,312 @@ function showOutsideCampus(
         </div>
 
     `;
-}
+        }
 
 
-/* =========================================================
-   VERIFIKASI SUDAH SAMPAI
-   ========================================================= */
+        /* =========================================================
+           VERIFIKASI SUDAH SAMPAI
+           ========================================================= */
 
-function verifyArrivalAtTargetCampus()
-{
-    let target =
-        selectedTarget;
-
-
-    if (!target) {
-
-        const saved =
-            localStorage.getItem(
-                'sibermap_target'
-            );
+        function verifyArrivalAtTargetCampus() {
+            let target =
+                selectedTarget;
 
 
-        if (saved) {
+            if (!target) {
 
-            try {
+                const saved =
+                    localStorage.getItem(
+                        'sibermap_target'
+                    );
 
-                target =
-                    JSON.parse(saved);
 
-            } catch (error) {
+                if (saved) {
 
-                console.error(error);
+                    try {
+
+                        target =
+                            JSON.parse(saved);
+
+                    } catch (error) {
+
+                        console.error(error);
+                    }
+                }
+            }
+
+
+            if (!target) {
+
+                alert(
+                    'Data tujuan tidak ditemukan.'
+                );
+
+                return;
+            }
+
+            const targetLocationId = Number(target.location?.id);
+            const targetCampus = findLocationById(targetLocationId);
+
+            if (targetCampus) {
+
+                showInsideTargetCampus(
+                    targetCampus,
+                    target
+                );
+
+            } else {
+
+                alert('Lokasi kampus tujuan tidak ditemukan.');
             }
         }
-    }
 
 
-    if (!target) {
+        function previewTargetFromNavigation() {
+            if (!selectedTarget) {
+                return;
+            }
 
-        alert(
-            'Data tujuan tidak ditemukan.'
-        );
-
-        return;
-    }
-
-    const targetLocationId = Number(target.location?.id);
-    const targetCampus = findLocationById(targetLocationId);
-
-    if (targetCampus) {
-
-        showInsideTargetCampus(
-            targetCampus,
-            target
-        );
-
-    } else {
-
-        alert('Lokasi kampus tujuan tidak ditemukan.');
-    }
-}
+            previewSearchTarget(
+                selectedTarget.type,
+                selectedTarget.target?.id || selectedTarget.room?.id || selectedTarget.building?.id
+            );
+        }
 
 
-function previewTargetFromNavigation()
-{
-    if (!selectedTarget) {
-        return;
-    }
+        function openTargetFromNavigation() {
+            if (!selectedTarget) {
+                return;
+            }
 
-    previewSearchTarget(
-        selectedTarget.type,
-        selectedTarget.target?.id || selectedTarget.room?.id || selectedTarget.building?.id
-    );
-}
+            if (selectedTarget.type === 'room') {
+                openRoomDetailFromTarget(selectedTarget);
+            } else {
+                openPreviewBuildingResult(selectedTarget);
+            }
+        }
+
+        function openRoomDetailFromTarget(target) {
+            if (!target) return;
+
+            const locationId = target.location?.id;
+            const buildingId = target.building?.id;
+            const floorId = target.floor?.id;
+            const roomId = target.room?.id || (target.type === 'room' ? (target.target?.id || target.id) : null);
+
+            const location = findLocationById(locationId);
+            const building = location ? findBuildingById(location, buildingId) : null;
+            const floor = building ? findFloorById(building, floorId) : null;
+            const room = (floor && roomId) ? findRoomById(floor, roomId) : null;
+
+            if (location) currentLocation = location;
+            if (building) currentBuilding = building;
+            if (floor) currentFloor = floor;
+            currentRoom = room || target.room || target;
+
+            if (currentRoom) {
+                renderRoomView();
+                showView('room-view');
+                closeSearchResults();
+            } else {
+                openPreviewRoomResult(target);
+            }
+        }
 
 
-function openTargetFromNavigation()
-{
-    if (!selectedTarget) {
-        return;
-    }
-
-    if (selectedTarget.type === 'room') {
-        openPreviewRoomResult(selectedTarget);
-    } else {
-        openPreviewBuildingResult(selectedTarget);
-    }
-}
+        function showCampusNavigationMap() {
+            if (!selectedTarget || !selectedTarget.location) {
+                return;
+            }
 
 
-function showCampusNavigationMap()
-{
-    if (!selectedTarget || !selectedTarget.location) {
-        return;
-    }
+            const locationId = Number(selectedTarget.location.id);
 
 
-    const locationId = Number(selectedTarget.location.id);
+            openLocation(locationId);
 
 
-    openLocation(locationId);
+            setTimeout(function () {
+                drawInternalNavigationPath(selectedTarget.internalPath || []);
+            }, 300);
+        }
 
+        function drawInternalNavigationPath(path, totalDistance = null, segments = null) {
+            if (!Array.isArray(path) || path.length === 0) {
+                console.warn('Tidak ada jalur internal untuk ditampilkan.');
+                return;
+            }
 
-    setTimeout(function () {
-        drawInternalNavigationPath(selectedTarget.internalPath || []);
-    }, 300);
-}
+            const mapElement = document.getElementById('campus-map');
+            if (!mapElement) {
+                console.warn('Elemen campus-map tidak ditemukan.');
+                return;
+            }
 
-function drawInternalNavigationPath(path, totalDistance = null, segments = null)
-{
-    if (!Array.isArray(path) || path.length === 0) {
-        console.warn('Tidak ada jalur internal untuk ditampilkan.');
-        return;
-    }
+            // Bersihkan rute dan marker lama
+            const oldRoute = mapElement.querySelector('.sibermap-route-overlay');
+            if (oldRoute) {
+                oldRoute.remove();
+            }
+            mapElement.querySelectorAll('.nav-route-marker').forEach(el => el.remove());
 
-    const mapElement = document.getElementById('campus-map');
-    if (!mapElement) {
-        console.warn('Elemen campus-map tidak ditemukan.');
-        return;
-    }
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.classList.add('sibermap-route-overlay');
+            svg.setAttribute('viewBox', '0 0 1000 600');
+            svg.setAttribute('preserveAspectRatio', 'none');
+            svg.style.position = 'absolute';
+            svg.style.left = '0';
+            svg.style.top = '0';
+            svg.style.width = '100%';
+            svg.style.height = '100%';
+            svg.style.pointerEvents = 'none';
+            svg.style.zIndex = '50';
 
-    // Bersihkan rute dan marker lama
-    const oldRoute = mapElement.querySelector('.sibermap-route-overlay');
-    if (oldRoute) {
-        oldRoute.remove();
-    }
-    mapElement.querySelectorAll('.nav-route-marker').forEach(el => el.remove());
+            // Kalkulasi jarak per segmen dan total jarak
+            let computedTotal = 0;
+            const resolvedSegments = [];
 
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.classList.add('sibermap-route-overlay');
-    svg.setAttribute('viewBox', '0 0 1000 600');
-    svg.setAttribute('preserveAspectRatio', 'none');
-    svg.style.position = 'absolute';
-    svg.style.left = '0';
-    svg.style.top = '0';
-    svg.style.width = '100%';
-    svg.style.height = '100%';
-    svg.style.pointerEvents = 'none';
-    svg.style.zIndex = '50';
+            if (path.length > 1) {
+                for (let i = 0; i < path.length - 1; i++) {
+                    const from = path[i];
+                    const to = path[i + 1];
+                    const segDist = typeof getOutdoorSegmentDistance === 'function'
+                        ? getOutdoorSegmentDistance(from, to, segments)
+                        : (from.segment_distance || 0);
+                    computedTotal += segDist;
+                    resolvedSegments.push({
+                        step: i + 1,
+                        from: from,
+                        to: to,
+                        distance: segDist
+                    });
+                }
+            }
 
-    // Kalkulasi jarak per segmen dan total jarak
-    let computedTotal = 0;
-    const resolvedSegments = [];
+            const finalTotalDistance = (totalDistance !== null && totalDistance !== undefined && Number(totalDistance) > 0)
+                ? Number(totalDistance)
+                : computedTotal;
 
-    if (path.length > 1) {
-        for (let i = 0; i < path.length - 1; i++) {
-            const from = path[i];
-            const to = path[i + 1];
-            const segDist = typeof getOutdoorSegmentDistance === 'function'
-                ? getOutdoorSegmentDistance(from, to, segments)
-                : (from.segment_distance || 0);
-            computedTotal += segDist;
-            resolvedSegments.push({
-                step: i + 1,
-                from: from,
-                to: to,
-                distance: segDist
+            // Render garis glow, garis utama, dan badge jarak antar point
+            resolvedSegments.forEach(function (seg) {
+                const from = seg.from;
+                const to = seg.to;
+
+                // Glow line
+                const glowLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                glowLine.setAttribute('x1', Number(from.position_x));
+                glowLine.setAttribute('y1', Number(from.position_y));
+                glowLine.setAttribute('x2', Number(to.position_x));
+                glowLine.setAttribute('y2', Number(to.position_y));
+                glowLine.setAttribute('stroke', '#38bdf8');
+                glowLine.setAttribute('stroke-width', '14');
+                glowLine.setAttribute('stroke-linecap', 'round');
+                glowLine.setAttribute('opacity', '0.35');
+                svg.appendChild(glowLine);
+
+                // Garis utama dengan animasi
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', Number(from.position_x));
+                line.setAttribute('y1', Number(from.position_y));
+                line.setAttribute('x2', Number(to.position_x));
+                line.setAttribute('y2', Number(to.position_y));
+                line.setAttribute('stroke', '#0284c7');
+                line.setAttribute('stroke-width', '7');
+                line.setAttribute('stroke-linecap', 'round');
+                line.setAttribute('stroke-linejoin', 'round');
+                line.setAttribute('class', 'nav-path-active nav-path-active-pulse');
+                line.setAttribute('opacity', '0.95');
+                svg.appendChild(line);
+
+                // Badge jarak antar point
+                const midX = (Number(from.position_x) + Number(to.position_x)) / 2;
+                const midY = (Number(from.position_y) + Number(to.position_y)) / 2;
+                const distStr = formatNavigationDistance(seg.distance);
+
+                const badgeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                badgeGroup.setAttribute('class', 'nav-segment-dist-badge');
+                badgeGroup.style.pointerEvents = 'auto';
+                badgeGroup.style.cursor = 'default';
+
+                const textLen = distStr.length;
+                const pillW = Math.max(54, textLen * 9 + 20);
+                const pillH = 22;
+                const rectX = midX - (pillW / 2);
+                const rectY = midY - (pillH / 2);
+
+                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                rect.setAttribute('x', rectX);
+                rect.setAttribute('y', rectY);
+                rect.setAttribute('width', pillW);
+                rect.setAttribute('height', pillH);
+                rect.setAttribute('rx', '11');
+                rect.setAttribute('ry', '11');
+                rect.setAttribute('fill', '#064e3b');
+                rect.setAttribute('stroke', '#34d399');
+                rect.setAttribute('stroke-width', '1.5');
+                badgeGroup.appendChild(rect);
+
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', midX);
+                text.setAttribute('y', midY + 4);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', '#ffffff');
+                text.setAttribute('font-size', '11');
+                text.setAttribute('font-weight', '800');
+                text.setAttribute('font-family', "'Plus Jakarta Sans', system-ui, sans-serif");
+                text.textContent = distStr;
+                badgeGroup.appendChild(text);
+
+                svg.appendChild(badgeGroup);
             });
-        }
-    }
 
-    const finalTotalDistance = (totalDistance !== null && totalDistance !== undefined && Number(totalDistance) > 0)
-        ? Number(totalDistance)
-        : computedTotal;
+            mapElement.appendChild(svg);
 
-    // Render garis glow, garis utama, dan badge jarak antar point
-    resolvedSegments.forEach(function (seg) {
-        const from = seg.from;
-        const to = seg.to;
+            // Render Marker Khusus Tiap Titik Rute
+            path.forEach(function (pt, idx) {
+                const isStart = (idx === 0);
+                const isTarget = (idx === path.length - 1);
+                const x = Number(pt.position_x || 0);
+                const y = Number(pt.position_y || 0);
 
-        // Glow line
-        const glowLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        glowLine.setAttribute('x1', Number(from.position_x));
-        glowLine.setAttribute('y1', Number(from.position_y));
-        glowLine.setAttribute('x2', Number(to.position_x));
-        glowLine.setAttribute('y2', Number(to.position_y));
-        glowLine.setAttribute('stroke', '#38bdf8');
-        glowLine.setAttribute('stroke-width', '14');
-        glowLine.setAttribute('stroke-linecap', 'round');
-        glowLine.setAttribute('opacity', '0.35');
-        svg.appendChild(glowLine);
+                let markerType = 'step';
+                let markerSymbol = (idx + 1).toString();
+                let markerLabel = pt.name || ('Titik ' + (idx + 1));
 
-        // Garis utama dengan animasi
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', Number(from.position_x));
-        line.setAttribute('y1', Number(from.position_y));
-        line.setAttribute('x2', Number(to.position_x));
-        line.setAttribute('y2', Number(to.position_y));
-        line.setAttribute('stroke', '#0284c7');
-        line.setAttribute('stroke-width', '7');
-        line.setAttribute('stroke-linecap', 'round');
-        line.setAttribute('stroke-linejoin', 'round');
-        line.setAttribute('class', 'nav-path-active nav-path-active-pulse');
-        line.setAttribute('opacity', '0.95');
-        svg.appendChild(line);
+                if (isStart) {
+                    markerType = 'start';
+                    markerSymbol = '🟢';
+                    markerLabel = 'Mulai: ' + (pt.name || 'Titik Awal');
+                } else if (isTarget) {
+                    markerType = 'target';
+                    markerSymbol = '🎯';
+                    markerLabel = 'Tujuan: ' + (pt.name || 'Tujuan');
+                }
 
-        // Badge jarak antar point
-        const midX = (Number(from.position_x) + Number(to.position_x)) / 2;
-        const midY = (Number(from.position_y) + Number(to.position_y)) / 2;
-        const distStr = formatNavigationDistance(seg.distance);
-
-        const badgeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        badgeGroup.setAttribute('class', 'nav-segment-dist-badge');
-        badgeGroup.style.pointerEvents = 'auto';
-        badgeGroup.style.cursor = 'default';
-
-        const textLen = distStr.length;
-        const pillW = Math.max(54, textLen * 9 + 20);
-        const pillH = 22;
-        const rectX = midX - (pillW / 2);
-        const rectY = midY - (pillH / 2);
-
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('x', rectX);
-        rect.setAttribute('y', rectY);
-        rect.setAttribute('width', pillW);
-        rect.setAttribute('height', pillH);
-        rect.setAttribute('rx', '11');
-        rect.setAttribute('ry', '11');
-        rect.setAttribute('fill', '#064e3b');
-        rect.setAttribute('stroke', '#34d399');
-        rect.setAttribute('stroke-width', '1.5');
-        badgeGroup.appendChild(rect);
-
-        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('x', midX);
-        text.setAttribute('y', midY + 4);
-        text.setAttribute('text-anchor', 'middle');
-        text.setAttribute('fill', '#ffffff');
-        text.setAttribute('font-size', '11');
-        text.setAttribute('font-weight', '800');
-        text.setAttribute('font-family', "'Plus Jakarta Sans', system-ui, sans-serif");
-        text.textContent = distStr;
-        badgeGroup.appendChild(text);
-
-        svg.appendChild(badgeGroup);
-    });
-
-    mapElement.appendChild(svg);
-
-    // Render Marker Khusus Tiap Titik Rute
-    path.forEach(function (pt, idx) {
-        const isStart = (idx === 0);
-        const isTarget = (idx === path.length - 1);
-        const x = Number(pt.position_x || 0);
-        const y = Number(pt.position_y || 0);
-
-        let markerType = 'step';
-        let markerSymbol = (idx + 1).toString();
-        let markerLabel = pt.name || ('Titik ' + (idx + 1));
-
-        if (isStart) {
-            markerType = 'start';
-            markerSymbol = '🟢';
-            markerLabel = 'Mulai: ' + (pt.name || 'Titik Awal');
-        } else if (isTarget) {
-            markerType = 'target';
-            markerSymbol = '🎯';
-            markerLabel = 'Tujuan: ' + (pt.name || 'Tujuan');
-        }
-
-        const markerEl = document.createElement('div');
-        markerEl.className = `nav-route-marker ${markerType}`;
-        markerEl.style.left = `${(x / 1000) * 100}%`;
-        markerEl.style.top = `${(y / 600) * 100}%`;
-        markerEl.innerHTML = `
+                const markerEl = document.createElement('div');
+                markerEl.className = `nav-route-marker ${markerType}`;
+                markerEl.style.left = `${(x / 1000) * 100}%`;
+                markerEl.style.top = `${(y / 600) * 100}%`;
+                markerEl.innerHTML = `
             <div class="nav-route-marker-pin" title="${escapeAttribute(markerLabel)}">
                 <span>${markerSymbol}</span>
             </div>
             <div class="nav-route-marker-label">${escapeHtml(markerLabel)}</div>
         `;
-        mapElement.appendChild(markerEl);
-    });
+                mapElement.appendChild(markerEl);
+            });
 
-    // Pasang Floating HUD Total Jarak pada wrapper campus-map
-    const wrapper = mapElement.closest('.campus-map-wrapper') || mapElement.parentElement;
-    if (wrapper) {
-        const oldHud = wrapper.querySelector('.outdoor-nav-hud');
-        if (oldHud) oldHud.remove();
+            // Pasang Floating HUD Total Jarak pada wrapper campus-map
+            const wrapper = mapElement.closest('.campus-map-wrapper') || mapElement.parentElement;
+            if (wrapper) {
+                const oldHud = wrapper.querySelector('.outdoor-nav-hud');
+                if (oldHud) oldHud.remove();
 
-        if (path.length > 1) {
-            const estMinutes = Math.max(1, Math.round(finalTotalDistance / 75));
-            const hud = document.createElement('div');
-            hud.className = 'outdoor-nav-hud';
-            hud.innerHTML = `
+                if (path.length > 1) {
+                    const estMinutes = Math.max(1, Math.round(finalTotalDistance / 75));
+                    const hud = document.createElement('div');
+                    hud.className = 'outdoor-nav-hud';
+                    hud.innerHTML = `
                 <div class="hud-item" title="Total Jarak Tempuh Rute Outdoor">
                     <span class="hud-icon">📏</span>
                     <div class="hud-text">
@@ -11250,359 +11683,358 @@ function drawInternalNavigationPath(path, totalDistance = null, segments = null)
                     </div>
                 </div>
             `;
-            wrapper.appendChild(hud);
+                    wrapper.appendChild(hud);
+                }
+            }
+
+            mapElement.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
         }
-    }
 
-    mapElement.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center'
-    });
-}
-
-function showNavigationError(message)
-{
-    document.getElementById('navigation-content').innerHTML = `
+        function showNavigationError(message) {
+            document.getElementById('navigation-content').innerHTML = `
         <div class="status-box status-error">
             ${escapeHtml(message)}
         </div>
     `;
-}
-
-
-function returnFromNavigation()
-{
-    if (currentFloor) {
-        showView('floor-view');
-    } else if (currentBuilding) {
-        showView('building-view');
-    } else if (currentLocation) {
-        showView('campus-view');
-    } else {
-        showLocations();
-    }
-}
-
-
-/* =========================================================
-   PAN & ZOOM ENGINE
-   ========================================================= */
-
-/**
- * createPanZoom(wrapperId, canvasId, zoomLabelId, hintId)
- * Returns a controller with: zoomIn(), zoomOut(), reset(), fitView()
- */
-function createPanZoom(wrapperId, canvasId, zoomLabelId, hintId) {
-    const wrapper = typeof wrapperId === 'string' ? document.getElementById(wrapperId) : wrapperId;
-    const canvas  = typeof canvasId  === 'string' ? document.getElementById(canvasId)  : canvasId;
-    const label   = typeof zoomLabelId === 'string' ? document.getElementById(zoomLabelId) : zoomLabelId;
-    const hint    = typeof hintId    === 'string' ? document.getElementById(hintId)    : hintId;
-
-    if (!wrapper || !canvas) {
-        return {
-            zoomIn(){},
-            zoomOut(){},
-            reset(){},
-            fitView(){},
-            exists(){ return false; },
-            destroy(){}
-        };
-    }
-
-    const CANVAS_W = 1000;
-    const CANVAS_H = 600;
-    const MIN_SCALE = 0.25;
-    const MAX_SCALE = 4.0;
-    const ZOOM_STEP = 0.2;
-
-    let scale = 1;
-    let tx = 0;   // translateX
-    let ty = 0;   // translateY
-
-    // Drag state
-    let isDragging = false;
-    let dragStartX = 0;
-    let dragStartY = 0;
-    let dragStartTx = 0;
-    let dragStartTy = 0;
-    let hasMoved = false;
-
-    // Pinch state
-    let lastPinchDist = 0;
-
-    // ---- helpers ----
-    function clampTranslate(ntx, nty, s) {
-        const ww = wrapper.clientWidth  || 350;
-        const wh = wrapper.clientHeight || 350;
-        const minX = Math.min(0, ww - CANVAS_W * s);
-        const minY = Math.min(0, wh - CANVAS_H * s);
-        const maxX = Math.max(0, ww - CANVAS_W * s);
-        const maxY = Math.max(0, wh - CANVAS_H * s);
-        return [
-            Math.min(maxX, Math.max(minX, ntx)),
-            Math.min(maxY, Math.max(minY, nty))
-        ];
-    }
-
-    function applyTransform() {
-        canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
-        if (label) label.textContent = Math.round(scale * 100) + '%';
-    }
-
-    function fitView() {
-        const ww = wrapper.clientWidth;
-        const wh = wrapper.clientHeight;
-        if (!ww || !wh) {
-            setTimeout(fitView, 100);
-            return;
         }
-        const scaleX = ww / CANVAS_W;
-        const scaleY = wh / CANVAS_H;
-        scale = Math.min(scaleX, scaleY, 1);
-        tx = (ww - CANVAS_W * scale) / 2;
-        ty = (wh - CANVAS_H * scale) / 2;
-        applyTransform();
-    }
 
-    function reset() {
-        fitView();
-    }
 
-    function zoomAt(clientX, clientY, newScale) {
-        const rect = wrapper.getBoundingClientRect();
-        const pxCanvas = (clientX - rect.left - tx) / scale;
-        const pyCanvas = (clientY - rect.top  - ty) / scale;
-        scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, newScale));
-        let ntx = clientX - rect.left - pxCanvas * scale;
-        let nty = clientY - rect.top  - pyCanvas * scale;
-        [tx, ty] = clampTranslate(ntx, nty, scale);
-        applyTransform();
-    }
-
-    function zoomIn() {
-        const rect = wrapper.getBoundingClientRect();
-        zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, scale + ZOOM_STEP);
-    }
-
-    function zoomOut() {
-        const rect = wrapper.getBoundingClientRect();
-        zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, scale - ZOOM_STEP);
-    }
-
-    // ---- Gesture hint ----
-    let hintTimer = null;
-    function showHint() {
-        if (!hint) return;
-        hint.style.opacity = '1';
-        clearTimeout(hintTimer);
-        hintTimer = setTimeout(function() {
-            if (hint) hint.style.opacity = '0';
-        }, 2000);
-    }
-
-    // ---- Mouse events ----
-    function onMouseDown(e) {
-        if (e.button !== 0) return;
-        if (e.target.closest('.map-floating-controls')) return;
-        isDragging = true;
-        hasMoved = false;
-        dragStartX = e.clientX;
-        dragStartY = e.clientY;
-        dragStartTx = tx;
-        dragStartTy = ty;
-        wrapper.style.cursor = 'grabbing';
-    }
-
-    function onMouseMove(e) {
-        if (!isDragging) return;
-        const dx = e.clientX - dragStartX;
-        const dy = e.clientY - dragStartY;
-        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
-            hasMoved = true;
-            [tx, ty] = clampTranslate(dragStartTx + dx, dragStartTy + dy, scale);
-            applyTransform();
+        function returnFromNavigation() {
+            if (currentFloor) {
+                showView('floor-view');
+            } else if (currentBuilding) {
+                showView('building-view');
+            } else if (currentLocation) {
+                showView('campus-view');
+            } else {
+                showLocations();
+            }
         }
-    }
 
-    function onMouseUp() {
-        if (isDragging) {
-            isDragging = false;
-            wrapper.style.cursor = 'grab';
-        }
-    }
 
-    function onClickCapture(e) {
-        if (hasMoved) {
-            e.stopPropagation();
-            e.preventDefault();
-            hasMoved = false;
-        }
-    }
+        /* =========================================================
+           PAN & ZOOM ENGINE
+           ========================================================= */
 
-    function onWheel(e) {
-        e.preventDefault();
-        const delta = e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP;
-        zoomAt(e.clientX, e.clientY, scale + delta);
-    }
+        /**
+         * createPanZoom(wrapperId, canvasId, zoomLabelId, hintId)
+         * Returns a controller with: zoomIn(), zoomOut(), reset(), fitView()
+         */
+        function createPanZoom(wrapperId, canvasId, zoomLabelId, hintId) {
+            const wrapper = typeof wrapperId === 'string' ? document.getElementById(wrapperId) : wrapperId;
+            const canvas = typeof canvasId === 'string' ? document.getElementById(canvasId) : canvasId;
+            const label = typeof zoomLabelId === 'string' ? document.getElementById(zoomLabelId) : zoomLabelId;
+            const hint = typeof hintId === 'string' ? document.getElementById(hintId) : hintId;
 
-    wrapper.addEventListener('mousedown', onMouseDown);
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
-    wrapper.addEventListener('click', onClickCapture, true);
-    wrapper.addEventListener('wheel', onWheel, { passive: false });
+            if (!wrapper || !canvas) {
+                return {
+                    zoomIn() { },
+                    zoomOut() { },
+                    reset() { },
+                    fitView() { },
+                    exists() { return false; },
+                    destroy() { }
+                };
+            }
 
-    // ---- Touch events ----
-    function onTouchStart(e) {
-        if (e.target.closest('.map-floating-controls')) return;
-        showHint();
-        if (e.touches.length === 1) {
-            isDragging = true;
-            hasMoved = false;
-            dragStartX = e.touches[0].clientX;
-            dragStartY = e.touches[0].clientY;
-            dragStartTx = tx;
-            dragStartTy = ty;
-        } else if (e.touches.length === 2) {
-            isDragging = false;
-            lastPinchDist = getPinchDist(e.touches);
-        }
-    }
+            const CANVAS_W = 1000;
+            const CANVAS_H = 600;
+            const MIN_SCALE = 0.25;
+            const MAX_SCALE = 4.0;
+            const ZOOM_STEP = 0.2;
 
-    function onTouchMove(e) {
-        if (e.touches.length === 1 && isDragging) {
-            const dx = e.touches[0].clientX - dragStartX;
-            const dy = e.touches[0].clientY - dragStartY;
-            if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
-                hasMoved = true;
-                if (e.cancelable) e.preventDefault();
-                [tx, ty] = clampTranslate(dragStartTx + dx, dragStartTy + dy, scale);
+            let scale = 1;
+            let tx = 0;   // translateX
+            let ty = 0;   // translateY
+
+            // Drag state
+            let isDragging = false;
+            let dragStartX = 0;
+            let dragStartY = 0;
+            let dragStartTx = 0;
+            let dragStartTy = 0;
+            let hasMoved = false;
+
+            // Pinch state
+            let lastPinchDist = 0;
+
+            // ---- helpers ----
+            function clampTranslate(ntx, nty, s) {
+                const ww = wrapper.clientWidth || 350;
+                const wh = wrapper.clientHeight || 350;
+                const minX = Math.min(0, ww - CANVAS_W * s);
+                const minY = Math.min(0, wh - CANVAS_H * s);
+                const maxX = Math.max(0, ww - CANVAS_W * s);
+                const maxY = Math.max(0, wh - CANVAS_H * s);
+                return [
+                    Math.min(maxX, Math.max(minX, ntx)),
+                    Math.min(maxY, Math.max(minY, nty))
+                ];
+            }
+
+            function applyTransform() {
+                canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+                if (label) label.textContent = Math.round(scale * 100) + '%';
+            }
+
+            function fitView() {
+                const ww = wrapper.clientWidth;
+                const wh = wrapper.clientHeight;
+                if (!ww || !wh) {
+                    setTimeout(fitView, 100);
+                    return;
+                }
+                const scaleX = ww / CANVAS_W;
+                const scaleY = wh / CANVAS_H;
+                scale = Math.min(scaleX, scaleY, 1);
+                tx = (ww - CANVAS_W * scale) / 2;
+                ty = (wh - CANVAS_H * scale) / 2;
                 applyTransform();
             }
-        } else if (e.touches.length === 2) {
-            if (e.cancelable) e.preventDefault();
-            const dist = getPinchDist(e.touches);
-            if (lastPinchDist > 0) {
-                const ratio = dist / lastPinchDist;
-                const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-                const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-                zoomAt(midX, midY, scale * ratio);
+
+            function reset() {
+                fitView();
             }
-            lastPinchDist = dist;
-        }
-    }
 
-    function onTouchEnd(e) {
-        if (e.touches.length < 2) {
-            lastPinchDist = 0;
-        }
-        if (e.touches.length === 0) {
-            isDragging = false;
-        }
-    }
+            function zoomAt(clientX, clientY, newScale) {
+                const rect = wrapper.getBoundingClientRect();
+                const pxCanvas = (clientX - rect.left - tx) / scale;
+                const pyCanvas = (clientY - rect.top - ty) / scale;
+                scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, newScale));
+                let ntx = clientX - rect.left - pxCanvas * scale;
+                let nty = clientY - rect.top - pyCanvas * scale;
+                [tx, ty] = clampTranslate(ntx, nty, scale);
+                applyTransform();
+            }
 
-    wrapper.addEventListener('touchstart', onTouchStart, { passive: true });
-    wrapper.addEventListener('touchmove', onTouchMove, { passive: false });
-    wrapper.addEventListener('touchend', onTouchEnd, { passive: true });
+            function zoomIn() {
+                const rect = wrapper.getBoundingClientRect();
+                zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, scale + ZOOM_STEP);
+            }
 
-    function getPinchDist(touches) {
-        const dx = touches[0].clientX - touches[1].clientX;
-        const dy = touches[0].clientY - touches[1].clientY;
-        return Math.sqrt(dx * dx + dy * dy);
-    }
+            function zoomOut() {
+                const rect = wrapper.getBoundingClientRect();
+                zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, scale - ZOOM_STEP);
+            }
 
-    // Init: fit map to wrapper
-    requestAnimationFrame(function() {
-        fitView();
-        if (hint) { hint.style.opacity = '0'; }
-    });
+            // ---- Gesture hint ----
+            let hintTimer = null;
+            function showHint() {
+                if (!hint) return;
+                hint.style.opacity = '1';
+                clearTimeout(hintTimer);
+                hintTimer = setTimeout(function () {
+                    if (hint) hint.style.opacity = '0';
+                }, 2000);
+            }
 
-    const onResize = function() { fitView(); };
-    window.addEventListener('resize', onResize);
+            // ---- Mouse events ----
+            function onMouseDown(e) {
+                if (e.button !== 0) return;
+                if (e.target.closest('.map-floating-controls')) return;
+                isDragging = true;
+                hasMoved = false;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                dragStartTx = tx;
+                dragStartTy = ty;
+                wrapper.style.cursor = 'grabbing';
+            }
 
-    function destroy() {
-        wrapper.removeEventListener('mousedown', onMouseDown);
-        document.removeEventListener('mousemove', onMouseMove);
-        document.removeEventListener('mouseup', onMouseUp);
-        wrapper.removeEventListener('click', onClickCapture, true);
-        wrapper.removeEventListener('wheel', onWheel);
-        wrapper.removeEventListener('touchstart', onTouchStart);
-        wrapper.removeEventListener('touchmove', onTouchMove);
-        wrapper.removeEventListener('touchend', onTouchEnd);
-        window.removeEventListener('resize', onResize);
-    }
+            function onMouseMove(e) {
+                if (!isDragging) return;
+                const dx = e.clientX - dragStartX;
+                const dy = e.clientY - dragStartY;
+                if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+                    hasMoved = true;
+                    [tx, ty] = clampTranslate(dragStartTx + dx, dragStartTy + dy, scale);
+                    applyTransform();
+                }
+            }
 
-    return {
-        zoomIn,
-        zoomOut,
-        reset,
-        fitView,
-        destroy,
-        exists() { return !!(wrapper && wrapper.isConnected); }
-    };
-}
+            function onMouseUp() {
+                if (isDragging) {
+                    isDragging = false;
+                    wrapper.style.cursor = 'grab';
+                }
+            }
 
-// Instantiate controllers
-const campusPanZoom = createPanZoom(
-    'campus-map-wrapper',
-    'campus-map',
-    'campus-zoom-level',
-    'campus-gesture-hint'
-);
+            function onClickCapture(e) {
+                if (hasMoved) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    hasMoved = false;
+                }
+            }
 
-const floorPanZoom = createPanZoom(
-    'floor-map-wrapper',
-    'floor-map',
-    'floor-zoom-level',
-    'floor-gesture-hint'
-);
+            function onWheel(e) {
+                e.preventDefault();
+                const delta = e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP;
+                zoomAt(e.clientX, e.clientY, scale + delta);
+            }
 
-// Global placeholders for dynamically mounted pan-zoom controllers
-window.startCampusPanZoom = null;
-window.navInstructionPanZoom = null;
+            wrapper.addEventListener('mousedown', onMouseDown);
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+            wrapper.addEventListener('click', onClickCapture, true);
+            wrapper.addEventListener('wheel', onWheel, { passive: false });
 
-// Expose reset helpers called by existing toolbar buttons
-function resetCampusMapPosition() { campusPanZoom.reset(); }
-function resetFloorMapPosition()  { floorPanZoom.reset(); }
-function resetStartCampusMapPosition() { if (window.startCampusPanZoom) window.startCampusPanZoom.reset(); }
-function resetNavInstructionMapPosition() { if (window.navInstructionPanZoom) window.navInstructionPanZoom.reset(); }
+            // ---- Touch events ----
+            function onTouchStart(e) {
+                if (e.target.closest('.map-floating-controls')) return;
+                showHint();
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    hasMoved = false;
+                    dragStartX = e.touches[0].clientX;
+                    dragStartY = e.touches[0].clientY;
+                    dragStartTx = tx;
+                    dragStartTy = ty;
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    lastPinchDist = getPinchDist(e.touches);
+                }
+            }
 
-// Hook showView to auto-reset the correct map after the view is shown
-(function() {
-    const _origShowView = showView;
-    showView = function(id) {
-        _origShowView(id);
-        if (id === 'campus-view') {
-            requestAnimationFrame(function() { campusPanZoom.reset(); });
-        } else if (id === 'floor-view') {
-            requestAnimationFrame(function() { floorPanZoom.reset(); });
-        } else if (id === 'navigation-view') {
-            requestAnimationFrame(function() {
-                if (window.startCampusPanZoom) window.startCampusPanZoom.reset();
-                if (window.navInstructionPanZoom) window.navInstructionPanZoom.reset();
+            function onTouchMove(e) {
+                if (e.touches.length === 1 && isDragging) {
+                    const dx = e.touches[0].clientX - dragStartX;
+                    const dy = e.touches[0].clientY - dragStartY;
+                    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+                        hasMoved = true;
+                        if (e.cancelable) e.preventDefault();
+                        [tx, ty] = clampTranslate(dragStartTx + dx, dragStartTy + dy, scale);
+                        applyTransform();
+                    }
+                } else if (e.touches.length === 2) {
+                    if (e.cancelable) e.preventDefault();
+                    const dist = getPinchDist(e.touches);
+                    if (lastPinchDist > 0) {
+                        const ratio = dist / lastPinchDist;
+                        const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+                        const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+                        zoomAt(midX, midY, scale * ratio);
+                    }
+                    lastPinchDist = dist;
+                }
+            }
+
+            function onTouchEnd(e) {
+                if (e.touches.length < 2) {
+                    lastPinchDist = 0;
+                }
+                if (e.touches.length === 0) {
+                    isDragging = false;
+                }
+            }
+
+            wrapper.addEventListener('touchstart', onTouchStart, { passive: true });
+            wrapper.addEventListener('touchmove', onTouchMove, { passive: false });
+            wrapper.addEventListener('touchend', onTouchEnd, { passive: true });
+
+            function getPinchDist(touches) {
+                const dx = touches[0].clientX - touches[1].clientX;
+                const dy = touches[0].clientY - touches[1].clientY;
+                return Math.sqrt(dx * dx + dy * dy);
+            }
+
+            // Init: fit map to wrapper
+            requestAnimationFrame(function () {
+                fitView();
+                if (hint) { hint.style.opacity = '0'; }
             });
+
+            const onResize = function () { fitView(); };
+            window.addEventListener('resize', onResize);
+
+            function destroy() {
+                wrapper.removeEventListener('mousedown', onMouseDown);
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+                wrapper.removeEventListener('click', onClickCapture, true);
+                wrapper.removeEventListener('wheel', onWheel);
+                wrapper.removeEventListener('touchstart', onTouchStart);
+                wrapper.removeEventListener('touchmove', onTouchMove);
+                wrapper.removeEventListener('touchend', onTouchEnd);
+                window.removeEventListener('resize', onResize);
+            }
+
+            return {
+                zoomIn,
+                zoomOut,
+                reset,
+                fitView,
+                destroy,
+                exists() { return !!(wrapper && wrapper.isConnected); }
+            };
         }
-    };
-})();
 
-/* =========================================================
-   INTERACTION: DISMISS LABELS ON OUTSIDE TOUCH
-   ========================================================= */
+        // Instantiate controllers
+        const campusPanZoom = createPanZoom(
+            'campus-map-wrapper',
+            'campus-map',
+            'campus-zoom-level',
+            'campus-gesture-hint'
+        );
 
-document.addEventListener('click', function (e) {
-    if (!e.target.closest('.navigation-point') && !e.target.closest('.nav-route-marker') && !e.target.closest('.floor-point-container')) {
-        document.querySelectorAll('.navigation-point.is-active, .nav-route-marker.is-active, .floor-point-container.is-active').forEach(function (el) {
-            el.classList.remove('is-active');
+        const floorPanZoom = createPanZoom(
+            'floor-map-wrapper',
+            'floor-map',
+            'floor-zoom-level',
+            'floor-gesture-hint'
+        );
+
+        // Global placeholders for dynamically mounted pan-zoom controllers
+        window.startCampusPanZoom = null;
+        window.navInstructionPanZoom = null;
+
+        // Expose reset helpers called by existing toolbar buttons
+        function resetCampusMapPosition() { campusPanZoom.reset(); }
+        function resetFloorMapPosition() { floorPanZoom.reset(); }
+        function resetStartCampusMapPosition() { if (window.startCampusPanZoom) window.startCampusPanZoom.reset(); }
+        function resetNavInstructionMapPosition() { if (window.navInstructionPanZoom) window.navInstructionPanZoom.reset(); }
+
+        // Hook showView to auto-reset the correct map after the view is shown
+        (function () {
+            const _origShowView = showView;
+            showView = function (id) {
+                _origShowView(id);
+                if (id === 'campus-view') {
+                    requestAnimationFrame(function () { campusPanZoom.reset(); });
+                } else if (id === 'floor-view') {
+                    requestAnimationFrame(function () { floorPanZoom.reset(); });
+                } else if (id === 'navigation-view') {
+                    requestAnimationFrame(function () {
+                        if (window.startCampusPanZoom) window.startCampusPanZoom.reset();
+                        if (window.navInstructionPanZoom) window.navInstructionPanZoom.reset();
+                    });
+                }
+            };
+        })();
+
+        /* =========================================================
+           INTERACTION: DISMISS LABELS ON OUTSIDE TOUCH
+           ========================================================= */
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.navigation-point') && !e.target.closest('.nav-route-marker') && !e.target.closest('.floor-point-container')) {
+                document.querySelectorAll('.navigation-point.is-active, .nav-route-marker.is-active, .floor-point-container.is-active').forEach(function (el) {
+                    el.classList.remove('is-active');
+                });
+            }
         });
-    }
-});
 
-/* =========================================================
-   INIT
-   ========================================================= */
+        /* =========================================================
+           INIT
+           ========================================================= */
 
-document.addEventListener('DOMContentLoaded', function () {
-    renderLocations();
-});
-</script>
+        document.addEventListener('DOMContentLoaded', function () {
+            renderLocations();
+        });
+    </script>
 </body>
+
 </html>

@@ -4,10 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Location;
-use App\Models\NavigationPoint;
 use App\Models\NavigationPath;
+use App\Models\NavigationPoint;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class NavigationPointController extends Controller
 {
@@ -49,7 +48,7 @@ class NavigationPointController extends Controller
         if ($validated['type'] === 'building_entrance') {
             if (empty($validated['building_id'])) {
                 return response()->json([
-                    'message' => 'Pintu masuk gedung harus memilih gedung.'
+                    'message' => 'Pintu masuk gedung harus memilih gedung.',
                 ], 422);
             }
 
@@ -57,9 +56,9 @@ class NavigationPointController extends Controller
                 ->where('id', $validated['building_id'])
                 ->exists();
 
-            if (!$buildingExists) {
+            if (! $buildingExists) {
                 return response()->json([
-                    'message' => 'Gedung tidak berada pada lokasi kampus ini.'
+                    'message' => 'Gedung tidak berada pada lokasi kampus ini.',
                 ], 422);
             }
         } else {
@@ -151,7 +150,7 @@ class NavigationPointController extends Controller
 
         if ($navigationPoint->panorama) {
             $oldPath = storage_path(
-                'app/public/' . $navigationPoint->panorama
+                'app/public/'.$navigationPoint->panorama
             );
 
             if (file_exists($oldPath)) {
@@ -171,7 +170,7 @@ class NavigationPointController extends Controller
             'message' => 'Panorama titik navigasi berhasil disimpan.',
             'data' => [
                 'id' => $navigationPoint->id,
-                'panorama' => asset('storage/' . $path),
+                'panorama' => asset('storage/'.$path),
             ],
         ]);
     }
@@ -184,7 +183,7 @@ class NavigationPointController extends Controller
     ) {
         if ($navigationPoint->panorama) {
             $path = storage_path(
-                'app/public/' . $navigationPoint->panorama
+                'app/public/'.$navigationPoint->panorama
             );
 
             if (file_exists($path)) {
@@ -209,7 +208,7 @@ class NavigationPointController extends Controller
         // Hapus file panorama jika ada sebelum menghapus record dari database
         if ($navigationPoint->panorama) {
             $path = storage_path(
-                'app/public/' . $navigationPoint->panorama
+                'app/public/'.$navigationPoint->panorama
             );
 
             if (file_exists($path)) {
@@ -269,10 +268,9 @@ class NavigationPointController extends Controller
             )
             ->first();
 
-        if (!$fromPoint || !$toPoint) {
+        if (! $fromPoint || ! $toPoint) {
             return response()->json([
-                'message' =>
-                    'Titik navigasi tidak ditemukan pada lokasi kampus ini.',
+                'message' => 'Titik navigasi tidak ditemukan pada lokasi kampus ini.',
             ], 404);
         }
 
@@ -285,8 +283,7 @@ class NavigationPointController extends Controller
             $fromPoint->longitude === null
         ) {
             return response()->json([
-                'message' =>
-                    'Titik awal belum memiliki koordinat GPS.',
+                'message' => 'Titik awal belum memiliki koordinat GPS.',
             ], 422);
         }
 
@@ -296,8 +293,7 @@ class NavigationPointController extends Controller
             $toPoint->longitude === null
         ) {
             return response()->json([
-                'message' =>
-                    'Titik tujuan belum memiliki koordinat GPS.',
+                'message' => 'Titik tujuan belum memiliki koordinat GPS.',
             ], 422);
         }
 
@@ -356,8 +352,7 @@ class NavigationPointController extends Controller
 
         if ($existingPath) {
             return response()->json([
-                'message' =>
-                    'Jalur antara kedua titik tersebut sudah ada.',
+                'message' => 'Jalur antara kedua titik tersebut sudah ada.',
                 'data' => [
                     'id' => $existingPath->id,
                     'distance' => round(
@@ -380,8 +375,7 @@ class NavigationPointController extends Controller
         ]);
 
         return response()->json([
-            'message' =>
-                'Jalur berhasil dibuat dan jaraknya berhasil dihitung.',
+            'message' => 'Jalur berhasil dibuat dan jaraknya berhasil dihitung.',
             'data' => [
                 'id' => $path->id,
                 'from_point_id' => $path->from_point_id,

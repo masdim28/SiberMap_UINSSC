@@ -972,7 +972,8 @@
         /* Dinding Depan 3D (Facade Ekstrusi Tinggi Sesuai Jumlah Lantai) */
         .building-facade-3d {
             position: absolute;
-            left: 3px;   /* sama dengan inset roof agar rata */
+            left: 3px;
+            /* sama dengan inset roof agar rata */
             right: 3px;
             top: calc(100% - var(--extrusion-h, 12px));
             height: var(--extrusion-h, 12px);
@@ -1028,7 +1029,8 @@
         /* Atap Gedung 3D (Roof Plate Terangkat 3D ke Atas) */
         .building-roof-3d {
             position: absolute;
-            left: 3px;   /* jarak agar tidak menempel antar gedung */
+            left: 3px;
+            /* jarak agar tidak menempel antar gedung */
             right: 3px;
             top: calc(-1 * var(--extrusion-h, 12px));
             width: calc(100% - 6px);
@@ -1105,7 +1107,7 @@
             z-index: 300;
             opacity: 0;
             transition: opacity 0.15s, transform 0.15s;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
             max-width: 200px;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -1262,7 +1264,8 @@
             min-width: 32px;
             min-height: 28px;
             padding: 6px 8px;
-            border-radius: 6px !important; /* KOTAK / PERSEGI - BUKAN OVAL */
+            border-radius: 6px !important;
+            /* KOTAK / PERSEGI - BUKAN OVAL */
             font-size: 11px;
             font-weight: 800;
             text-align: center;
@@ -1342,7 +1345,8 @@
             height: 100%;
             pointer-events: none;
             overflow: visible;
-            z-index: 20; /* Di atas gedung (10+floors max ~15), di bawah navigation points (40) */
+            z-index: 20;
+            /* Di atas gedung (10+floors max ~15), di bawah navigation points (40) */
         }
 
         .navigation-paths {
@@ -1402,7 +1406,8 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
             pointer-events: auto;
             cursor: pointer;
-            z-index: 40; /* Di atas navigation-layer (20) dan gedung (max ~15) */
+            z-index: 40;
+            /* Di atas navigation-layer (20) dan gedung (max ~15) */
             transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
 
@@ -2354,7 +2359,8 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            z-index: 20; /* Di atas gedung (max ~15), di bawah nav points (40) */
+            z-index: 20;
+            /* Di atas gedung (max ~15), di bawah nav points (40) */
             pointer-events: none;
         }
 
@@ -3489,6 +3495,601 @@
             stroke-dasharray: 10 6;
             animation: navDashAnim 1.2s linear infinite;
         }
+
+        /* =========================================================
+           TUTORIAL USER PENGGUNA SIBERMAP (MODERN & ATTRACTIVE)
+           ========================================================= */
+        .hero-tutorial-wrapper {
+            margin: 18px 0 10px 0;
+            display: inline-flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .tutorial-hero-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #0d9488 0%, #059669 50%, #047857 100%);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 9999px;
+            color: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 10px 25px -5px rgba(5, 150, 105, 0.45), 0 8px 10px -6px rgba(5, 150, 105, 0.2);
+            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            user-select: none;
+            overflow: visible;
+        }
+
+        .tutorial-hero-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 16px 32px -6px rgba(5, 150, 105, 0.55), 0 10px 14px -6px rgba(5, 150, 105, 0.3);
+            background: linear-gradient(135deg, #0f766e 0%, #047857 50%, #065f46 100%);
+        }
+
+        .tutorial-hero-btn:active {
+            transform: translateY(1px) scale(0.99);
+        }
+
+        .tutorial-btn-pulse-glow {
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, rgba(13, 148, 136, 0.4), rgba(16, 185, 129, 0.4));
+            z-index: -1;
+            filter: blur(8px);
+            animation: tutGlowPulse 2.4s ease-in-out infinite;
+        }
+
+        @keyframes tutGlowPulse {
+
+            0%,
+            100% {
+                opacity: 0.5;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.95;
+                transform: scale(1.04);
+            }
+        }
+
+        .tutorial-btn-badge {
+            position: absolute;
+            top: -10px;
+            right: 18px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            padding: 2px 9px;
+            border-radius: 9999px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 10px rgba(217, 119, 6, 0.45);
+            animation: tutBadgeBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes tutBadgeBounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+
+        .tutorial-btn-inner {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .tutorial-btn-icon-wrapper {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.4);
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .tutorial-hero-btn:hover .tutorial-btn-icon-wrapper {
+            transform: rotate(12deg) scale(1.08);
+        }
+
+        .tutorial-btn-text {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            line-height: 1.25;
+        }
+
+        .tutorial-btn-text strong {
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.01em;
+        }
+
+        .tutorial-btn-text small {
+            font-size: 11.5px;
+            color: rgba(255, 255, 255, 0.88);
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .tutorial-btn-arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            margin-left: 6px;
+            transition: transform 0.25s ease;
+            color: #a7f3d0;
+        }
+
+        .tutorial-hero-btn:hover .tutorial-btn-arrow {
+            transform: translateX(4px);
+        }
+
+        /* Modal Overlay & Backdrop */
+        .tutorial-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .tutorial-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .tutorial-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        /* Modal Card */
+        .tutorial-modal {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 900px;
+            max-height: 92vh;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0.95) translateY(12px);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .tutorial-overlay.active .tutorial-modal {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Modal Header */
+        .tutorial-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 24px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .tutorial-header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tutorial-header-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #059669, #0d9488);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
+        }
+
+        .tutorial-header-text h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .tutorial-header-text p {
+            margin: 2px 0 0 0;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .tutorial-close-btn {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tutorial-close-btn:hover {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #ef4444;
+            transform: rotate(90deg);
+        }
+
+        /* Top Progress Bar & Dots */
+        .tutorial-progress-bar-wrap {
+            height: 4px;
+            background: #e2e8f0;
+            width: 100%;
+            position: relative;
+        }
+
+        .tutorial-progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #059669, #10b981);
+            transition: width 0.35s ease;
+        }
+
+        .tutorial-nav-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 24px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            overflow-x: auto;
+            scrollbar-width: thin;
+        }
+
+        .tutorial-tab-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .tutorial-tab-pill:hover {
+            border-color: #10b981;
+            color: #047857;
+            background: #ecfdf5;
+        }
+
+        .tutorial-tab-pill.active {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: #ffffff;
+            border-color: #047857;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
+        }
+
+        .tutorial-tab-pill.completed {
+            border-color: #a7f3d0;
+            color: #047857;
+            background: #f0fdf4;
+        }
+
+        /* Modal Body */
+        .tutorial-modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .tutorial-step-card {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 768px) {
+            .tutorial-step-card {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Image Showcase Card */
+        .tutorial-image-container {
+            position: relative;
+            background: #0f172a;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.25);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            min-height: 280px;
+        }
+
+        .tutorial-image-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(6px);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tutorial-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            transition: transform 0.35s ease;
+            cursor: pointer;
+        }
+
+        .tutorial-image-container:hover .tutorial-img {
+            transform: scale(1.02);
+        }
+
+        .tutorial-image-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.6) 70%, transparent 100%);
+            padding: 24px 16px 10px;
+            color: #ffffff;
+            font-size: 12px;
+            line-height: 1.4;
+            z-index: 2;
+        }
+
+        /* Step Details Column */
+        .tutorial-details-col {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .tutorial-step-header {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tutorial-step-category {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #059669;
+            background: #ecfdf5;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            width: fit-content;
+        }
+
+        .tutorial-step-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.3;
+        }
+
+        .tutorial-step-desc {
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Instructions List */
+        .tutorial-points-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tutorial-point-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 13.5px;
+            color: #334155;
+            line-height: 1.5;
+            background: #f8fafc;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border-left: 3px solid #059669;
+            transition: all 0.2s ease;
+        }
+
+        .tutorial-point-item:hover {
+            background: #f1f5f9;
+            transform: translateX(3px);
+        }
+
+        .tutorial-point-number {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #059669;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* Pro Tip Box */
+        .tutorial-tip-box {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 1px solid #fde68a;
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .tutorial-tip-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .tutorial-tip-text {
+            font-size: 12.5px;
+            color: #92400e;
+            line-height: 1.45;
+        }
+
+        .tutorial-tip-text strong {
+            color: #78350f;
+            display: block;
+            margin-bottom: 2px;
+            font-weight: 700;
+        }
+
+        /* Modal Footer */
+        .tutorial-modal-footer {
+            padding: 16px 24px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .tutorial-counter {
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .tutorial-footer-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tut-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .tut-btn-secondary {
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .tut-btn-secondary:hover:not(:disabled) {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .tut-btn-secondary:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .tut-btn-primary {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+        }
+
+        .tut-btn-primary:hover {
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .tut-btn-finish {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+        }
+
+        .tut-btn-finish:hover {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            box-shadow: 0 6px 16px rgba(217, 119, 6, 0.5);
+            transform: translateY(-1px);
+        }
     </style>
 </head>
 
@@ -3553,10 +4154,32 @@
                 <h1 class="hero-title">
                     Jelajahi Kampus <span class="text-gradient">UINSSC</span>
                 </h1>
-                <p class="hero-subtitle">
-                    SiberMap UINSSC Membantu memudahkan aktivitas civitas akademika dan pengunjung dalam menemukan
-                    lokasi gedung, ruangan, fasilitas, serta memberikan informasi Rute Terpendek antar lokasi.
-                </p>
+
+                <!-- Tombol Tutorial Penggunaan SiberMap (Tepat di bawah tulisan Jelajahi Kampus UINSSC) -->
+                <div class="hero-tutorial-wrapper">
+                    <button type="button" class="tutorial-hero-btn" onclick="openTutorial()" id="btn-start-tutorial"
+                        title="Klik untuk membuka tutorial lengkap SiberMap">
+                        <span class="tutorial-btn-pulse-glow"></span>
+                        <span class="tutorial-btn-badge">PANDUAN LENGKAP</span>
+                        <div class="tutorial-btn-inner">
+                            <span class="tutorial-btn-icon-wrapper">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                    <polyline points="2 17 12 22 22 17"></polyline>
+                                    <polyline points="2 12 12 17 22 12"></polyline>
+                                </svg>
+                            </span>
+                            <span class="tutorial-btn-text">
+                                <strong>Panduan Tutorial SiberMap</strong>
+                                <small>Pencarian, Navigasi Outdoor/Indoor &amp; Panorama 360°</small>
+                            </span>
+                            <span class="tutorial-btn-arrow">➔</span>
+                        </div>
+                    </button>
+                </div>
+
+
             </div>
 
             <div id="location-grid" class="location-grid"></div>
@@ -3630,32 +4253,34 @@
                         <button type="button" class="map-ctrl-btn" title="Zoom Out"
                             onclick="campusPanZoom.zoomOut()">−</button>
                         <div class="map-ctrl-divider"></div>
-                        <button type="button" class="map-ctrl-btn map-compass-btn" title="Arahkan ke Utara (Reset Putaran)"
-                            onclick="campusPanZoom.resetRotation()">
+                        <button type="button" class="map-ctrl-btn map-compass-btn"
+                            title="Arahkan ke Utara (Reset Putaran)" onclick="campusPanZoom.resetRotation()">
                             <svg class="map-compass-icon" viewBox="0 0 24 24" fill="none">
                                 <polygon points="12,2 8,12 12,9" fill="#ef4444" />
                                 <polygon points="12,2 16,12 12,9" fill="#dc2626" />
                                 <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
                                 <polygon points="12,22 16,12 12,15" fill="#64748b" />
-                                <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                                <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1" />
                             </svg>
                         </button>
                         <button type="button" class="map-ctrl-btn" title="Putar Kiri (-45°)"
                             onclick="campusPanZoom.rotateLeft()">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                                <path d="M3 3v5h5"/>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                                <path d="M3 3v5h5" />
                             </svg>
                         </button>
                         <button type="button" class="map-ctrl-btn" title="Putar Kanan (+45°)"
                             onclick="campusPanZoom.rotateRight()">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
-                                <path d="M21 3v5h-5"/>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                                <path d="M21 3v5h-5" />
                             </svg>
                         </button>
-                        <button type="button" class="map-ctrl-btn" title="Reset Tampilan" onclick="campusPanZoom.reset()"
-                            style="font-size:13px;">↺</button>
+                        <button type="button" class="map-ctrl-btn" title="Reset Tampilan"
+                            onclick="campusPanZoom.reset()" style="font-size:13px;">↺</button>
                     </div>
 
                     <!-- Touch Hint -->
@@ -3796,28 +4421,30 @@
                         <button type="button" class="map-ctrl-btn" title="Zoom Out"
                             onclick="floorPanZoom.zoomOut()">−</button>
                         <div class="map-ctrl-divider"></div>
-                        <button type="button" class="map-ctrl-btn map-compass-btn" title="Arahkan ke Utara (Reset Putaran)"
-                            onclick="floorPanZoom.resetRotation()">
+                        <button type="button" class="map-ctrl-btn map-compass-btn"
+                            title="Arahkan ke Utara (Reset Putaran)" onclick="floorPanZoom.resetRotation()">
                             <svg class="map-compass-icon" viewBox="0 0 24 24" fill="none">
                                 <polygon points="12,2 8,12 12,9" fill="#ef4444" />
                                 <polygon points="12,2 16,12 12,9" fill="#dc2626" />
                                 <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
                                 <polygon points="12,22 16,12 12,15" fill="#64748b" />
-                                <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                                <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1" />
                             </svg>
                         </button>
                         <button type="button" class="map-ctrl-btn" title="Putar Kiri (-45°)"
                             onclick="floorPanZoom.rotateLeft()">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                                <path d="M3 3v5h5"/>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                                <path d="M3 3v5h5" />
                             </svg>
                         </button>
                         <button type="button" class="map-ctrl-btn" title="Putar Kanan (+45°)"
                             onclick="floorPanZoom.rotateRight()">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
-                                <path d="M21 3v5h-5"/>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                                <path d="M21 3v5h-5" />
                             </svg>
                         </button>
                         <button type="button" class="map-ctrl-btn" title="Reset Tampilan" onclick="floorPanZoom.reset()"
@@ -3892,6 +4519,68 @@
         </section>
 
     </main>
+
+
+    <!-- =========================================================
+         TUTORIAL USER MODAL (PANDUAN INTERAKTIF SIBERMAP)
+    ========================================================== -->
+    <div id="tutorial-overlay" class="tutorial-overlay" role="dialog" aria-modal="true"
+        aria-labelledby="tutorial-modal-title">
+        <div class="tutorial-backdrop" onclick="closeTutorial()"></div>
+        <div class="tutorial-modal">
+            <!-- Modal Header -->
+            <div class="tutorial-modal-header">
+                <div class="tutorial-header-brand">
+                    <div class="tutorial-header-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                            <polyline points="2 17 12 22 22 17"></polyline>
+                            <polyline points="2 12 12 17 22 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="tutorial-header-text">
+                        <h3 id="tutorial-modal-title">Panduan Penggunaan SiberMap UINSSC</h3>
+                        <p>Pelajari fitur pencarian, rute outdoor &amp; indoor, dan panorama 360° interaktif</p>
+                    </div>
+                </div>
+                <button type="button" class="tutorial-close-btn" onclick="closeTutorial()" aria-label="Tutup Tutorial">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="tutorial-progress-bar-wrap">
+                <div id="tutorial-progress-bar" class="tutorial-progress-bar-fill" style="width: 12.5%;"></div>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="tutorial-nav-tabs" id="tutorial-tabs-list">
+                <!-- Tabs filled by JavaScript -->
+            </div>
+
+            <!-- Modal Dynamic Content Body -->
+            <div class="tutorial-modal-body" id="tutorial-body-content">
+                <!-- Step card injected by JavaScript -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="tutorial-modal-footer">
+                <div class="tutorial-counter" id="tutorial-step-counter">
+                    Langkah <strong>1</strong> dari <strong>8</strong>
+                </div>
+                <div class="tutorial-footer-actions">
+                    <button type="button" class="tut-btn tut-btn-secondary" id="tut-prev-btn" onclick="tutorialPrev()"
+                        disabled>
+                        &larr; Sebelumnya
+                    </button>
+                    <button type="button" class="tut-btn tut-btn-primary" id="tut-next-btn" onclick="tutorialNext()">
+                        Selanjutnya &rarr;
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 
     <!-- =========================================================
@@ -12594,6 +13283,290 @@
                 document.querySelectorAll('.navigation-point.is-active, .nav-route-marker.is-active, .floor-point-container.is-active').forEach(function (el) {
                     el.classList.remove('is-active');
                 });
+            }
+        });
+
+        /* =========================================================
+           TUTORIAL PENGGUNA SIBERMAP (MODERN STEP-BY-STEP)
+           ========================================================= */
+        const SIBERMAP_TUTORIAL_STEPS = [
+            {
+                step: 1,
+                tag: 'Pencarian Lokasi',
+                title: 'Cari Gedung atau Ruangan Tujuan',
+                image: '{{ asset("Tutorial User/1.png") }}',
+                caption: 'Ketik nama gedung/ruangan di kotak pencarian bagian atas untuk saran instan.',
+                desc: 'Temukan lokasi tujuan Anda di lingkungan kampus UINSSC dengan cepat menggunakan fitur pencarian terintegrasi.',
+                points: [
+                    'Ketik nama gedung, fakultas, atau ruangan di kolom pencarian pada header atas.',
+                    'Daftar hasil pencarian relevan akan langsung muncul secara otomatis di bawah kolom.',
+                    'Klik tombol <strong>"Arahkan Navigasi ke Sini"</strong> untuk langsung membuat rute menuju lokasi tersebut.'
+                ],
+                tip: 'Anda juga bisa mengklik tombol <strong>"Lihat Denah"</strong> jika ingin meninjau denah lantai dan daftar ruangan terlebih dahulu.'
+            },
+            {
+                step: 2,
+                tag: 'Cek Posisi Awal',
+                title: 'Deteksi Lokasi & Panduan Akses Kampus',
+                image: '{{ asset("Tutorial User/2.png") }}',
+                caption: 'SiberMap mendeteksi posisi Anda dan menyediakan rute luar kampus via Google Maps atau panduan kampus.',
+                desc: 'Sistem dapat mengenali posisi Anda baik saat berada di luar kampus maupun di dalam area kampus UINSSC.',
+                points: [
+                    'Jika Anda terdeteksi berada di luar kampus, muncul opsi <strong>"Buka Rute di Google Maps"</strong> menuju gerbang kampus.',
+                    'Klik <strong>"Gunakan Panduan Kampus SiberMap"</strong> untuk melanjutkan perencanaan navigasi di dalam kampus.',
+                    'SiberMap menghubungkan perjalanan Anda secara mulus mulai dari luar hingga masuk ke gerbang kampus.'
+                ],
+                tip: 'Aktifkan izin GPS/Lokasi di peramban (browser) HP atau laptop Anda untuk akurasi posisi awal yang optimal.'
+            },
+            {
+                step: 3,
+                tag: 'Input Lokasi Awal',
+                title: 'Tentukan Titik Awal (Manual / Klik Denah)',
+                image: '{{ asset("Tutorial User/3.png") }}',
+                caption: 'Pilih titik awal keberangkatan Anda melalui formulir gedung/ruangan atau klik langsung titik di peta denah.',
+                desc: 'Tentukan dari mana Anda akan memulai perjalanan menuju ruangan atau gedung yang ingin dikunjungi.',
+                points: [
+                    'Pilih Gedung, Lantai, dan Ruangan awal Anda melalui form dropdown penentuan lokasi.',
+                    'Atau klik langsung pada salah satu titik/marker di denah peta kampus untuk menetapkan titik awal.',
+                    'Setelah titik awal dan tujuan terpilih, klik tombol hijau <strong>"Mulai Navigasi"</strong>.'
+                ],
+                tip: 'Jika Anda berada di area jalan/taman luar gedung, pilih titik gerbang atau persimpangan terdekat sebagai titik awal Anda.'
+            },
+            {
+                step: 4,
+                tag: 'Navigasi Outdoor',
+                title: 'Ikuti Rute Jalur Outdoor & Titik Persimpangan',
+                image: '{{ asset("Tutorial User/4.png") }}',
+                caption: 'Garis rute biru aktif dan pin nomor persimpangan memandu rute jalan kaki luar ruangan.',
+                desc: 'Peta luar ruangan menampilkan garis rute tercepat dengan nomor urut di setiap persimpangan jalan.',
+                points: [
+                    'Ikuti jalur garis biru beranimasi di peta outdoor yang menghubungkan lokasi Anda ke gedung tujuan.',
+                    'Setiap persimpangan jalan diberi pin bernomor (1, 2, 3, dst.) sesuai urutan langkah perjalanan.',
+                    'pada pin nomor persimpangan untuk membaca instruksi arah belok (lurus, belok kiri, belok kanan).'
+                ],
+                tip: 'Gunakan gestur cubit (pinch) pada HP atau scroll mouse di laptop untuk memperbesar dan memperkecil peta.'
+            },
+            {
+                step: 5,
+                tag: 'Panorama 360° Outdoor',
+                title: 'Lihat Panorama 360° di Persimpangan Jalan',
+                image: '{{ asset("Tutorial User/5.png") }}',
+                caption: 'Foto 360° interaktif di persimpangan jalan outdoor untuk memastikan arah belokan Anda benar.',
+                desc: 'Pastikan Anda tidak salah jalan dengan melihat foto panorama 360 derajat nyata di setiap persimpangan kampus.',
+                points: [
+                    'Klik pin persimpangan jalan atau ikon 360° pada rute yang Anda lalui.',
+                    'Jendela visual foto 360° interaktif akan terbuka sesuai kondisi nyata di lapangan.',
+                    'Geser layar ke segala arah (360°) untuk mengamati landmark seperti pohon, papan nama, atau pintu masuk.'
+                ],
+                tip: 'Fitur panorama 360° ini sangat berguna mengenali situasi sekeliling sebelum Anda melangkah lebih jauh.'
+            },
+            {
+                step: 6,
+                tag: 'Tiba di Gedung',
+                title: 'Rincian Langkah & Masuk ke Navigasi Indoor',
+                image: '{{ asset("Tutorial User/6.png") }}',
+                caption: 'Panduan rute outdoor selesai, lanjutkan masuk ke dalam gedung untuk navigasi ruangan indoor.',
+                desc: 'Setelah menyelesaikan perjalanan rute luar gedung dan tiba di pintu masuk, beralihlah ke navigasi denah dalam gedung.',
+                points: [
+                    'Lihat rincian jarak dan panduan belokan langkah demi langkah di panel navigasi samping.',
+                    'Setelah tiba di depan gedung tujuan, klik tombol <strong>"Sudah Sampai di Gedung? Masuk & Navigasi ke Ruangan (Indoor)"</strong>.',
+                    'Sistem akan otomatis mengalihkan tampilan ke denah lantai dalam gedung tujuan Anda.'
+                ],
+                tip: 'Panel navigasi samping juga menampilkan estimasi waktu tempuh jalan kaki santai hingga ke gedung.'
+            },
+            {
+                step: 7,
+                tag: 'Navigasi Indoor',
+                title: 'Navigasi Denah Lantai Dalam Gedung (Indoor)',
+                image: '{{ asset("Tutorial User/7.png") }}',
+                caption: 'Denah interaktif lantai menampilkan jalur lorong, tangga/lift, dan posisi ruangan tujuan.',
+                desc: 'Panduan navigasi berlanjut di dalam gedung hingga tepat di depan pintu ruangan yang Anda tuju.',
+                points: [
+                    'Denah lantai menampilkan lorong jalan, letak tangga penghubung lantai, lift, serta tata letak ruangan.',
+                    'Garis rute indoor memandu Anda dari pintu masuk gedung menuju lantai dan ruangan tujuan yang tepat.',
+                    'Gunakan tombol pemilih lantai (Lantai 1, Lantai 2, dst.) untuk melihat rute di lantai yang berbeda.'
+                ],
+                tip: 'Klik pada ruangan mana saja di denah lantai untuk melihat detail informasi nama dan kode ruangan.'
+            },
+            {
+                step: 8,
+                tag: 'Panorama 360° Indoor',
+                title: 'Panorama 360° Indoor & Sampai di Tujuan',
+                image: '{{ asset("Tutorial User/8.png") }}',
+                caption: 'Verifikasi koridor dan interior ruangan tujuan dengan foto panorama 360° sebelum sampai.',
+                desc: 'Pastikan ruangan tujuan Anda dengan melihat panorama 360° koridor dan bagian dalam ruangan.',
+                points: [
+                    'Klik ikon titik 360° di lorong atau di dalam ruangan pada denah lantai.',
+                    'Tampilan foto panorama 360° nyata di dalam ruangan/koridor akan terbuka secara interaktif.',
+                    'Selamat! Anda telah memahami seluruh fitur SiberMap UINSSC dan siap menjelajahi kampus dengan percaya diri!'
+                ],
+                tip: 'Klik tombol "Selesai & Coba Sekarang" untuk langsung mulai mencoba mencari ruangan favorit Anda!'
+            }
+        ];
+
+        let currentTutorialStepIndex = 0;
+
+        function openTutorial(stepIndex = 0) {
+            currentTutorialStepIndex = Math.max(0, Math.min(stepIndex, SIBERMAP_TUTORIAL_STEPS.length - 1));
+            renderTutorialTabs();
+            renderTutorialStep(currentTutorialStepIndex);
+
+            const overlay = document.getElementById('tutorial-overlay');
+            if (overlay) {
+                overlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeTutorial() {
+            const overlay = document.getElementById('tutorial-overlay');
+            if (overlay) {
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function renderTutorialTabs() {
+            const tabsList = document.getElementById('tutorial-tabs-list');
+            if (!tabsList) return;
+
+            tabsList.innerHTML = SIBERMAP_TUTORIAL_STEPS.map((s, idx) => {
+                const isActive = idx === currentTutorialStepIndex;
+                const isCompleted = idx < currentTutorialStepIndex;
+                const statusClass = isActive ? 'active' : (isCompleted ? 'completed' : '');
+                return `
+                    <button type="button" class="tutorial-tab-pill ${statusClass}" onclick="goToTutorialStep(${idx})">
+                        <span>${isCompleted ? '✓' : (idx + 1)}</span>
+                        <span>${s.tag}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderTutorialStep(index) {
+            const step = SIBERMAP_TUTORIAL_STEPS[index];
+            if (!step) return;
+
+            // Update Progress Bar
+            const total = SIBERMAP_TUTORIAL_STEPS.length;
+            const progressPercent = ((index + 1) / total) * 100;
+            const progressBar = document.getElementById('tutorial-progress-bar');
+            if (progressBar) {
+                progressBar.style.width = progressPercent + '%';
+            }
+
+            // Update Counter
+            const counter = document.getElementById('tutorial-step-counter');
+            if (counter) {
+                counter.innerHTML = `Langkah <strong>${index + 1}</strong> dari <strong>${total}</strong>`;
+            }
+
+            // Update Navigation Buttons
+            const prevBtn = document.getElementById('tut-prev-btn');
+            const nextBtn = document.getElementById('tut-next-btn');
+
+            if (prevBtn) {
+                prevBtn.disabled = index === 0;
+            }
+
+            if (nextBtn) {
+                if (index === total - 1) {
+                    nextBtn.className = 'tut-btn tut-btn-finish';
+                    nextBtn.innerHTML = 'Selesai &amp; Coba Sekarang 🎉';
+                } else {
+                    nextBtn.className = 'tut-btn tut-btn-primary';
+                    nextBtn.innerHTML = 'Selanjutnya &rarr;';
+                }
+            }
+
+            // Update Tabs Status
+            renderTutorialTabs();
+
+            // Render Card Body
+            const bodyContent = document.getElementById('tutorial-body-content');
+            if (bodyContent) {
+                bodyContent.innerHTML = `
+                    <div class="tutorial-step-card">
+                        <!-- Left: Visual Screenshot -->
+                        <div class="tutorial-image-container">
+                            <div class="tutorial-image-tag">
+                                <span>📸</span> ${step.tag}
+                            </div>
+                            <img src="${step.image}" alt="${step.title}" class="tutorial-img" onclick="window.open('${step.image}', '_blank')" title="Klik untuk melihat gambar ukuran penuh">
+                            <div class="tutorial-image-caption">
+                                ${step.caption}
+                            </div>
+                        </div>
+
+                        <!-- Right: Action Instructions -->
+                        <div class="tutorial-details-col">
+                            <div class="tutorial-step-header">
+                                <span class="tutorial-step-category">Langkah ${step.step} dari ${total} &bull; ${step.tag}</span>
+                                <h4 class="tutorial-step-title">${step.title}</h4>
+                                <p class="tutorial-step-desc">${step.desc}</p>
+                            </div>
+
+                            <ul class="tutorial-points-list">
+                                ${step.points.map((p, i) => `
+                                    <li class="tutorial-point-item">
+                                        <span class="tutorial-point-number">${i + 1}</span>
+                                        <div>${p}</div>
+                                    </li>
+                                `).join('')}
+                            </ul>
+
+                            <div class="tutorial-tip-box">
+                                <div class="tutorial-tip-icon">💡</div>
+                                <div class="tutorial-tip-text">
+                                    <strong>Tips Penggunaan:</strong>
+                                    ${step.tip}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function tutorialNext() {
+            if (currentTutorialStepIndex < SIBERMAP_TUTORIAL_STEPS.length - 1) {
+                currentTutorialStepIndex++;
+                renderTutorialStep(currentTutorialStepIndex);
+            } else {
+                closeTutorial();
+                const searchInput = document.getElementById('search-input');
+                if (searchInput) {
+                    searchInput.focus();
+                    searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        function tutorialPrev() {
+            if (currentTutorialStepIndex > 0) {
+                currentTutorialStepIndex--;
+                renderTutorialStep(currentTutorialStepIndex);
+            }
+        }
+
+        function goToTutorialStep(index) {
+            if (index >= 0 && index < SIBERMAP_TUTORIAL_STEPS.length) {
+                currentTutorialStepIndex = index;
+                renderTutorialStep(currentTutorialStepIndex);
+            }
+        }
+
+        // Keyboard & Backdrop support for Tutorial
+        document.addEventListener('keydown', function (e) {
+            const overlay = document.getElementById('tutorial-overlay');
+            if (!overlay || !overlay.classList.contains('active')) return;
+
+            if (e.key === 'Escape') {
+                closeTutorial();
+            } else if (e.key === 'ArrowRight') {
+                tutorialNext();
+            } else if (e.key === 'ArrowLeft') {
+                tutorialPrev();
             }
         });
 

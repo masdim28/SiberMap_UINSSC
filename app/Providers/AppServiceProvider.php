@@ -36,7 +36,6 @@ class AppServiceProvider extends ServiceProvider
                 $floorsCount = Floor::count();
                 $roomsCount = Room::count();
                 $mediaCount = RoomImage::count()
-                                + Building::whereNotNull('panorama')->where('panorama', '!=', '')->count()
                                 + Floor::whereNotNull('panorama')->where('panorama', '!=', '')->count();
 
                 $view->with([

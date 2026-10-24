@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Gedung - SiberMap UINSSC</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/Logo UINSSC White.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -229,16 +231,11 @@
                                                     </p>
                                                 @endif
 
-                                                <!-- STATUS + PANORAMA INFO -->
+                                                <!-- STATUS INFO -->
                                                 <div class="flex items-center gap-2 flex-wrap mb-3 mt-auto pt-2">
                                                     <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold {{ $building->status ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
                                                         {{ $building->status ? 'Aktif' : 'Nonaktif' }}
                                                     </span>
-                                                    @if($building->panorama)
-                                                        <span class="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-semibold">
-                                                            📷 360°
-                                                        </span>
-                                                    @endif
                                                 </div>
 
                                                 <!-- ACTIONS -->

@@ -136,13 +136,6 @@ class BuildingController extends Controller
                 'max:5120',
             ],
 
-            'panorama' => [
-                'nullable',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:20480',
-            ],
-
             'status' => [
                 'nullable',
                 'boolean',
@@ -183,21 +176,6 @@ class BuildingController extends Controller
                 $request
                     ->file('image')
                     ->store('buildings', 'public');
-
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Upload panorama gedung
-        |--------------------------------------------------------------------------
-        */
-
-        if ($request->hasFile('panorama')) {
-
-            $validated['panorama'] =
-                $request
-                    ->file('panorama')
-                    ->store('building-panoramas', 'public');
 
         }
 
@@ -301,13 +279,6 @@ class BuildingController extends Controller
                 'max:5120',
             ],
 
-            'panorama' => [
-                'nullable',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:20480',
-            ],
-
             'status' => [
                 'nullable',
                 'boolean',
@@ -341,34 +312,6 @@ class BuildingController extends Controller
                 $request
                     ->file('image')
                     ->store('buildings', 'public');
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Ganti panorama gedung
-        |--------------------------------------------------------------------------
-        */
-
-        if ($request->hasFile('panorama')) {
-
-            if (
-                $building->panorama &&
-                Storage::disk('public')
-                    ->exists($building->panorama)
-            ) {
-
-                Storage::disk('public')
-                    ->delete($building->panorama);
-
-            }
-
-            $validated['panorama'] =
-                $request
-                    ->file('panorama')
-                    ->store(
-                        'building-panoramas',
-                        'public'
-                    );
         }
 
         $building->update(
@@ -410,18 +353,7 @@ class BuildingController extends Controller
         }
 
         // =========================================
-        // 2. Hapus panorama gedung
-        // =========================================
-        if ($building->panorama) {
-            $panoramaPath = storage_path('app/public/'.$building->panorama);
-
-            if (file_exists($panoramaPath)) {
-                unlink($panoramaPath);
-            }
-        }
-
-        // =========================================
-        // 3. Hapus semua media ruangan
+        // 2. Hapus semua media ruangan
         // =========================================
         foreach ($building->floors as $floor) {
 
@@ -505,6 +437,10 @@ class BuildingController extends Controller
                 'numeric',
             ],
 
+            'buildings.*.boundary' => [
+                'nullable',
+            ],
+
         ]);
 
         foreach (
@@ -525,19 +461,24 @@ class BuildingController extends Controller
                 continue;
             }
 
-            $building->update([
-
+            $updateData = [
                 'position_x' => $data['position_x'],
-
                 'position_y' => $data['position_y'],
-
                 'width' => $data['width'],
-
                 'height' => $data['height'],
-
                 'rotation' => $data['rotation'] ?? 0,
+            ];
 
-            ]);
+            if (array_key_exists('boundary', $data)) {
+                $boundary = $data['boundary'];
+                if (is_string($boundary)) {
+                    $decoded = json_decode($boundary, true);
+                    $boundary = (json_last_error() === JSON_ERROR_NONE) ? $decoded : null;
+                }
+                $updateData['boundary'] = $boundary;
+            }
+
+            $building->update($updateData);
 
         }
 
@@ -548,31 +489,5 @@ class BuildingController extends Controller
             'message' => 'Posisi denah gedung berhasil disimpan.',
 
         ]);
-    }
-
-    /**
-     * Hapus panorama gedung.
-     */
-    public function deletePanorama(Building $building)
-    {
-        if ($building->panorama) {
-
-            $panoramaPath = storage_path(
-                'app/public/'.$building->panorama
-            );
-
-            if (file_exists($panoramaPath)) {
-                unlink($panoramaPath);
-            }
-        }
-
-        $building->update([
-            'panorama' => null,
-        ]);
-
-        return back()->with(
-            'success',
-            'Panorama 360° gedung berhasil dihapus.'
-        );
     }
 }

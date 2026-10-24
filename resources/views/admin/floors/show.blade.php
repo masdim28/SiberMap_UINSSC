@@ -43,6 +43,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $floor->name }} - SiberMap UINSSC</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/Logo UINSSC White.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 

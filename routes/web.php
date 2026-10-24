@@ -100,11 +100,6 @@ Route::middleware(['auth', 'admin'])
             [BuildingController::class, 'savePositions']
         )->name('locations.buildings.positions');
 
-        Route::delete(
-            '/buildings/{building}/panorama',
-            [BuildingController::class, 'deletePanorama']
-        )->name('buildings.panorama.destroy');
-
         /*
         |--------------------------------------------------------------------------
         | Navigation Points & Panoramas
@@ -260,7 +255,7 @@ Route::middleware(['auth', 'admin'])
 Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/dashboard', function () {
-        return view('dashboard');
+        return redirect()->route('admin.dashboard');
     })->name('dashboard');
 
     Route::get('/profile', [ProfileController::class, 'edit'])

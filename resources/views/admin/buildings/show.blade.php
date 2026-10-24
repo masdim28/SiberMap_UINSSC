@@ -6,11 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{{ $building->name }} - SiberMap UINSSC</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/Logo UINSSC White.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
-    <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
 </head>
 
 <body class="bg-[#F4F6F4] text-gray-800 antialiased font-sans" x-data="{ sidebarOpen: false }">
@@ -152,21 +151,24 @@
                                         <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Kode
                                             Gedung</p>
                                         <p class="font-semibold text-gray-800 mt-1 text-sm font-mono">
-                                            {{ $building->code ?: '-' }}</p>
+                                            {{ $building->code ?: '-' }}
+                                        </p>
                                     </div>
 
                                     <div>
                                         <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Lokasi
                                             Kampus</p>
                                         <p class="font-semibold text-[#52796F] mt-1 text-sm">
-                                            {{ $building->location->name }}</p>
+                                            {{ $building->location->name }}
+                                        </p>
                                     </div>
 
                                     <div>
                                         <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Jumlah
                                             Lantai</p>
                                         <p class="font-semibold text-gray-800 mt-1 text-sm">
-                                            {{ $building->floors->count() }} lantai</p>
+                                            {{ $building->floors->count() }} lantai
+                                        </p>
                                     </div>
 
                                     <div class="sm:col-span-2 pt-2 border-t border-gray-100">
@@ -181,67 +183,6 @@
                         </div>
                     </div>
 
-                </div>
-
-                {{-- PANORAMA 360° GEDUNG --}}
-                <div class="mb-8 rounded-2xl bg-white p-5 sm:p-6 shadow-xs border border-gray-200/70">
-                    <div class="mb-4 flex items-center justify-between gap-4">
-                        <div>
-                            <h3 class="text-base sm:text-lg font-bold text-[#2D3B32]">
-                                Panorama 360° Gedung
-                            </h3>
-                            <p class="text-xs text-gray-500 mt-0.5">
-                                Tampilan interaktif area depan atau sekitar gedung.
-                            </p>
-                        </div>
-
-                        @if ($building->panorama)
-                            <span
-                                class="shrink-0 px-2.5 py-1 text-[11px] font-semibold rounded-full bg-[#E9F5EC] text-[#52796F] border border-[#84A98C]/30">
-                                Tersedia
-                            </span>
-                        @else
-                            <span
-                                class="shrink-0 px-2.5 py-1 text-[11px] font-semibold rounded-full bg-gray-100 text-gray-500">
-                                Belum Tersedia
-                            </span>
-                        @endif
-                    </div>
-
-                    @if ($building->panorama)
-                        <div id="building-panorama-viewer"
-                            class="overflow-hidden rounded-xl bg-gray-900 border border-gray-200"
-                            style="width: 100%; height: 400px;"></div>
-
-                        <div
-                            class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-500">
-                            <p>💡 Geser panorama untuk melihat sekeliling gedung · Scroll untuk zoom</p>
-
-                            <form action="{{ route('buildings.panorama.destroy', $building) }}" method="POST"
-                                onsubmit="return confirm('Yakin ingin menghapus panorama 360° gedung ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-red-600 hover:text-red-700 font-semibold underline">
-                                    Hapus Panorama
-                                </button>
-                            </form>
-                        </div>
-                    @else
-                        <div class="rounded-xl border-2 border-dashed border-gray-200 bg-[#F8FAFC] p-8 text-center">
-                            <div
-                                class="w-12 h-12 bg-white text-gray-400 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-xs">
-                                <span class="text-xl">🌐</span>
-                            </div>
-                            <p class="text-xs font-semibold text-[#2D3B32]">Panorama 360° Belum Tersedia</p>
-                            <p class="text-[11px] text-gray-400 mt-0.5">Upload gambar panorama equirectangular melalui menu
-                                Edit Gedung.</p>
-
-                            <a href="{{ route('buildings.edit', $building) }}"
-                                class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-[#84A98C] text-white text-xs font-semibold rounded-xl hover:bg-[#52796F] transition shadow-xs">
-                                <span>+ Upload Panorama</span>
-                            </a>
-                        </div>
-                    @endif
                 </div>
 
                 {{-- DAFTAR LANTAI --}}
@@ -345,25 +286,6 @@
         </div>
 
     </div>
-
-    @if ($building->panorama)
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                pannellum.viewer('building-panorama-viewer', {
-                    type: 'equirectangular',
-                    panorama: @json(asset('storage/' . $building->panorama)),
-                    autoLoad: true,
-                    showControls: true,
-                    compass: true,
-                    mouseZoom: true,
-                    draggable: true,
-                    hfov: 100,
-                    pitch: 0,
-                    yaw: 0
-                });
-            });
-        </script>
-    @endif
 
 </body>
 

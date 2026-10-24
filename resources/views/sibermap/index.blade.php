@@ -9,6 +9,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>SiberMap UINSSC - Peta & Navigasi Kampus</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/Logo UINSSC White.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -809,7 +811,7 @@
             height: 600px;
             left: 0;
             top: 0;
-            transform-origin: 0 0;
+            transform-origin: 500px 300px;
             will-change: transform;
             background-color: #eef7f4;
             background-image:
@@ -875,6 +877,31 @@
 
         .map-ctrl-btn:active {
             transform: scale(0.95);
+        }
+
+        .map-ctrl-divider {
+            width: 100%;
+            height: 1px;
+            background: #cbd5e1;
+            margin: 2px 0;
+            opacity: 0.7;
+        }
+
+        .map-compass-btn {
+            position: relative;
+            color: #064e3b;
+        }
+
+        .map-compass-icon {
+            width: 18px;
+            height: 18px;
+            display: block;
+            pointer-events: none;
+            transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        .map-ctrl-btn svg {
+            pointer-events: none;
         }
 
         .map-zoom-level {
@@ -1008,6 +1035,8 @@
             height: 100%;
             z-index: 3;
             pointer-events: auto;
+            /* overflow visible agar .building-name-overlay tidak ter-clip */
+            overflow: visible;
         }
 
         .building-roof-plate {
@@ -1033,22 +1062,77 @@
             justify-content: center;
             gap: 2px;
             width: 100%;
-            overflow: hidden;
             text-align: center;
+            /* overflow visible agar tidak terpotong clip-path parent */
+            overflow: visible;
+        }
+
+        /* Floating label nama gedung — di luar area clip-path, selalu terlihat */
+        .building-name-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            z-index: 10;
+            pointer-events: none;
+            padding: 4px 6px;
+            box-sizing: border-box;
+        }
+
+        /* Tooltip nama gedung saat hover */
+        .public-building:hover .building-name-full-tooltip,
+        .start-map-building:hover .building-name-full-tooltip {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-4px);
+        }
+
+        .building-name-full-tooltip {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%) translateY(0);
+            background: rgba(6, 78, 59, 0.95);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 300;
+            opacity: 0;
+            transition: opacity 0.15s, transform 0.15s;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .building-name-full-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: rgba(6, 78, 59, 0.95);
         }
 
         .building-roof-name {
             display: block;
-            font-size: 11.5px;
+            font-size: 10px;
             font-weight: 800;
             color: #064e3b;
-            line-height: 1.2;
+            line-height: 1.25;
             max-width: 100%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: normal;
             word-break: break-word;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+            overflow-wrap: anywhere;
+            hyphens: auto;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+            text-align: center;
         }
 
         .building-roof-badge {
@@ -1085,6 +1169,28 @@
             filter: brightness(1.1);
         }
 
+        /* Hover Effect untuk Gedung Bentuk Kustom (SVG 3D) */
+        .building-custom-3d-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .public-building:hover .building-custom-3d-svg .bld-roof-poly,
+        .start-map-building:hover .building-custom-3d-svg .bld-roof-poly {
+            fill: #ecfdf5 !important;
+            filter: drop-shadow(0 2px 6px rgba(5, 150, 105, 0.35));
+        }
+
+        .public-building:hover .building-custom-3d-svg .bld-wall-poly,
+        .start-map-building:hover .building-custom-3d-svg .bld-wall-poly {
+            filter: brightness(1.12);
+        }
+
         /* Selected State (Target Navigasi atau Posisi Terpilih) */
         .public-building.selected,
         .start-map-building.is-selected {
@@ -1099,13 +1205,17 @@
         }
 
         .public-building.selected .building-roof-name,
-        .start-map-building.is-selected .building-roof-name {
+        .start-map-building.is-selected .building-roof-name,
+        .public-building.selected .building-name-overlay .building-roof-name,
+        .start-map-building.is-selected .building-name-overlay .building-roof-name {
             color: #ffffff !important;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
         }
 
         .public-building.selected .building-roof-badge,
-        .start-map-building.is-selected .building-roof-badge {
+        .start-map-building.is-selected .building-roof-badge,
+        .public-building.selected .building-name-overlay .building-roof-badge,
+        .start-map-building.is-selected .building-name-overlay .building-roof-badge {
             background: #f59e0b !important;
             border-color: #d97706 !important;
             color: #78350f !important;
@@ -1122,6 +1232,21 @@
         .start-map-building.is-selected .b-win {
             background: #fde68a !important;
             box-shadow: 0 0 3px #fbbf24 !important;
+        }
+
+        /* Selected State untuk Gedung Bentuk Kustom (SVG 3D) */
+        .public-building.selected .building-custom-3d-svg .bld-roof-poly,
+        .start-map-building.is-selected .building-custom-3d-svg .bld-roof-poly {
+            fill: #047857 !important;
+            stroke: #f59e0b !important;
+            stroke-width: 3.5px !important;
+            filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.65)) !important;
+        }
+
+        .public-building.selected .building-custom-3d-svg .bld-wall-poly,
+        .start-map-building.is-selected .building-custom-3d-svg .bld-wall-poly {
+            fill: #b45309 !important;
+            stroke: #78350f !important;
         }
 
         /* =========================================================
@@ -3497,19 +3622,44 @@
 
                     <div id="campus-map" class="campus-map"></div>
 
-                    <!-- Floating Zoom Controls -->
+                    <!-- Floating Zoom & Rotate Controls -->
                     <div class="map-floating-controls" id="campus-map-controls">
                         <button type="button" class="map-ctrl-btn" title="Zoom In"
                             onclick="campusPanZoom.zoomIn()">+</button>
                         <div class="map-zoom-level" id="campus-zoom-level">100%</div>
                         <button type="button" class="map-ctrl-btn" title="Zoom Out"
                             onclick="campusPanZoom.zoomOut()">−</button>
-                        <button type="button" class="map-ctrl-btn" title="Reset" onclick="campusPanZoom.reset()"
+                        <div class="map-ctrl-divider"></div>
+                        <button type="button" class="map-ctrl-btn map-compass-btn" title="Arahkan ke Utara (Reset Putaran)"
+                            onclick="campusPanZoom.resetRotation()">
+                            <svg class="map-compass-icon" viewBox="0 0 24 24" fill="none">
+                                <polygon points="12,2 8,12 12,9" fill="#ef4444" />
+                                <polygon points="12,2 16,12 12,9" fill="#dc2626" />
+                                <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
+                                <polygon points="12,22 16,12 12,15" fill="#64748b" />
+                                <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="map-ctrl-btn" title="Putar Kiri (-45°)"
+                            onclick="campusPanZoom.rotateLeft()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                <path d="M3 3v5h5"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="map-ctrl-btn" title="Putar Kanan (+45°)"
+                            onclick="campusPanZoom.rotateRight()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                                <path d="M21 3v5h-5"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="map-ctrl-btn" title="Reset Tampilan" onclick="campusPanZoom.reset()"
                             style="font-size:13px;">↺</button>
                     </div>
 
                     <!-- Touch Hint -->
-                    <div class="map-gesture-hint" id="campus-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
+                    <div class="map-gesture-hint" id="campus-gesture-hint">👆 Geser, cubit zoom &amp; putar denah</div>
 
                 </div>
 
@@ -3638,19 +3788,44 @@
 
                     <div id="floor-map" class="floor-map"></div>
 
-                    <!-- Floating Zoom Controls -->
+                    <!-- Floating Zoom & Rotate Controls -->
                     <div class="map-floating-controls" id="floor-map-controls">
                         <button type="button" class="map-ctrl-btn" title="Zoom In"
                             onclick="floorPanZoom.zoomIn()">+</button>
                         <div class="map-zoom-level" id="floor-zoom-level">100%</div>
                         <button type="button" class="map-ctrl-btn" title="Zoom Out"
                             onclick="floorPanZoom.zoomOut()">−</button>
-                        <button type="button" class="map-ctrl-btn" title="Reset" onclick="floorPanZoom.reset()"
+                        <div class="map-ctrl-divider"></div>
+                        <button type="button" class="map-ctrl-btn map-compass-btn" title="Arahkan ke Utara (Reset Putaran)"
+                            onclick="floorPanZoom.resetRotation()">
+                            <svg class="map-compass-icon" viewBox="0 0 24 24" fill="none">
+                                <polygon points="12,2 8,12 12,9" fill="#ef4444" />
+                                <polygon points="12,2 16,12 12,9" fill="#dc2626" />
+                                <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
+                                <polygon points="12,22 16,12 12,15" fill="#64748b" />
+                                <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="map-ctrl-btn" title="Putar Kiri (-45°)"
+                            onclick="floorPanZoom.rotateLeft()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                <path d="M3 3v5h5"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="map-ctrl-btn" title="Putar Kanan (+45°)"
+                            onclick="floorPanZoom.rotateRight()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                                <path d="M21 3v5h-5"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="map-ctrl-btn" title="Reset Tampilan" onclick="floorPanZoom.reset()"
                             style="font-size:13px;">↺</button>
                     </div>
 
                     <!-- Touch Hint -->
-                    <div class="map-gesture-hint" id="floor-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
+                    <div class="map-gesture-hint" id="floor-gesture-hint">👆 Geser, cubit zoom &amp; putar denah</div>
 
                 </div>
 
@@ -3936,10 +4111,181 @@
             return { icon: '📍', label: 'Area Kampus', className: 'area-type-default' };
         }
 
+        function parseBuildingBoundaryPoints(boundary) {
+            if (!boundary) return null;
+            try {
+                const parsed = typeof boundary === 'string' ? JSON.parse(boundary) : boundary;
+                if (Array.isArray(parsed) && parsed.length >= 3) {
+                    return parsed.map(pt => ({
+                        x: Math.round(Number(pt.x) || 0),
+                        y: Math.round(Number(pt.y) || 0)
+                    }));
+                }
+            } catch (e) {
+                console.warn('Error parsing boundary points:', e);
+            }
+            return null;
+        }
+
+        function getPolygonCentroid(points) {
+            if (!points || points.length === 0) return { x: 50, y: 50 };
+            if (points.length === 1) return { x: points[0].x, y: points[0].y };
+            if (points.length === 2) return { x: (points[0].x + points[1].x) / 2, y: (points[0].y + points[1].y) / 2 };
+
+            let signedArea = 0;
+            let cx = 0;
+            let cy = 0;
+            const n = points.length;
+
+            for (let i = 0; i < n; i++) {
+                const p1 = points[i];
+                const p2 = points[(i + 1) % n];
+                const a = (p1.x * p2.y) - (p2.x * p1.y);
+                signedArea += a;
+                cx += (p1.x + p2.x) * a;
+                cy += (p1.y + p2.y) * a;
+            }
+
+            signedArea = signedArea * 0.5;
+            if (Math.abs(signedArea) < 1e-5) {
+                let sx = 0, sy = 0;
+                points.forEach(p => { sx += p.x; sy += p.y; });
+                return {
+                    x: Math.max(15, Math.min(85, Math.round(sx / n))),
+                    y: Math.max(15, Math.min(85, Math.round(sy / n)))
+                };
+            }
+
+            cx = cx / (6 * signedArea);
+            cy = cy / (6 * signedArea);
+
+            return {
+                x: Math.max(15, Math.min(85, Math.round(cx))),
+                y: Math.max(15, Math.min(85, Math.round(cy)))
+            };
+        }
+
+        function renderCustomPolygonBuilding3d(building, boundaryPoints, floors, isTarget = false) {
+            const bId = Number(building.id || 0) || Math.floor(Math.random() * 100000);
+            const bHeight = Math.max(Number(building.height || 80), 20);
+            const extrusionPx = Math.min(floors * 11 + 3, 36);
+            const dy = Math.max(6, Math.min(22, (extrusionPx / bHeight) * 100));
+
+            // Pastikan titik terurut Clockwise
+            let area = 0;
+            const n = boundaryPoints.length;
+            for (let i = 0; i < n; i++) {
+                const p1 = boundaryPoints[i];
+                const p2 = boundaryPoints[(i + 1) % n];
+                area += (p2.x - p1.x) * (p2.y + p1.y);
+            }
+            const pts = area > 0 ? [...boundaryPoints] : [...boundaryPoints].reverse();
+
+            const badgeText = isTarget ? `🎯 ${floors} Lt` : `${floors} Lt`;
+            const roofFill = isTarget ? `url(#bld-roof-target-${bId})` : `url(#bld-roof-${bId})`;
+            const roofStroke = isTarget ? '#e11d48' : '#047857';
+
+            // Dinding ekstrusi 3D mengikuti setiap sisi poligon
+            let wallsHtml = '';
+            for (let i = 0; i < n; i++) {
+                const p1 = pts[i];
+                const p2 = pts[(i + 1) % n];
+                const dx = p2.x - p1.x;
+                const dy_edge = p2.y - p1.y;
+                const len = Math.sqrt(dx * dx + dy_edge * dy_edge);
+                if (len < 0.1) continue;
+
+                // Komponen normal luar Y: ny = -dx / len
+                // Jika ny > 0.05, sisi menghadap ke pengamat (depan / south)
+                const ny = -dx / len;
+                const isFrontFacing = ny > 0.05;
+                const isSideFacing = Math.abs(ny) <= 0.05;
+
+                let fill = '';
+                let stroke = '';
+                if (isFrontFacing) {
+                    fill = isTarget ? `url(#bld-front-target-${bId})` : `url(#bld-front-${bId})`;
+                    stroke = isTarget ? '#be123c' : '#047857';
+                } else if (isSideFacing) {
+                    fill = isTarget ? '#9f1239' : '#065f46';
+                    stroke = isTarget ? '#881337' : '#047857';
+                } else {
+                    fill = isTarget ? '#881337' : '#064e3b';
+                    stroke = isTarget ? '#701a2b' : '#047857';
+                }
+
+                // Quad dinding: atap1 -> atap2 -> dasar2 -> dasar1
+                const quad = `${p1.x},${p1.y} ${p2.x},${p2.y} ${p2.x},${p2.y + dy} ${p1.x},${p1.y + dy}`;
+                wallsHtml += `<polygon class="bld-wall-poly" points="${quad}" fill="${fill}" stroke="${stroke}" stroke-width="0.8" stroke-linejoin="round" />`;
+
+                // Garis pembagi lantai arsitektural pada dinding depan
+                if (isFrontFacing && floors > 1 && len > 12) {
+                    for (let fl = 1; fl < floors; fl++) {
+                        const ratio = fl / floors;
+                        const ly1 = p1.y + (dy * ratio);
+                        const ly2 = p2.y + (dy * ratio);
+                        wallsHtml += `<line x1="${p1.x}" y1="${ly1}" x2="${p2.x}" y2="${ly2}" stroke="rgba(255,255,255,0.4)" stroke-width="0.7" stroke-dasharray="3,1.5" />`;
+                    }
+                }
+            }
+
+            // Bayangan tanah (ground shadow) mengikuti bentuk gedung
+            const shadowPoints = pts.map(p => `${p.x},${p.y + dy + 2.5}`).join(' ');
+
+            // Atap poligon di posisi asli
+            const roofPoints = pts.map(p => `${p.x},${p.y}`).join(' ');
+
+            // Titik centroid untuk label teks agar selalu di tengah massa gedung
+            const centroid = getPolygonCentroid(pts);
+
+            return `
+                <svg class="building-custom-3d-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="bld-roof-${bId}" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="100%" stop-color="#f0fdf4"/>
+                        </linearGradient>
+                        <linearGradient id="bld-roof-target-${bId}" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#fff1f2"/>
+                            <stop offset="100%" stop-color="#ffe4e6"/>
+                        </linearGradient>
+                        <linearGradient id="bld-front-${bId}" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#059669"/>
+                            <stop offset="100%" stop-color="#047857"/>
+                        </linearGradient>
+                        <linearGradient id="bld-front-target-${bId}" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#e11d48"/>
+                            <stop offset="100%" stop-color="#be123c"/>
+                        </linearGradient>
+                        <filter id="bld-shadow-${bId}" x="-25%" y="-25%" width="150%" height="150%">
+                            <feGaussianBlur in="SourceGraphic" stdDeviation="1.8"/>
+                        </filter>
+                    </defs>
+                    <polygon class="bld-shadow-poly" points="${shadowPoints}" fill="rgba(15, 23, 42, 0.2)" filter="url(#bld-shadow-${bId})" />
+                    <g class="bld-walls-group">
+                        ${wallsHtml}
+                    </g>
+                    <polygon class="bld-roof-poly" points="${roofPoints}" fill="${roofFill}" stroke="${roofStroke}" stroke-width="2.5" stroke-linejoin="round" />
+                </svg>
+                <div class="building-name-overlay" style="position:absolute; left:${centroid.x}%; top:${centroid.y}%; transform:translate(-50%, -50%); z-index:10; pointer-events:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-align:center; max-width:90%;">
+                    <span class="building-roof-name">${escapeHtml(building.name || 'Gedung')}</span>
+                    <span class="building-roof-badge">${badgeText}</span>
+                </div>
+                <span class="building-name-full-tooltip">${escapeHtml(building.name || 'Gedung')}</span>
+            `;
+        }
+
         function getBuilding3dInnerHtml(building, isTarget = false) {
             const floors = getBuildingFloorCount(building);
             const extrusionH = Math.min(floors * 12, 48);
+            const boundaryPoints = parseBuildingBoundaryPoints(building.boundary);
 
+            // Jika gedung memiliki bentuk poligon kustom (L-shape, T-shape, polygon, dll)
+            if (boundaryPoints && boundaryPoints.length >= 3) {
+                return renderCustomPolygonBuilding3d(building, boundaryPoints, floors, isTarget);
+            }
+
+            // Default untuk gedung persegi panjang biasa (non-custom polygon)
             let facadeFloorsHtml = '';
             for (let f = 1; f <= floors; f++) {
                 facadeFloorsHtml += `
@@ -3963,13 +4309,13 @@
                     ${facadeFloorsHtml}
                 </div>
                 <div class="building-roof-3d">
-                    <div class="building-roof-plate">
-                        <div class="building-roof-content">
-                            <span class="building-roof-name">${escapeHtml(building.name || 'Gedung')}</span>
-                            <span class="building-roof-badge">${badgeText}</span>
-                        </div>
+                    <div class="building-roof-plate"></div>
+                    <div class="building-name-overlay">
+                        <span class="building-roof-name">${escapeHtml(building.name || 'Gedung')}</span>
+                        <span class="building-roof-badge">${badgeText}</span>
                     </div>
                 </div>
+                <span class="building-name-full-tooltip">${escapeHtml(building.name || 'Gedung')}</span>
             `;
         }
 
@@ -4733,6 +5079,7 @@
 
                 const isJunction = (point.type === 'junction');
                 const isBuildingEntrance = (point.type === 'building_entrance');
+                const hasPanorama = !isBuildingEntrance && !!(point.panorama || point.image || point.photo);
 
                 // Label persimpangan dihapus agar tidak menumpuk; label pintu gedung muncul saat tersentuh
                 let labelHtml = '';
@@ -4744,18 +5091,38 @@
                     `;
                 }
 
+                // Titik persimpangan tanpa upload 360 tidak memicu modal 360 saat diklik
+                const isJunctionWithoutPanorama = isJunction && !hasPanorama;
+                let clickAction = '';
+                let cursorStyle = 'cursor: pointer;';
+                let pointTitle = '';
+
+                if (isBuildingEntrance) {
+                    pointTitle = escapeHtml(point.name || 'Pintu Masuk Gedung');
+                    clickAction = `onclick="event.stopPropagation(); openNavigationPoint(${Number(point.id)})"`;
+                } else if (isJunctionWithoutPanorama) {
+                    pointTitle = escapeHtml(point.name || 'Persimpangan');
+                    cursorStyle = 'cursor: default; pointer-events: none;';
+                    clickAction = '';
+                } else {
+                    pointTitle = escapeHtml((point.name || 'Titik Navigasi') + (hasPanorama ? ' (Klik untuk Panorama 360°)' : ''));
+                    clickAction = `onclick="event.stopPropagation(); this.classList.toggle('is-active'); openNavigationPoint(${Number(point.id)})"`;
+                }
+
                 html += `
                     <div
                         class="
                             navigation-point
                             type-${escapeAttribute(point.type)}
+                            ${isJunctionWithoutPanorama ? 'no-panorama' : ''}
                         "
                         style="
                             left: ${(x / 1000) * 100}%;
                             top: ${(y / 600) * 100}%;
+                            ${cursorStyle}
                         "
-                        title="${escapeAttribute(point.name)}"
-                        onclick="event.stopPropagation(); this.classList.toggle('is-active'); openNavigationPoint(${Number(point.id)})"
+                        title="${pointTitle}"
+                        ${clickAction}
                     >
 
                         ${icon}
@@ -4837,11 +5204,25 @@
                 return;
             }
 
+            // Hapus 360 untuk titik pintu masuk gedung: jika terhubung dengan gedung, buka modal info gedung
+            if (point.type === 'building_entrance') {
+                const bId = point.building_id || point.buildingId;
+                if (bId) {
+                    openBuilding(Number(bId));
+                }
+                return;
+            }
+
             const panorama =
                 point.panorama ||
                 point.image ||
                 point.photo ||
                 null;
+
+            // Untuk titik persimpangan: apabila admin belum mengunggah 360, jangan munculkan modal atau tampilan 360
+            if (point.type === 'junction' && !panorama) {
+                return;
+            }
 
             if (panorama) {
                 openMediaPreview(imageUrl(panorama), point.name || 'Preview Titik');
@@ -5025,10 +5406,6 @@
                 imageUrl(currentBuilding.image);
 
 
-            const panorama =
-                imageUrl(currentBuilding.panorama);
-
-
             let imageHtml = `
                 <div class="no-image">
                     Foto gedung belum tersedia.
@@ -5111,25 +5488,6 @@
             }
 
 
-            let panoramaButton = '';
-
-
-            if (panorama) {
-
-                panoramaButton = `
-                    <button
-                        type="button"
-                        class="btn btn-secondary"
-                        onclick="openMediaPreview(
-                            '${escapeAttribute(panorama)}',
-                            '${escapeAttribute(currentBuilding.name)}'
-                        )"
-                    >
-                        🌀 Lihat Panorama 360° Gedung
-                    </button>
-                `;
-            }
-
 
             document.getElementById('building-content')
                 .innerHTML = `
@@ -5161,8 +5519,6 @@
                                     margin-top:14px;
                                 "
                             >
-
-                                ${panoramaButton}
 
                                 <button
                                     type="button"
@@ -6998,16 +7354,38 @@
                 </div>
             </div>
 
-            <!-- Floating Zoom Controls -->
+            <!-- Floating Zoom & Rotate Controls -->
             <div class="map-floating-controls" id="start-campus-map-controls">
                 <button type="button" class="map-ctrl-btn" title="Zoom In" onclick="if(window.startCampusPanZoom){window.startCampusPanZoom.zoomIn();}">+</button>
                 <div class="map-zoom-level" id="start-campus-zoom-level">100%</div>
                 <button type="button" class="map-ctrl-btn" title="Zoom Out" onclick="if(window.startCampusPanZoom){window.startCampusPanZoom.zoomOut();}">−</button>
-                <button type="button" class="map-ctrl-btn" title="Reset" style="font-size:13px;" onclick="if(window.startCampusPanZoom){window.startCampusPanZoom.reset();}">↺</button>
+                <div class="map-ctrl-divider"></div>
+                <button type="button" class="map-ctrl-btn map-compass-btn" title="Arahkan ke Utara (Reset Putaran)" onclick="if(window.startCampusPanZoom){window.startCampusPanZoom.resetRotation();}">
+                    <svg class="map-compass-icon" viewBox="0 0 24 24" fill="none">
+                        <polygon points="12,2 8,12 12,9" fill="#ef4444" />
+                        <polygon points="12,2 16,12 12,9" fill="#dc2626" />
+                        <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
+                        <polygon points="12,22 16,12 12,15" fill="#64748b" />
+                        <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                    </svg>
+                </button>
+                <button type="button" class="map-ctrl-btn" title="Putar Kiri (-45°)" onclick="if(window.startCampusPanZoom){window.startCampusPanZoom.rotateLeft();}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                </button>
+                <button type="button" class="map-ctrl-btn" title="Putar Kanan (+45°)" onclick="if(window.startCampusPanZoom){window.startCampusPanZoom.rotateRight();}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                        <path d="M21 3v5h-5"/>
+                    </svg>
+                </button>
+                <button type="button" class="map-ctrl-btn" title="Reset Tampilan" style="font-size:13px;" onclick="if(window.startCampusPanZoom){window.startCampusPanZoom.reset();}">↺</button>
             </div>
 
             <!-- Touch Hint -->
-            <div class="map-gesture-hint" id="start-campus-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
+            <div class="map-gesture-hint" id="start-campus-gesture-hint">👆 Geser, cubit zoom &amp; putar denah</div>
         </div>
 
     </div>
@@ -9067,9 +9445,31 @@
                                 <button type="button" class="map-ctrl-btn" title="Zoom In" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomIn();}">+</button>
                                 <div class="map-zoom-level" id="nav-instruction-zoom-level">100%</div>
                                 <button type="button" class="map-ctrl-btn" title="Zoom Out" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomOut();}">−</button>
-                                <button type="button" class="map-ctrl-btn" title="Reset" style="font-size:13px;" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺</button>
+                                <div class="map-ctrl-divider"></div>
+                                <button type="button" class="map-ctrl-btn map-compass-btn" title="Arahkan ke Utara (Reset Putaran)" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.resetRotation();}">
+                                    <svg class="map-compass-icon" viewBox="0 0 24 24" fill="none">
+                                        <polygon points="12,2 8,12 12,9" fill="#ef4444" />
+                                        <polygon points="12,2 16,12 12,9" fill="#dc2626" />
+                                        <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
+                                        <polygon points="12,22 16,12 12,15" fill="#64748b" />
+                                        <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="map-ctrl-btn" title="Putar Kiri (-45°)" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.rotateLeft();}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                        <path d="M3 3v5h5"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="map-ctrl-btn" title="Putar Kanan (+45°)" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.rotateRight();}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                                        <path d="M21 3v5h-5"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="map-ctrl-btn" title="Reset Tampilan" style="font-size:13px;" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺</button>
                             </div>
-                            <div class="map-gesture-hint" id="nav-instruction-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
+                            <div class="map-gesture-hint" id="nav-instruction-gesture-hint">👆 Geser, cubit zoom &amp; putar denah</div>
                         </div>
                     </div>
 
@@ -9608,13 +10008,38 @@
         <div class="map-zoom-level" id="${labelId}">100%</div>
         <button type="button" class="map-ctrl-btn" title="Zoom Out"
             onclick="(window['_navPZ_${containerId}'] || {zoomOut:function(){}}).zoomOut()">−</button>
-        <button type="button" class="map-ctrl-btn" title="Reset" style="font-size:13px;"
+        <div class="map-ctrl-divider"></div>
+        <button type="button" class="map-ctrl-btn map-compass-btn" title="Arahkan ke Utara (Reset Putaran)"
+            onclick="(window['_navPZ_${containerId}'] || {resetRotation:function(){}}).resetRotation()">
+            <svg class="map-compass-icon" viewBox="0 0 24 24" fill="none">
+                <polygon points="12,2 8,12 12,9" fill="#ef4444" />
+                <polygon points="12,2 16,12 12,9" fill="#dc2626" />
+                <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
+                <polygon points="12,22 16,12 12,15" fill="#64748b" />
+                <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+            </svg>
+        </button>
+        <button type="button" class="map-ctrl-btn" title="Putar Kiri (-45°)"
+            onclick="(window['_navPZ_${containerId}'] || {rotateLeft:function(){}}).rotateLeft()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+            </svg>
+        </button>
+        <button type="button" class="map-ctrl-btn" title="Putar Kanan (+45°)"
+            onclick="(window['_navPZ_${containerId}'] || {rotateRight:function(){}}).rotateRight()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                <path d="M21 3v5h-5"/>
+            </svg>
+        </button>
+        <button type="button" class="map-ctrl-btn" title="Reset Tampilan" style="font-size:13px;"
             onclick="(window['_navPZ_${containerId}'] || {reset:function(){}}).reset()">↺</button>
     `;
 
             const hintEl = document.createElement('div');
             hintEl.className = 'map-gesture-hint';
-            hintEl.textContent = '👆 Geser & cubit untuk zoom';
+            hintEl.textContent = '👆 Geser, cubit zoom & putar denah';
             hintEl.style.opacity = '0';
 
             wrapperEl.appendChild(map);
@@ -9706,16 +10131,38 @@
                             <div class="campus-map-wrapper" id="nav-instruction-map-wrapper">
                                 <div id="nav-instruction-map" class="campus-map"></div>
 
-                                <!-- Floating Zoom Controls -->
+                                <!-- Floating Zoom & Rotate Controls -->
                                 <div class="map-floating-controls" id="nav-instruction-map-controls">
                                     <button type="button" class="map-ctrl-btn" title="Zoom In" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomIn();}">+</button>
                                     <div class="map-zoom-level" id="nav-instruction-zoom-level">100%</div>
                                     <button type="button" class="map-ctrl-btn" title="Zoom Out" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomOut();}">−</button>
-                                    <button type="button" class="map-ctrl-btn" title="Reset" style="font-size:13px;" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺</button>
+                                    <div class="map-ctrl-divider"></div>
+                                    <button type="button" class="map-ctrl-btn map-compass-btn" title="Arahkan ke Utara (Reset Putaran)" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.resetRotation();}">
+                                        <svg class="map-compass-icon" viewBox="0 0 24 24" fill="none">
+                                            <polygon points="12,2 8,12 12,9" fill="#ef4444" />
+                                            <polygon points="12,2 16,12 12,9" fill="#dc2626" />
+                                            <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
+                                            <polygon points="12,22 16,12 12,15" fill="#64748b" />
+                                            <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                                        </svg>
+                                    </button>
+                                    <button type="button" class="map-ctrl-btn" title="Putar Kiri (-45°)" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.rotateLeft();}">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                            <path d="M3 3v5h5"/>
+                                        </svg>
+                                    </button>
+                                    <button type="button" class="map-ctrl-btn" title="Putar Kanan (+45°)" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.rotateRight();}">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                                            <path d="M21 3v5h-5"/>
+                                        </svg>
+                                    </button>
+                                    <button type="button" class="map-ctrl-btn" title="Reset Tampilan" style="font-size:13px;" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺</button>
                                 </div>
 
                                 <!-- Touch Hint -->
-                                <div class="map-gesture-hint" id="nav-instruction-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
+                                <div class="map-gesture-hint" id="nav-instruction-gesture-hint">👆 Geser, cubit zoom &amp; putar denah</div>
                             </div>
                         </div>
                     `
@@ -9881,24 +10328,43 @@
                 const icon = getNavigationPointIcon(point.type);
                 const isJunction = (point.type === 'junction');
                 const isBuildingEntrance = (point.type === 'building_entrance');
+                const hasPanorama = !isBuildingEntrance && !!(point.panorama || point.image || point.photo);
+                const isJunctionWithoutPanorama = isJunction && !hasPanorama;
 
                 let labelHtml = '';
                 if (!isJunction) {
                     labelHtml = `<span class="navigation-point-label ${isBuildingEntrance ? 'interactive-label' : ''}">${escapeHtml(point.name)}</span>`;
                 }
 
+                let clickAction = '';
+                let cursorStyle = 'pointer-events: auto; cursor: pointer;';
+                let pointTitle = '';
+
+                if (isBuildingEntrance) {
+                    pointTitle = escapeHtml(point.name || 'Pintu Masuk Gedung');
+                    clickAction = `onclick="event.stopPropagation(); openNavigationPoint(${Number(point.id)})"`;
+                } else if (isJunctionWithoutPanorama) {
+                    pointTitle = escapeHtml(point.name || 'Persimpangan');
+                    cursorStyle = 'pointer-events: none; cursor: default;';
+                    clickAction = '';
+                } else {
+                    pointTitle = escapeHtml((point.name || 'Titik Navigasi') + (hasPanorama ? ' (Klik untuk Panorama 360°)' : ''));
+                    clickAction = `onclick="event.stopPropagation(); this.classList.toggle('is-active'); openNavigationPoint(${Number(point.id)})"`;
+                }
+
                 html += `
-            <div 
-                class="navigation-point type-${escapeAttribute(point.type)}" 
-                style="left:${(x / 1000) * 100}%; top:${(y / 600) * 100}%; pointer-events: auto; cursor: pointer;"
-                title="${escapeAttribute(point.name || 'Titik Navigasi')}"
-                onclick="event.stopPropagation(); this.classList.toggle('is-active'); openNavigationPoint(${Number(point.id)})"
+            <div
+                class="navigation-point type-${escapeAttribute(point.type)} ${isJunctionWithoutPanorama ? 'no-panorama' : ''}"
+                style="left:${(x / 1000) * 100}%; top:${(y / 600) * 100}%; ${cursorStyle}"
+                title="${pointTitle}"
+                ${clickAction}
             >
                 ${icon}
                 ${labelHtml}
             </div>
         `;
             });
+
 
             mapElement.innerHTML = html;
 
@@ -10023,49 +10489,6 @@
                     line.setAttribute('class', 'nav-path-active nav-path-active-pulse');
                     line.setAttribute('opacity', '0.98');
                     svg.appendChild(line);
-
-                    // 3. BADGE JARAK ANTAR POINT (Tengah-Tengah Segmen)
-                    const midX = (Number(from.position_x) + Number(to.position_x)) / 2;
-                    const midY = (Number(from.position_y) + Number(to.position_y)) / 2;
-                    const distStr = formatNavigationDistance(seg.distance);
-
-                    const badgeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-                    badgeGroup.setAttribute('class', 'nav-segment-dist-badge');
-                    badgeGroup.style.pointerEvents = 'auto';
-                    badgeGroup.style.cursor = 'default';
-
-                    const textLen = distStr.length;
-                    const pillW = Math.max(54, textLen * 9 + 20);
-                    const pillH = 22;
-                    const rectX = midX - (pillW / 2);
-                    const rectY = midY - (pillH / 2);
-
-                    // Kotak Pill Badge
-                    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-                    rect.setAttribute('x', rectX);
-                    rect.setAttribute('y', rectY);
-                    rect.setAttribute('width', pillW);
-                    rect.setAttribute('height', pillH);
-                    rect.setAttribute('rx', '11');
-                    rect.setAttribute('ry', '11');
-                    rect.setAttribute('fill', '#064e3b');
-                    rect.setAttribute('stroke', '#34d399');
-                    rect.setAttribute('stroke-width', '1.5');
-                    badgeGroup.appendChild(rect);
-
-                    // Teks Jarak
-                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                    text.setAttribute('x', midX);
-                    text.setAttribute('y', midY + 4);
-                    text.setAttribute('text-anchor', 'middle');
-                    text.setAttribute('fill', '#ffffff');
-                    text.setAttribute('font-size', '11');
-                    text.setAttribute('font-weight', '800');
-                    text.setAttribute('font-family', "'Plus Jakarta Sans', system-ui, sans-serif");
-                    text.textContent = distStr;
-                    badgeGroup.appendChild(text);
-
-                    svg.appendChild(badgeGroup);
                 });
             }
 
@@ -10608,16 +11031,38 @@
                 <div class="floor-map-wrapper" id="indoor-multifloor-wrapper" style="margin-top:0;">
                     <div id="indoor-multifloor-map" class="floor-map"></div>
 
-                    <!-- Floating Zoom Controls -->
+                    <!-- Floating Zoom & Rotate Controls -->
                     <div class="map-floating-controls" id="indoor-multifloor-controls">
                         <button type="button" class="map-ctrl-btn" title="Zoom In" onclick="if(window.indoorMultiFloorPanZoom){window.indoorMultiFloorPanZoom.zoomIn();}">+</button>
                         <div class="map-zoom-level" id="indoor-multifloor-zoom-level">100%</div>
                         <button type="button" class="map-ctrl-btn" title="Zoom Out" onclick="if(window.indoorMultiFloorPanZoom){window.indoorMultiFloorPanZoom.zoomOut();}">−</button>
-                        <button type="button" class="map-ctrl-btn" title="Reset" style="font-size:13px;" onclick="if(window.indoorMultiFloorPanZoom){window.indoorMultiFloorPanZoom.reset();}">↺</button>
+                        <div class="map-ctrl-divider"></div>
+                        <button type="button" class="map-ctrl-btn map-compass-btn" title="Arahkan ke Utara (Reset Putaran)" onclick="if(window.indoorMultiFloorPanZoom){window.indoorMultiFloorPanZoom.resetRotation();}">
+                            <svg class="map-compass-icon" viewBox="0 0 24 24" fill="none">
+                                <polygon points="12,2 8,12 12,9" fill="#ef4444" />
+                                <polygon points="12,2 16,12 12,9" fill="#dc2626" />
+                                <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
+                                <polygon points="12,22 16,12 12,15" fill="#64748b" />
+                                <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="map-ctrl-btn" title="Putar Kiri (-45°)" onclick="if(window.indoorMultiFloorPanZoom){window.indoorMultiFloorPanZoom.rotateLeft();}">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                <path d="M3 3v5h5"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="map-ctrl-btn" title="Putar Kanan (+45°)" onclick="if(window.indoorMultiFloorPanZoom){window.indoorMultiFloorPanZoom.rotateRight();}">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                                <path d="M21 3v5h-5"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="map-ctrl-btn" title="Reset Tampilan" style="font-size:13px;" onclick="if(window.indoorMultiFloorPanZoom){window.indoorMultiFloorPanZoom.reset();}">↺</button>
                     </div>
 
                     <!-- Touch Hint -->
-                    <div class="map-gesture-hint" id="indoor-multifloor-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
+                    <div class="map-gesture-hint" id="indoor-multifloor-gesture-hint">👆 Geser, cubit zoom &amp; putar denah</div>
                 </div>
             </div>
 
@@ -11049,9 +11494,31 @@
                                 <button type="button" class="map-ctrl-btn" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomIn();}">+</button>
                                 <div class="map-zoom-level" id="cross-campus-zoom-level">100%</div>
                                 <button type="button" class="map-ctrl-btn" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomOut();}">−</button>
+                                <div class="map-ctrl-divider"></div>
+                                <button type="button" class="map-ctrl-btn map-compass-btn" title="Arahkan ke Utara (Reset Putaran)" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.resetRotation();}">
+                                    <svg class="map-compass-icon" viewBox="0 0 24 24" fill="none">
+                                        <polygon points="12,2 8,12 12,9" fill="#ef4444" />
+                                        <polygon points="12,2 16,12 12,9" fill="#dc2626" />
+                                        <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
+                                        <polygon points="12,22 16,12 12,15" fill="#64748b" />
+                                        <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="map-ctrl-btn" title="Putar Kiri (-45°)" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.rotateLeft();}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                        <path d="M3 3v5h5"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="map-ctrl-btn" title="Putar Kanan (+45°)" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.rotateRight();}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                                        <path d="M21 3v5h-5"/>
+                                    </svg>
+                                </button>
                                 <button type="button" class="map-ctrl-btn" style="font-size:13px;" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺</button>
                             </div>
-                            <div class="map-gesture-hint" id="cross-campus-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
+                            <div class="map-gesture-hint" id="cross-campus-gesture-hint">👆 Geser, cubit zoom &amp; putar denah</div>
                         </div>
                     </div>
 
@@ -11183,9 +11650,31 @@
                                 <button type="button" class="map-ctrl-btn" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomIn();}">+</button>
                                 <div class="map-zoom-level" id="cross-campus-c2-zoom-level">100%</div>
                                 <button type="button" class="map-ctrl-btn" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.zoomOut();}">−</button>
+                                <div class="map-ctrl-divider"></div>
+                                <button type="button" class="map-ctrl-btn map-compass-btn" title="Arahkan ke Utara (Reset Putaran)" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.resetRotation();}">
+                                    <svg class="map-compass-icon" viewBox="0 0 24 24" fill="none">
+                                        <polygon points="12,2 8,12 12,9" fill="#ef4444" />
+                                        <polygon points="12,2 16,12 12,9" fill="#dc2626" />
+                                        <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
+                                        <polygon points="12,22 16,12 12,15" fill="#64748b" />
+                                        <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="map-ctrl-btn" title="Putar Kiri (-45°)" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.rotateLeft();}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                        <path d="M3 3v5h5"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="map-ctrl-btn" title="Putar Kanan (+45°)" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.rotateRight();}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                                        <path d="M21 3v5h-5"/>
+                                    </svg>
+                                </button>
                                 <button type="button" class="map-ctrl-btn" style="font-size:13px;" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺</button>
                             </div>
-                            <div class="map-gesture-hint" id="cross-campus-c2-gesture-hint">👆 Geser &amp; cubit untuk zoom</div>
+                            <div class="map-gesture-hint" id="cross-campus-c2-gesture-hint">👆 Geser, cubit zoom &amp; putar denah</div>
                         </div>
                     </div>
 
@@ -11569,47 +12058,6 @@
                 line.setAttribute('class', 'nav-path-active nav-path-active-pulse');
                 line.setAttribute('opacity', '0.95');
                 svg.appendChild(line);
-
-                // Badge jarak antar point
-                const midX = (Number(from.position_x) + Number(to.position_x)) / 2;
-                const midY = (Number(from.position_y) + Number(to.position_y)) / 2;
-                const distStr = formatNavigationDistance(seg.distance);
-
-                const badgeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-                badgeGroup.setAttribute('class', 'nav-segment-dist-badge');
-                badgeGroup.style.pointerEvents = 'auto';
-                badgeGroup.style.cursor = 'default';
-
-                const textLen = distStr.length;
-                const pillW = Math.max(54, textLen * 9 + 20);
-                const pillH = 22;
-                const rectX = midX - (pillW / 2);
-                const rectY = midY - (pillH / 2);
-
-                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-                rect.setAttribute('x', rectX);
-                rect.setAttribute('y', rectY);
-                rect.setAttribute('width', pillW);
-                rect.setAttribute('height', pillH);
-                rect.setAttribute('rx', '11');
-                rect.setAttribute('ry', '11');
-                rect.setAttribute('fill', '#064e3b');
-                rect.setAttribute('stroke', '#34d399');
-                rect.setAttribute('stroke-width', '1.5');
-                badgeGroup.appendChild(rect);
-
-                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                text.setAttribute('x', midX);
-                text.setAttribute('y', midY + 4);
-                text.setAttribute('text-anchor', 'middle');
-                text.setAttribute('fill', '#ffffff');
-                text.setAttribute('font-size', '11');
-                text.setAttribute('font-weight', '800');
-                text.setAttribute('font-family', "'Plus Jakarta Sans', system-ui, sans-serif");
-                text.textContent = distStr;
-                badgeGroup.appendChild(text);
-
-                svg.appendChild(badgeGroup);
             });
 
             mapElement.appendChild(svg);
@@ -11733,6 +12181,12 @@
                 return {
                     zoomIn() { },
                     zoomOut() { },
+                    rotateLeft() { },
+                    rotateRight() { },
+                    rotateBy() { },
+                    resetRotation() { },
+                    setRotation() { },
+                    getRotation() { return 0; },
                     reset() { },
                     fitView() { },
                     exists() { return false; },
@@ -11749,6 +12203,7 @@
             let scale = 1;
             let tx = 0;   // translateX
             let ty = 0;   // translateY
+            let rotation = 0; // rotation in degrees (0..360)
 
             // Drag state
             let isDragging = false;
@@ -11758,66 +12213,144 @@
             let dragStartTy = 0;
             let hasMoved = false;
 
-            // Pinch state
+            // Pinch & rotate gesture state
             let lastPinchDist = 0;
+            let lastPinchAngle = null;
+
+            // Ensure transform-origin is at the exact center of coordinate plane
+            canvas.style.transformOrigin = '500px 300px';
 
             // ---- helpers ----
+            function updateCompass() {
+                const compassIcons = wrapper.querySelectorAll('.map-compass-icon');
+                compassIcons.forEach(icon => {
+                    icon.style.transform = `rotate(${-rotation}deg)`;
+                });
+                const compassBtns = wrapper.querySelectorAll('.map-compass-btn');
+                const rotDeg = Math.round(rotation);
+                compassBtns.forEach(btn => {
+                    btn.title = `Arahkan ke Utara (Saat ini ${rotDeg}°)`;
+                });
+            }
+
             function clampTranslate(ntx, nty, s) {
                 const ww = wrapper.clientWidth || 350;
                 const wh = wrapper.clientHeight || 350;
-                const minX = Math.min(0, ww - CANVAS_W * s);
-                const minY = Math.min(0, wh - CANVAS_H * s);
-                const maxX = Math.max(0, ww - CANVAS_W * s);
-                const maxY = Math.max(0, wh - CANVAS_H * s);
+                const maxDim = Math.max(CANVAS_W, CANVAS_H) * s;
+                const minCenterX = -maxDim * 0.4;
+                const maxCenterX = ww + maxDim * 0.4;
+                const minCenterY = -maxDim * 0.4;
+                const maxCenterY = wh + maxDim * 0.4;
+
+                const curCenterX = ntx + (CANVAS_W / 2);
+                const curCenterY = nty + (CANVAS_H / 2);
+
+                const clampedCX = Math.min(maxCenterX, Math.max(minCenterX, curCenterX));
+                const clampedCY = Math.min(maxCenterY, Math.max(minCenterY, curCenterY));
+
                 return [
-                    Math.min(maxX, Math.max(minX, ntx)),
-                    Math.min(maxY, Math.max(minY, nty))
+                    clampedCX - (CANVAS_W / 2),
+                    clampedCY - (CANVAS_H / 2)
                 ];
             }
 
             function applyTransform() {
-                canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+                canvas.style.transformOrigin = '500px 300px';
+                canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale}) rotate(${rotation}deg)`;
                 if (label) label.textContent = Math.round(scale * 100) + '%';
+                updateCompass();
             }
 
-            function fitView() {
+            function animateTransform(duration = 240) {
+                canvas.style.transition = `transform ${duration}ms cubic-bezier(0.2, 0, 0, 1)`;
+                applyTransform();
+                setTimeout(() => {
+                    if (canvas) canvas.style.transition = '';
+                }, duration);
+            }
+
+            function fitView(animate = false) {
                 const ww = wrapper.clientWidth;
                 const wh = wrapper.clientHeight;
                 if (!ww || !wh) {
-                    setTimeout(fitView, 100);
+                    setTimeout(function () { fitView(animate); }, 100);
                     return;
                 }
                 const scaleX = ww / CANVAS_W;
                 const scaleY = wh / CANVAS_H;
                 scale = Math.min(scaleX, scaleY, 1);
-                tx = (ww - CANVAS_W * scale) / 2;
-                ty = (wh - CANVAS_H * scale) / 2;
-                applyTransform();
+                rotation = 0;
+                tx = (ww - CANVAS_W) / 2;
+                ty = (wh - CANVAS_H) / 2;
+                if (animate) {
+                    animateTransform(240);
+                } else {
+                    applyTransform();
+                }
             }
 
             function reset() {
-                fitView();
+                fitView(true);
             }
 
-            function zoomAt(clientX, clientY, newScale) {
+            function rotateBy(deg) {
+                rotation = (rotation + deg) % 360;
+                if (rotation < 0) rotation += 360;
+                animateTransform(240);
+            }
+
+            function rotateLeft() {
+                rotateBy(-45);
+            }
+
+            function rotateRight() {
+                rotateBy(45);
+            }
+
+            function resetRotation() {
+                rotation = 0;
+                animateTransform(240);
+            }
+
+            function setRotation(deg) {
+                rotation = ((deg % 360) + 360) % 360;
+                animateTransform(240);
+            }
+
+            function zoomAt(clientX, clientY, newScale, animate = false) {
                 const rect = wrapper.getBoundingClientRect();
-                const pxCanvas = (clientX - rect.left - tx) / scale;
-                const pyCanvas = (clientY - rect.top - ty) / scale;
+                const Pwx = clientX - rect.left;
+                const Pwy = clientY - rect.top;
+                const oldScale = scale;
                 scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, newScale));
-                let ntx = clientX - rect.left - pxCanvas * scale;
-                let nty = clientY - rect.top - pyCanvas * scale;
+                const ratio = scale / oldScale;
+
+                // Center of canvas in wrapper coordinates
+                const curCenterX = tx + (CANVAS_W / 2);
+                const curCenterY = ty + (CANVAS_H / 2);
+
+                const newCenterX = Pwx - (Pwx - curCenterX) * ratio;
+                const newCenterY = Pwy - (Pwy - curCenterY) * ratio;
+
+                const ntx = newCenterX - (CANVAS_W / 2);
+                const nty = newCenterY - (CANVAS_H / 2);
+
                 [tx, ty] = clampTranslate(ntx, nty, scale);
-                applyTransform();
+                if (animate) {
+                    animateTransform(200);
+                } else {
+                    applyTransform();
+                }
             }
 
             function zoomIn() {
                 const rect = wrapper.getBoundingClientRect();
-                zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, scale + ZOOM_STEP);
+                zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, scale + ZOOM_STEP, true);
             }
 
             function zoomOut() {
                 const rect = wrapper.getBoundingClientRect();
-                zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, scale - ZOOM_STEP);
+                zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, scale - ZOOM_STEP, true);
             }
 
             // ---- Gesture hint ----
@@ -11841,6 +12374,7 @@
                 dragStartY = e.clientY;
                 dragStartTx = tx;
                 dragStartTy = ty;
+                canvas.style.transition = '';
                 wrapper.style.cursor = 'grabbing';
             }
 
@@ -11872,6 +12406,7 @@
 
             function onWheel(e) {
                 e.preventDefault();
+                canvas.style.transition = '';
                 const delta = e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP;
                 zoomAt(e.clientX, e.clientY, scale + delta);
             }
@@ -11882,9 +12417,16 @@
             wrapper.addEventListener('click', onClickCapture, true);
             wrapper.addEventListener('wheel', onWheel, { passive: false });
 
-            // ---- Touch events ----
+            // ---- Touch events (Pinch-to-Zoom & Pinch-to-Rotate) ----
+            function getPinchAngle(touches) {
+                const dx = touches[1].clientX - touches[0].clientX;
+                const dy = touches[1].clientY - touches[0].clientY;
+                return Math.atan2(dy, dx) * (180 / Math.PI);
+            }
+
             function onTouchStart(e) {
                 if (e.target.closest('.map-floating-controls')) return;
+                canvas.style.transition = '';
                 showHint();
                 if (e.touches.length === 1) {
                     isDragging = true;
@@ -11896,6 +12438,7 @@
                 } else if (e.touches.length === 2) {
                     isDragging = false;
                     lastPinchDist = getPinchDist(e.touches);
+                    lastPinchAngle = getPinchAngle(e.touches);
                 }
             }
 
@@ -11911,7 +12454,11 @@
                     }
                 } else if (e.touches.length === 2) {
                     if (e.cancelable) e.preventDefault();
+                    hasMoved = true;
                     const dist = getPinchDist(e.touches);
+                    const angle = getPinchAngle(e.touches);
+
+                    // 1. Pinch zoom
                     if (lastPinchDist > 0) {
                         const ratio = dist / lastPinchDist;
                         const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
@@ -11919,12 +12466,27 @@
                         zoomAt(midX, midY, scale * ratio);
                     }
                     lastPinchDist = dist;
+
+                    // 2. Two-finger rotation
+                    if (lastPinchAngle !== null) {
+                        let dAngle = angle - lastPinchAngle;
+                        if (dAngle > 180) dAngle -= 360;
+                        if (dAngle < -180) dAngle += 360;
+
+                        if (Math.abs(dAngle) < 30) {
+                            rotation = (rotation + dAngle) % 360;
+                            if (rotation < 0) rotation += 360;
+                            applyTransform();
+                        }
+                    }
+                    lastPinchAngle = angle;
                 }
             }
 
             function onTouchEnd(e) {
                 if (e.touches.length < 2) {
                     lastPinchDist = 0;
+                    lastPinchAngle = null;
                 }
                 if (e.touches.length === 0) {
                     isDragging = false;
@@ -11965,6 +12527,12 @@
             return {
                 zoomIn,
                 zoomOut,
+                rotateLeft,
+                rotateRight,
+                rotateBy,
+                resetRotation,
+                setRotation,
+                getRotation() { return rotation; },
                 reset,
                 fitView,
                 destroy,
@@ -11996,6 +12564,8 @@
         function resetFloorMapPosition() { floorPanZoom.reset(); }
         function resetStartCampusMapPosition() { if (window.startCampusPanZoom) window.startCampusPanZoom.reset(); }
         function resetNavInstructionMapPosition() { if (window.navInstructionPanZoom) window.navInstructionPanZoom.reset(); }
+        function rotateCampusMap(deg) { campusPanZoom.rotateBy(deg); }
+        function rotateFloorMap(deg) { floorPanZoom.rotateBy(deg); }
 
         // Hook showView to auto-reset the correct map after the view is shown
         (function () {

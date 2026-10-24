@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Tambah Gedung - SiberMap UINSSC</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/Logo UINSSC White.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -177,22 +179,6 @@
                                     Format: JPG, JPEG, PNG, WEBP. Maksimal 5 MB.
                                 </p>
                             </div>
-
-                            {{-- PANORAMA --}}
-                            <div>
-                                <label for="panorama" class="block text-xs font-semibold text-gray-700 mb-1.5">
-                                    Panorama 360 Gedung <span class="font-normal text-gray-400">(Opsional)</span>
-                                </label>
-                                <input type="file"
-                                       name="panorama"
-                                       id="panorama"
-                                       accept="image/jpeg,image/png,image/webp"
-                                       class="w-full text-xs text-gray-500 border border-gray-200 rounded-xl p-2 bg-gray-50/50 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#E9F5EC] file:text-[#52796F] hover:file:bg-[#84A98C] hover:file:text-white transition">
-                                <p class="text-[11px] text-gray-400 mt-1">
-                                    Upload gambar panorama/equirectangular jika tersedia. Maksimal 15 MB.
-                                </p>
-                            </div>
-
                         </div>
 
                         {{-- KOORDINAT --}}

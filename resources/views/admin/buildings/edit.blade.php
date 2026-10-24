@@ -7,6 +7,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>Edit Gedung - {{ $building->name }} - SiberMap UINSSC</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/Logo UINSSC White.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 
     @vite([
         'resources/css/app.css',
@@ -47,7 +49,7 @@
                                     Edit {{ $building->name }}
                                 </h1>
                                 <p class="text-[11px] sm:text-xs text-[#E9F5EC] mt-0.5 truncate hidden sm:block">
-                                    Perbarui data informasi, foto, dan panorama gedung
+                                    Perbarui data informasi dan foto gedung
                                 </p>
                             </div>
                         </div>
@@ -231,41 +233,6 @@
                                    class="w-full text-xs text-gray-500 border border-gray-200 rounded-xl p-2 bg-gray-50/50 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#E9F5EC] file:text-[#52796F] hover:file:bg-[#84A98C] hover:file:text-white transition">
                             <p class="text-[11px] text-gray-400 mt-1">
                                 JPG, JPEG, PNG, WEBP. Maksimal 5 MB.
-                            </p>
-                        </div>
-                    </div>
-
-                    {{-- PANORAMA GEDUNG --}}
-                    <div class="bg-white rounded-2xl shadow-xs border border-gray-200/70 p-5 sm:p-6 mb-6">
-                        <h2 class="text-base sm:text-lg font-bold text-[#2D3B32] mb-1">
-                            Panorama 360° Gedung
-                        </h2>
-                        <p class="text-xs text-gray-500 mb-4">
-                            Upload gambar panorama equirectangular jika tersedia.
-                        </p>
-
-                        @if($building->panorama)
-                            <div class="mb-4">
-                                <p class="text-xs font-semibold text-gray-600 mb-2">Panorama Saat Ini</p>
-                                <div class="overflow-hidden rounded-xl border border-gray-200 max-w-md bg-gray-50">
-                                    <img src="{{ asset('storage/' . $building->panorama) }}"
-                                         alt="Panorama {{ $building->name }}"
-                                         class="w-full h-40 object-cover">
-                                </div>
-                            </div>
-                        @endif
-
-                        <div>
-                            <label for="panorama" class="block text-xs font-semibold text-gray-700 mb-1.5">
-                                Ganti Gambar Panorama 360°
-                            </label>
-                            <input type="file"
-                                   id="panorama"
-                                   name="panorama"
-                                   accept="image/jpeg,image/png,image/webp"
-                                   class="w-full text-xs text-gray-500 border border-gray-200 rounded-xl p-2 bg-gray-50/50 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#E9F5EC] file:text-[#52796F] hover:file:bg-[#84A98C] hover:file:text-white transition">
-                            <p class="text-[11px] text-gray-400 mt-1">
-                                JPG, JPEG, PNG, WEBP. Maksimal 20 MB.
                             </p>
                         </div>
                     </div>

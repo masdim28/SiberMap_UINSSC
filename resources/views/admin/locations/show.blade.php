@@ -7,6 +7,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $location->name }} - SiberMap UINSSC</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/Logo UINSSC White.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 
     @vite([
         'resources/css/app.css',
@@ -139,10 +141,10 @@
         /* GEDUNG ON MAP */
         .building-item {
             position: absolute;
-            background: #4f46e5;
+            background: transparent;
             color: white;
-            border: 3px solid #3730a3;
-            border-radius: 10px;
+            border: none;
+            border-radius: 0;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -150,17 +152,145 @@
             font-size: 13px;
             font-weight: 700;
             cursor: move;
-            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
-            transition: box-shadow 0.15s, border-color 0.15s;
             z-index: 20;
             padding: 4px;
             transform-origin: center center;
+            user-select: none;
+            container-type: inline-size;
+            overflow: visible;
         }
 
-        .building-item.selected {
-            border-color: #f59e0b;
-            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3), 0 8px 15px rgba(0, 0, 0, 0.2);
-            z-index: 30;
+        .building-shape-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: visible;
+            filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.2));
+        }
+
+        .building-shape-poly {
+            fill: #4f46e5;
+            stroke: #3730a3;
+            stroke-width: 3;
+            stroke-linejoin: round;
+            transition: fill 0.15s, stroke 0.15s, stroke-width 0.15s;
+        }
+
+        .building-item.selected .building-shape-poly {
+            stroke: #f59e0b;
+            stroke-width: 4.5;
+            fill: #4338ca;
+            filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.5));
+        }
+
+        .building-item.is-shaping {
+            z-index: 45;
+        }
+
+        .building-item.is-shaping .building-shape-poly {
+            stroke: #10b981;
+            stroke-width: 3.5;
+            stroke-dasharray: 6 3;
+            fill: #3b82f6;
+        }
+
+        .building-item .building-name {
+            position: relative;
+            z-index: 5;
+            pointer-events: none;
+            display: block;
+            width: calc(100% - 8px);
+            text-align: center;
+            font-size: clamp(8px, 1.4cqw, 13px);
+            line-height: 1.25;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            hyphens: auto;
+            /* Pill label agar selalu terbaca */
+            background: rgba(255,255,255,0.18);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            border-radius: 5px;
+            padding: 2px 5px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.7), 0 0 6px rgba(0,0,0,0.4);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        /* Tooltip nama gedung saat hover (untuk gedung yang sangat kecil) */
+        .building-item:hover .building-name-tooltip {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-4px);
+        }
+
+        .building-name-tooltip {
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%) translateY(0);
+            background: rgba(15, 23, 42, 0.93);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 7px;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.15s, transform 0.15s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .building-name-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: rgba(15, 23, 42, 0.93);
+        }
+
+        /* VERTEX HANDLES UNTUK BENTUK MANUAL GEDUNG */
+        .building-vertex-handle {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #10b981;
+            border: 2px solid white;
+            border-radius: 50%;
+            cursor: crosshair;
+            z-index: 60;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            transform: translate(-50%, -50%);
+            touch-action: none;
+            transition: background-color 0.12s, transform 0.12s;
+        }
+
+        .building-vertex-handle:hover,
+        .building-vertex-handle.active {
+            background: #047857;
+            transform: translate(-50%, -50%) scale(1.35);
+            border-color: #fef08a;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45), 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .building-item.editing-shape {
+            z-index: 45;
+        }
+
+        .building-item.editing-shape .building-shape-poly {
+            stroke: #10b981;
+            stroke-width: 3.5;
+            stroke-dasharray: 6 3;
+            fill: #3b82f6;
         }
 
         /* CAMPUS AREA ON MAP */
@@ -1075,11 +1205,81 @@
                                     💾 Simpan Area
                                 </button>
 
+                                {{-- Bentuk Manual Gedung --}}
+                                <button type="button" id="toggle-building-shape-btn"
+                                    class="inline-flex items-center gap-1 px-3 py-2 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 transition text-xs shadow-xs"
+                                    title="Ubah bentuk fisik gedung secara manual (L-Shape, U-Shape, Poligon Bebas)">
+                                    📐 Bentuk Gedung
+                                </button>
+
                                 {{-- Simpan Layout Gedung --}}
                                 <button type="button" id="save-positions"
                                     class="inline-flex items-center gap-1 px-3 py-2 bg-[#84A98C] text-white font-semibold rounded-xl hover:bg-[#52796F] transition text-xs shadow-xs">
                                     💾 Simpan Layout Gedung
                                 </button>
+                            </div>
+
+                            {{-- TOOL PANEL: BENTUK MANUAL GEDUNG --}}
+                            <div id="building-shape-tool-panel" class="hidden p-3 sm:p-4 bg-indigo-50/90 border border-indigo-200/90 rounded-xl space-y-3 transition shadow-xs">
+                                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 border-b border-indigo-200/70 pb-2.5">
+                                    <div class="flex items-start gap-2 min-w-0">
+                                        <span class="text-lg shrink-0 mt-0.5">📐</span>
+                                        <div class="min-w-0">
+                                            <p class="text-xs sm:text-sm font-bold text-indigo-950 leading-snug">
+                                                Bentuk Manual Gedung:
+                                            </p>
+                                            <p class="text-xs sm:text-sm font-extrabold text-indigo-700 leading-snug break-words" id="shaping-building-name">Pilih Gedung</p>
+                                            <p class="text-[11px] text-indigo-700 mt-1">
+                                                Pilih bentuk dasar (preset) atau geser titik sudut bulat hijau pada denah sesuai kondisi asli gedung.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 self-start sm:self-auto shrink-0">
+                                        <button type="button" id="close-shape-editor-btn"
+                                            class="px-3 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-300 rounded-lg text-xs font-bold shadow-2xs transition">
+                                            ✓ Selesai Bentuk
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-[11px] font-bold text-indigo-900 mr-1">Preset Bentuk:</span>
+                                    <button type="button" class="building-preset-btn px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-semibold shadow-2xs transition" data-preset="rect">
+                                        🟦 Persegi
+                                    </button>
+                                    <button type="button" class="building-preset-btn px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-semibold shadow-2xs transition" data-preset="l-shape-r">
+                                        🟧 Bentuk L (Kanan)
+                                    </button>
+                                    <button type="button" class="building-preset-btn px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-semibold shadow-2xs transition" data-preset="l-shape-l">
+                                        🟧 Bentuk L (Kiri)
+                                    </button>
+                                    <button type="button" class="building-preset-btn px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-semibold shadow-2xs transition" data-preset="u-shape">
+                                        🟨 Bentuk U
+                                    </button>
+                                    <button type="button" class="building-preset-btn px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-semibold shadow-2xs transition" data-preset="t-shape">
+                                        🟩 Bentuk T
+                                    </button>
+                                    <button type="button" class="building-preset-btn px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-semibold shadow-2xs transition" data-preset="h-shape">
+                                        🟪 Bentuk H
+                                    </button>
+
+                                    <span class="mx-1 text-indigo-300 hidden sm:inline">|</span>
+
+                                    <button type="button" id="add-building-vertex-btn"
+                                        class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition flex items-center gap-1"
+                                        title="Tambah titik sudut baru untuk membuat sudut bangunan baru">
+                                        ➕ Tambah Sudut
+                                    </button>
+                                    <button type="button" id="remove-building-vertex-btn"
+                                        class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition flex items-center gap-1"
+                                        title="Hapus titik sudut yang sedang dipilih">
+                                        ➖ Hapus Sudut
+                                    </button>
+                                    <button type="button" id="reset-building-shape-btn"
+                                        class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold shadow-2xs transition">
+                                        🔄 Reset Persegi
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
@@ -1152,6 +1352,10 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                                <button type="button" id="selection-shape-btn" style="display:none;"
+                                    class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold transition shadow-2xs flex items-center gap-1">
+                                    📐 Bentuk Gedung
+                                </button>
                                 <button type="button" id="selection-gps-btn" style="display:none;"
                                     class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition shadow-2xs">
                                     📍 GPS
@@ -1210,13 +1414,13 @@
                                                 data-x="{{ $area->position_x }}" data-y="{{ $area->position_y }}"
                                                 data-width="{{ $area->width }}" data-height="{{ $area->height }}"
                                                 data-rotation="{{ $area->rotation ?? 0 }}" style="
-                                                            left: {{ ($area->position_x / 1000) * 100 }}%;
-                                                            top: {{ ($area->position_y / 600) * 100 }}%;
-                                                            width: {{ ($area->width / 1000) * 100 }}%;
-                                                            height: {{ ($area->height / 600) * 100 }}%;
-                                                            transform: rotate({{ $area->rotation ?? 0 }}deg);
-                                                            transform-origin: center center;
-                                                        " title="{{ $area->name }}">
+                                                                left: {{ ($area->position_x / 1000) * 100 }}%;
+                                                                top: {{ ($area->position_y / 600) * 100 }}%;
+                                                                width: {{ ($area->width / 1000) * 100 }}%;
+                                                                height: {{ ($area->height / 600) * 100 }}%;
+                                                                transform: rotate({{ $area->rotation ?? 0 }}deg);
+                                                                transform-origin: center center;
+                                                            " title="{{ $area->name }}">
                                                 <div>
                                                     <span class="campus-area-type">
                                                         @if($area->type === 'parking')
@@ -1280,9 +1484,9 @@
                                                     data-longitude="{{ $point->longitude ?? '' }}"
                                                     data-x="{{ $point->position_x }}" data-y="{{ $point->position_y }}"
                                                     style="
-                                                                left: {{ ($point->position_x / 1000) * 100 }}%;
-                                                                top: {{ ($point->position_y / 600) * 100 }}%;
-                                                            " title="{{ $point->name }}">
+                                                                    left: {{ ($point->position_x / 1000) * 100 }}%;
+                                                                    top: {{ ($point->position_y / 600) * 100 }}%;
+                                                                " title="{{ $point->name }}">
                                                     @if($point->type === 'campus_entrance')
                                                         ↪
                                                     @elseif($point->type === 'campus_exit')
@@ -1298,18 +1502,20 @@
                                                     </span>
 
                                                     <button type="button" class="navigation-point-gps-button" onclick="
-                                                                    event.stopPropagation();
-                                                                    openCoordinateMap({{ $point->id }});
-                                                                " title="Atur koordinat GPS">
+                                                                        event.stopPropagation();
+                                                                        openCoordinateMap({{ $point->id }});
+                                                                    " title="Atur koordinat GPS">
                                                         📍
                                                     </button>
 
-                                                    <button type="button" class="navigation-point-panorama-button" onclick="
-                                                                    event.stopPropagation();
-                                                                    openNavigationPanoramaModal({{ $point->id }});
-                                                                " title="Kelola panorama">
-                                                        🌀
-                                                    </button>
+                                                    @if($point->type !== 'building_entrance')
+                                                        <button type="button" class="navigation-point-panorama-button" onclick="
+                                                                            event.stopPropagation();
+                                                                            openNavigationPanoramaModal({{ $point->id }});
+                                                                        " title="Kelola panorama">
+                                                            🌀
+                                                        </button>
+                                                    @endif
                                                 </div>
                                             @endforeach
                                         </div>
@@ -1319,16 +1525,22 @@
                                             <div class="building-item" data-id="{{ $building->id }}"
                                                 data-x="{{ $building->position_x }}" data-y="{{ $building->position_y }}"
                                                 data-width="{{ $building->width }}" data-height="{{ $building->height }}"
-                                                data-rotation="{{ $building->rotation ?? 0 }}" style="
-                                                            left: {{ ($building->position_x / 1000) * 100 }}%;
-                                                            top: {{ ($building->position_y / 600) * 100 }}%;
-                                                            width: {{ ($building->width / 1000) * 100 }}%;
-                                                            height: {{ ($building->height / 600) * 100 }}%;
-                                                            transform: rotate({{ $building->rotation ?? 0 }}deg);
-                                                            transform-origin: center center;
-                                                        ">
+                                                data-rotation="{{ $building->rotation ?? 0 }}"
+                                                data-boundary="{{ json_encode($building->boundary ?? null) }}"
+                                                data-name="{{ $building->name }}" style="
+                                                                left: {{ ($building->position_x / 1000) * 100 }}%;
+                                                                top: {{ ($building->position_y / 600) * 100 }}%;
+                                                                width: {{ ($building->width / 1000) * 100 }}%;
+                                                                height: {{ ($building->height / 600) * 100 }}%;
+                                                                transform: rotate({{ $building->rotation ?? 0 }}deg);
+                                                                transform-origin: center center;
+                                                            ">
+                                                <svg class="building-shape-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                                    <polygon class="building-shape-poly" points="0,0 100,0 100,100 0,100" />
+                                                </svg>
                                                 <span class="building-name">{{ $building->name }}</span>
-                                                <span class="resize-handle"></span>
+                                                <span class="building-name-tooltip">{{ $building->name }}</span>
+                                                <span class="resize-handle" title="Tarik untuk mengubah ukuran"></span>
                                                 <span class="rotate-handle"
                                                     title="Tarik untuk memutar sudut (klik 2x untuk reset ke 0°)"></span>
                                                 <span class="rotation-badge">{{ round($building->rotation ?? 0) }}°</span>
@@ -1391,7 +1603,8 @@
 
                 {{-- DAFTAR GEDUNG TABLE/LIST --}}
                 <div class="bg-white rounded-2xl shadow-xs border border-gray-200/70">
-                    <div class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div
+                        class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div>
                             <h2 class="text-lg font-bold text-[#2D3B32]">Daftar Gedung</h2>
                             <p class="text-xs text-gray-500 mt-0.5">Gedung-gedung terdaftar pada wilayah kampus ini.</p>
@@ -1596,6 +1809,39 @@
             return (distance / 1000).toFixed(2) + ' km';
         }
 
+        let selectedBuilding = null;
+        let editingShapeBuilding = null;
+        let selectedVertexIndex = 0;
+
+        function getBuildingBoundaryPoints(building) {
+            try {
+                if (building.dataset.boundary) {
+                    const parsed = typeof building.dataset.boundary === 'string'
+                        ? JSON.parse(building.dataset.boundary)
+                        : building.dataset.boundary;
+                    if (Array.isArray(parsed) && parsed.length >= 3) {
+                        return parsed.map(pt => ({
+                            x: Math.round(Number(pt.x) || 0),
+                            y: Math.round(Number(pt.y) || 0)
+                        }));
+                    }
+                }
+            } catch (err) {
+                console.warn('Error parsing building boundary:', err);
+            }
+            return [
+                { x: 0, y: 0 },
+                { x: 100, y: 0 },
+                { x: 100, y: 100 },
+                { x: 0, y: 100 }
+            ];
+        }
+
+        function setBuildingBoundaryPoints(building, points) {
+            building.dataset.boundary = JSON.stringify(points);
+            updateBuildingStyle(building);
+        }
+
         function updateBuildingStyle(building) {
             const x = parseFloat(building.dataset.x) || 0;
             const y = parseFloat(building.dataset.y) || 0;
@@ -1614,17 +1860,291 @@
             if (badge) {
                 badge.textContent = Math.round(rotation) + '°';
             }
+
+            const poly = building.querySelector('.building-shape-poly');
+            if (poly) {
+                const points = getBuildingBoundaryPoints(building);
+                poly.setAttribute('points', points.map(pt => `${pt.x},${pt.y}`).join(' '));
+            }
+
+            if (editingShapeBuilding === building) {
+                renderBuildingVertexHandles(building);
+            }
         }
+
+        function openBuildingShapeEditor(building) {
+            if (!building) return;
+            if (editingShapeBuilding && editingShapeBuilding !== building) {
+                closeBuildingShapeEditor();
+            }
+
+            editingShapeBuilding = building;
+            selectedBuilding = building;
+            selectedVertexIndex = 0;
+
+            buildings.forEach(item => {
+                item.classList.remove('selected', 'editing-shape');
+            });
+            building.classList.add('selected', 'editing-shape');
+
+            const panel = document.getElementById('building-shape-tool-panel');
+            if (panel) {
+                panel.classList.remove('hidden');
+            }
+
+            const nameSpan = document.getElementById('shaping-building-name');
+            if (nameSpan) {
+                nameSpan.textContent = building.dataset.name || 'Gedung';
+            }
+
+            renderBuildingVertexHandles(building);
+
+            if (typeof updateContextualBar === 'function') {
+                updateContextualBar();
+            }
+
+            setNavigationInfo && setNavigationInfo(`Mengatur bentuk "${building.dataset.name || 'Gedung'}". Geser titik sudut atau pilih preset bentuk.`);
+        }
+
+        function closeBuildingShapeEditor() {
+            if (editingShapeBuilding) {
+                editingShapeBuilding.classList.remove('editing-shape');
+                editingShapeBuilding.querySelectorAll('.building-vertex-handle').forEach(h => h.remove());
+                editingShapeBuilding = null;
+            }
+
+            const panel = document.getElementById('building-shape-tool-panel');
+            if (panel) {
+                panel.classList.add('hidden');
+            }
+
+            if (typeof updateContextualBar === 'function') {
+                updateContextualBar();
+            }
+        }
+
+        function renderBuildingVertexHandles(building) {
+            building.querySelectorAll('.building-vertex-handle').forEach(h => h.remove());
+            const points = getBuildingBoundaryPoints(building);
+
+            points.forEach((pt, index) => {
+                const handle = document.createElement('span');
+                handle.className = 'building-vertex-handle' + (index === selectedVertexIndex ? ' active' : '');
+                handle.style.left = pt.x + '%';
+                handle.style.top = pt.y + '%';
+                handle.dataset.index = index;
+                handle.title = `Sudut ${index + 1} (${pt.x}%, ${pt.y}%) - Tarik untuk mengubah bentuk`;
+
+                handle.addEventListener('pointerdown', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    selectedVertexIndex = index;
+
+                    // Hanya update visual active state — JANGAN panggil renderBuildingVertexHandles di sini!
+                    // Memanggil render akan menghapus elemen ini dari DOM SEBELUM setPointerCapture,
+                    // sehingga pointer capture gagal dan handle tidak bisa digeser.
+                    building.querySelectorAll('.building-vertex-handle').forEach((h, i) => {
+                        h.classList.toggle('active', i === index);
+                    });
+
+                    const startClientX = event.clientX;
+                    const startClientY = event.clientY;
+                    const startPtX = pt.x;
+                    const startPtY = pt.y;
+
+                    // Ambil rotasi gedung saat pointerdown (tidak berubah selama drag)
+                    const rotDeg = parseFloat(building.dataset.rotation) || 0;
+                    const rotRad = rotDeg * (Math.PI / 180);
+                    const cos = Math.cos(-rotRad);
+                    const sin = Math.sin(-rotRad);
+
+                    // Handle harus masih di DOM agar setPointerCapture berhasil
+                    handle.setPointerCapture(event.pointerId);
+
+                    function onPointerMove(moveEvent) {
+                        // Ambil bRect segar setiap move agar akurat saat canvas di-zoom/pan
+                        const freshBRect = building.getBoundingClientRect();
+
+                        const deltaScreenX = moveEvent.clientX - startClientX;
+                        const deltaScreenY = moveEvent.clientY - startClientY;
+
+                        // Un-rotate delta ke local coordinate space gedung
+                        const localDeltaX = deltaScreenX * cos - deltaScreenY * sin;
+                        const localDeltaY = deltaScreenX * sin + deltaScreenY * cos;
+
+                        // Konversi ke persentase relatif ukuran rendered gedung (segar)
+                        const pctX = (localDeltaX / (freshBRect.width || 1)) * 100;
+                        const pctY = (localDeltaY / (freshBRect.height || 1)) * 100;
+
+                        let newX = startPtX + pctX;
+                        let newY = startPtY + pctY;
+
+                        newX = Math.round(Math.max(0, Math.min(100, newX)));
+                        newY = Math.round(Math.max(0, Math.min(100, newY)));
+
+                        const currentPoints = getBuildingBoundaryPoints(building);
+                        currentPoints[index] = { x: newX, y: newY };
+                        building.dataset.boundary = JSON.stringify(currentPoints);
+
+                        const poly = building.querySelector('.building-shape-poly');
+                        if (poly) {
+                            poly.setAttribute('points', currentPoints.map(p => `${p.x},${p.y}`).join(' '));
+                        }
+
+                        // Update handle yang sedang di-drag saja (tanpa rebuild semua)
+                        handle.style.left = newX + '%';
+                        handle.style.top = newY + '%';
+                        handle.title = `Sudut ${index + 1} (${newX}%, ${newY}%)`;
+                    }
+
+                    function onPointerUp() {
+                        handle.removeEventListener('pointermove', onPointerMove);
+                        handle.removeEventListener('pointerup', onPointerUp);
+                        handle.removeEventListener('pointercancel', onPointerUp);
+                        // Re-render semua handle HANYA setelah drag selesai
+                        renderBuildingVertexHandles(building);
+                    }
+
+                    handle.addEventListener('pointermove', onPointerMove);
+                    handle.addEventListener('pointerup', onPointerUp);
+                    handle.addEventListener('pointercancel', onPointerUp);
+                });
+
+                building.appendChild(handle);
+            });
+        }
+
+        // Shape Presets Mapping
+        const BUILDING_SHAPE_PRESETS = {
+            'rect': [
+                { x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }
+            ],
+            'l-shape-r': [
+                { x: 0, y: 0 }, { x: 45, y: 0 }, { x: 45, y: 55 }, { x: 100, y: 55 }, { x: 100, y: 100 }, { x: 0, y: 100 }
+            ],
+            'l-shape-l': [
+                { x: 0, y: 55 }, { x: 55, y: 55 }, { x: 55, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }
+            ],
+            'u-shape': [
+                { x: 0, y: 0 }, { x: 30, y: 0 }, { x: 30, y: 65 }, { x: 70, y: 65 }, { x: 70, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }
+            ],
+            't-shape': [
+                { x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 40 }, { x: 65, y: 40 }, { x: 65, y: 100 }, { x: 35, y: 100 }, { x: 35, y: 40 }, { x: 0, y: 40 }
+            ],
+            'h-shape': [
+                { x: 0, y: 0 }, { x: 30, y: 0 }, { x: 30, y: 35 }, { x: 70, y: 35 }, { x: 70, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 70, y: 100 }, { x: 70, y: 65 }, { x: 30, y: 65 }, { x: 30, y: 100 }, { x: 0, y: 100 }
+            ]
+        };
+
+        // Attach Shape Editor Buttons
+        document.querySelectorAll('.building-preset-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const target = editingShapeBuilding || selectedBuilding;
+                if (!target) {
+                    alert('Pilih gedung terlebih dahulu di denah.');
+                    return;
+                }
+                const presetKey = this.dataset.preset;
+                const points = BUILDING_SHAPE_PRESETS[presetKey];
+                if (points) {
+                    setBuildingBoundaryPoints(target, points);
+                    selectedVertexIndex = 0;
+                    if (!editingShapeBuilding) {
+                        openBuildingShapeEditor(target);
+                    } else {
+                        renderBuildingVertexHandles(target);
+                    }
+                }
+            });
+        });
+
+        document.getElementById('add-building-vertex-btn')?.addEventListener('click', function () {
+            const target = editingShapeBuilding || selectedBuilding;
+            if (!target) {
+                alert('Pilih gedung terlebih dahulu di denah.');
+                return;
+            }
+            const points = getBuildingBoundaryPoints(target);
+            const idx = selectedVertexIndex >= 0 && selectedVertexIndex < points.length ? selectedVertexIndex : points.length - 1;
+            const nextIdx = (idx + 1) % points.length;
+            const p1 = points[idx];
+            const p2 = points[nextIdx];
+            const mid = {
+                x: Math.round((p1.x + p2.x) / 2),
+                y: Math.round((p1.y + p2.y) / 2)
+            };
+            points.splice(idx + 1, 0, mid);
+            selectedVertexIndex = idx + 1;
+            setBuildingBoundaryPoints(target, points);
+            if (!editingShapeBuilding) openBuildingShapeEditor(target);
+            else renderBuildingVertexHandles(target);
+        });
+
+        document.getElementById('remove-building-vertex-btn')?.addEventListener('click', function () {
+            const target = editingShapeBuilding || selectedBuilding;
+            if (!target) return;
+            const points = getBuildingBoundaryPoints(target);
+            if (points.length <= 3) {
+                alert('Gedung minimal memiliki 3 sudut titik.');
+                return;
+            }
+            const idx = selectedVertexIndex >= 0 && selectedVertexIndex < points.length ? selectedVertexIndex : points.length - 1;
+            points.splice(idx, 1);
+            selectedVertexIndex = Math.max(0, idx - 1);
+            setBuildingBoundaryPoints(target, points);
+            renderBuildingVertexHandles(target);
+        });
+
+        document.getElementById('reset-building-shape-btn')?.addEventListener('click', function () {
+            const target = editingShapeBuilding || selectedBuilding;
+            if (!target) return;
+            setBuildingBoundaryPoints(target, BUILDING_SHAPE_PRESETS['rect']);
+            selectedVertexIndex = 0;
+            renderBuildingVertexHandles(target);
+        });
+
+        document.getElementById('close-shape-editor-btn')?.addEventListener('click', function () {
+            closeBuildingShapeEditor();
+        });
+
+        document.getElementById('toggle-building-shape-btn')?.addEventListener('click', function () {
+            const target = selectedBuilding || (buildings.length > 0 ? buildings[0] : null);
+            if (!target) {
+                alert('Belum ada gedung pada denah ini.');
+                return;
+            }
+            if (editingShapeBuilding) {
+                closeBuildingShapeEditor();
+            } else {
+                openBuildingShapeEditor(target);
+            }
+        });
 
         buildings.forEach(function (building) {
             updateBuildingStyle(building);
 
             building.addEventListener('pointerdown', function (event) {
-                if (event.target.classList.contains('resize-handle') || event.target.closest('.rotate-handle')) return;
+                if (
+                    event.target.classList.contains('resize-handle') ||
+                    event.target.closest('.rotate-handle') ||
+                    event.target.classList.contains('building-vertex-handle')
+                ) {
+                    return;
+                }
                 event.preventDefault();
 
                 buildings.forEach(item => item.classList.remove('selected'));
                 building.classList.add('selected');
+                selectedBuilding = building;
+
+                if (typeof updateContextualBar === 'function') {
+                    updateContextualBar();
+                }
+
+                if (editingShapeBuilding && editingShapeBuilding !== building) {
+                    openBuildingShapeEditor(building);
+                }
 
                 const canvasRect = canvas.getBoundingClientRect();
                 const buildingRect = building.getBoundingClientRect();
@@ -1637,6 +2157,12 @@
 
                 activeBuilding = building;
                 building.setPointerCapture(event.pointerId);
+            });
+
+            building.addEventListener('dblclick', function (event) {
+                if (event.target.closest('.rotate-handle') || event.target.classList.contains('resize-handle')) return;
+                event.stopPropagation();
+                openBuildingShapeEditor(building);
             });
 
             building.addEventListener('pointermove', function (event) {
@@ -1677,6 +2203,7 @@
 
                     buildings.forEach(item => item.classList.remove('selected'));
                     building.classList.add('selected');
+                    selectedBuilding = building;
 
                     resizingBuilding = building;
                     resizeStartX = event.clientX;
@@ -1730,6 +2257,7 @@
                     buildings.forEach(item => item.classList.remove('selected'));
                     building.classList.add('selected');
                     building.classList.add('is-rotating');
+                    selectedBuilding = building;
 
                     rotatingBuilding = building;
                     rotateHandle.setPointerCapture(event.pointerId);
@@ -1785,6 +2313,17 @@
 
                 const data = [];
                 buildings.forEach(function (building) {
+                    let boundaryData = null;
+                    try {
+                        if (building.dataset.boundary) {
+                            boundaryData = typeof building.dataset.boundary === 'string'
+                                ? JSON.parse(building.dataset.boundary)
+                                : building.dataset.boundary;
+                        }
+                    } catch (e) {
+                        console.warn(e);
+                    }
+
                     data.push({
                         id: parseInt(building.dataset.id),
                         position_x: parseFloat(building.dataset.x) || 0,
@@ -1792,6 +2331,7 @@
                         width: parseFloat(building.dataset.width) || 150,
                         height: parseFloat(building.dataset.height) || 100,
                         rotation: parseFloat(building.dataset.rotation) || 0,
+                        boundary: boundaryData,
                     });
                 });
 
@@ -1810,7 +2350,7 @@
                     if (!response.ok) throw new Error(result.message || 'Gagal menyimpan posisi.');
 
                     saveMessage.className = 'mt-2 px-4 py-3 rounded-xl text-xs font-semibold bg-[#E9F5EC] border border-[#84A98C]/40 text-[#2D3B32] show';
-                    saveMessage.innerText = '✓ Posisi dan ukuran gedung berhasil disimpan.';
+                    saveMessage.innerText = '✓ Posisi, bentuk, dan ukuran gedung berhasil disimpan.';
                 } catch (error) {
                     console.error(error);
                     saveMessage.className = 'mt-2 px-4 py-3 rounded-xl text-xs font-semibold bg-red-50 border border-red-200 text-red-600 show';
@@ -1917,14 +2457,31 @@
             const bar = document.getElementById('selection-action-bar');
             const icon = document.getElementById('selection-icon');
             const title = document.getElementById('selection-title');
+            const subtitle = document.getElementById('selection-subtitle');
             const gpsBtn = document.getElementById('selection-gps-btn');
+            const shapeBtn = document.getElementById('selection-shape-btn');
+            const deleteBtn = document.getElementById('smart-delete-btn');
             if (!bar) return;
 
-            if (selectedNavigationPoint) {
+            if (selectedBuilding) {
+                bar.style.display = 'flex';
+                if (icon) icon.textContent = '🏢';
+                if (title) title.textContent = `Gedung: ${selectedBuilding.dataset.name || 'Gedung'}`;
+                if (subtitle) subtitle.textContent = 'Klik tombol "Bentuk Gedung" untuk mengubah bentuk poligon atau memilih preset.';
+                if (shapeBtn) {
+                    shapeBtn.style.display = 'inline-flex';
+                    shapeBtn.onclick = () => openBuildingShapeEditor(selectedBuilding);
+                }
+                if (gpsBtn) gpsBtn.style.display = 'none';
+                if (deleteBtn) deleteBtn.style.display = 'none';
+            } else if (selectedNavigationPoint) {
                 bar.style.display = 'flex';
                 if (icon) icon.textContent = '📍';
                 const name = selectedNavigationPoint.querySelector('.navigation-point-label')?.textContent?.trim() || 'Titik Navigasi';
                 if (title) title.textContent = name;
+                if (subtitle) subtitle.textContent = 'Klik tombol hapus untuk menghapus titik ini dari denah.';
+                if (shapeBtn) shapeBtn.style.display = 'none';
+                if (deleteBtn) deleteBtn.style.display = 'inline-flex';
                 if (gpsBtn) {
                     gpsBtn.style.display = 'inline-flex';
                     gpsBtn.onclick = () => openCoordinateMap(selectedNavigationPoint.dataset.id);
@@ -1933,14 +2490,21 @@
                 bar.style.display = 'flex';
                 if (icon) icon.textContent = '🛣️';
                 if (title) title.textContent = 'Jalur Navigasi Terpilih';
+                if (subtitle) subtitle.textContent = 'Klik tombol hapus untuk menghapus jalur ini dari denah.';
+                if (shapeBtn) shapeBtn.style.display = 'none';
+                if (deleteBtn) deleteBtn.style.display = 'inline-flex';
                 if (gpsBtn) gpsBtn.style.display = 'none';
             } else if (typeof selectedCampusArea !== 'undefined' && selectedCampusArea) {
                 bar.style.display = 'flex';
                 if (icon) icon.textContent = '🌳';
                 if (title) title.textContent = selectedCampusArea.dataset.name ? `Area: ${selectedCampusArea.dataset.name}` : 'Area Kampus Terpilih';
+                if (subtitle) subtitle.textContent = 'Klik tombol hapus untuk menghapus area ini.';
+                if (shapeBtn) shapeBtn.style.display = 'none';
+                if (deleteBtn) deleteBtn.style.display = 'inline-flex';
                 if (gpsBtn) gpsBtn.style.display = 'none';
             } else {
                 bar.style.display = 'none';
+                if (shapeBtn) shapeBtn.style.display = 'none';
             }
         }
 
@@ -1959,6 +2523,9 @@
             if (typeof clearCampusAreaSelection === 'function') {
                 clearCampusAreaSelection();
             }
+            if (typeof closeBuildingShapeEditor === 'function') {
+                closeBuildingShapeEditor();
+            }
             updateContextualBar();
             setNavigationInfo('Pilihan dibatalkan.');
         });
@@ -1967,6 +2534,10 @@
             document.querySelectorAll('.navigation-point.selected, .navigation-path.selected, .navigation-path-group.selected').forEach(item => {
                 item.classList.remove('selected');
             });
+            if (selectedBuilding && !editingShapeBuilding) {
+                selectedBuilding.classList.remove('selected');
+                selectedBuilding = null;
+            }
             selectedNavigationPoint = null;
             selectedNavigationPath = null;
             if (typeof updateContextualBar === 'function') {
@@ -2489,6 +3060,11 @@
 
             if (!pointElement) {
                 alert('Titik navigasi tidak ditemukan.');
+                return;
+            }
+
+            if (pointElement.dataset.type === 'building_entrance') {
+                alert('Panorama 360° dinonaktifkan untuk titik pintu masuk gedung.');
                 return;
             }
 
@@ -3966,7 +4542,7 @@
             resetView();
             window.addEventListener('resize', () => { setOuterHeight(); resetView(); });
 
-            const interactiveSelector = '.building-item, .campus-area-item, .navigation-point, .resize-handle, .campus-area-resize-handle, .rotate-handle, button, .navigation-path, .navigation-path-hit, .navigation-path-group, line, svg#navigation-paths';
+            const interactiveSelector = '.building-item, .campus-area-item, .navigation-point, .resize-handle, .campus-area-resize-handle, .rotate-handle, .building-vertex-handle, button, .navigation-path, .navigation-path-hit, .navigation-path-group, line, svg#navigation-paths';
 
             // Mouse wheel zoom
             outer.addEventListener('wheel', function (e) {

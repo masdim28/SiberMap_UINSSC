@@ -23,8 +23,8 @@ class Building extends Model
         'width',
         'height',
         'rotation',
+        'boundary',
         'image',
-        'panorama',
         'status',
     ];
 
@@ -36,6 +36,7 @@ class Building extends Model
         'width' => 'decimal:2',
         'height' => 'decimal:2',
         'rotation' => 'float',
+        'boundary' => 'array',
         'status' => 'boolean',
     ];
 

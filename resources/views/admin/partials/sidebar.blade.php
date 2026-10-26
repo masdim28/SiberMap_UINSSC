@@ -27,13 +27,16 @@
      style="display: none;">
 </div>
 
-<!-- SIDEBAR PETI (Sage Green Darker Theme, Drawer Responsif di Mobile) -->
+<!-- SPACER DESKTOP (Menjaga layout flow agar konten utama tidak tertimpa sidebar yang terkunci/fixed) -->
+<div class="hidden md:block w-64 shrink-0" aria-hidden="true"></div>
+
+<!-- SIDEBAR PETI (Sage Green Darker Theme, Drawer Responsif di Mobile, Terkunci/Fixed di Desktop) -->
 <aside id="admin-sidebar"
        :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'"
-       class="fixed md:static inset-y-0 left-0 z-50 w-72 md:w-64 bg-[#2D3B32] text-white flex flex-col shadow-2xl md:shadow-xl transition-transform duration-300 ease-in-out -translate-x-full md:translate-x-0 shrink-0">
+       class="fixed inset-y-0 left-0 z-50 w-72 md:w-64 h-screen bg-[#2D3B32] text-white flex flex-col shadow-2xl md:shadow-xl transition-transform duration-300 ease-in-out -translate-x-full md:translate-x-0 shrink-0">
 
     <!-- LOGO & BRANDING + TOMBOL TUTUP PETI -->
-    <div class="px-6 py-5 border-b border-[#3E4E43] flex items-center justify-between">
+    <div class="px-6 py-5 border-b border-[#3E4E43] flex items-center justify-between shrink-0">
         <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
             <img src="{{ asset('images/Logo UINSSC White.png') }}" alt="Logo UIN SSC" class="w-10 h-10 object-contain bg-white/10 p-1 rounded-lg">
             <div>
@@ -60,13 +63,13 @@
     </div>
 
     <!-- PETI STATUS BAR (KHUSUS MOBILE) -->
-    <div class="md:hidden px-6 py-2.5 bg-[#233027] border-b border-[#3E4E43] flex items-center justify-between text-xs text-[#CAD2C5]">
+    <div class="md:hidden px-6 py-2.5 bg-[#233027] border-b border-[#3E4E43] flex items-center justify-between text-xs text-[#CAD2C5] shrink-0">
         <span>📦 Peti Menu Navigasi</span>
         <span class="text-[10px] bg-[#52796F] text-white px-2 py-0.5 rounded-full font-semibold">Tersedia</span>
     </div>
 
     <!-- MENU NAVIGASI UTAMA -->
-    <nav class="flex-1 px-4 py-5 space-y-1 overflow-y-auto">
+    <nav class="flex-1 px-4 py-5 space-y-1 overflow-y-auto overscroll-contain">
 
         <!-- 1. Dashboard -->
         <a href="{{ route('admin.dashboard') }}"
@@ -114,7 +117,7 @@
     </nav>
 
     <!-- LOGOUT -->
-    <div class="px-4 py-4 border-t border-[#3E4E43]">
+    <div class="px-4 py-4 border-t border-[#3E4E43] shrink-0">
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit"

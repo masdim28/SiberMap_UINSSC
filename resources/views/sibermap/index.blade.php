@@ -23,6 +23,26 @@
     <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js">
     </script>
 
+    <!-- Theme Initialization Script (Mode Cerah & Malam) -->
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('sibermap-theme');
+                if (savedTheme === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                } else if (savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                }
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+
     <style>
         /* =========================================================
            RESET & GLOBAL DESIGN TOKENS
@@ -73,6 +93,12 @@
             overflow-x: hidden;
         }
 
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
         /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 8px;
@@ -118,10 +144,10 @@
         }
 
         .topbar-inner {
-            width: min(1240px, calc(100% - 32px));
+            width: 100%;
+            max-width: 100%;
             min-height: 72px;
-            margin: 0 auto;
-            padding: 10px 0;
+            padding: 10px 28px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -135,6 +161,7 @@
             cursor: pointer;
             user-select: none;
             transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            flex-shrink: 0;
         }
 
         .brand:hover {
@@ -189,7 +216,8 @@
         /* Search Area */
         .search-area {
             position: relative;
-            width: min(520px, 50vw);
+            width: min(520px, 46vw);
+            flex: 0 1 520px;
         }
 
         .search-box {
@@ -260,6 +288,746 @@
             animation: searchFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
+        /* =========================================================
+           TOPBAR ACTIONS & THEME TOGGLE (POJOK KANAN ATAS)
+        ========================================================= */
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-shrink: 0;
+        }
+
+        .theme-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 15px;
+            border-radius: 999px;
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .theme-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.32);
+            border-color: #f59e0b;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+        }
+
+        .theme-toggle-icon {
+            font-size: 14px;
+            line-height: 1;
+            display: inline-block;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .theme-toggle-btn:hover .theme-toggle-icon {
+            transform: scale(1.22) rotate(15deg);
+        }
+
+        [data-theme="dark"] .theme-toggle-btn {
+            background: rgba(15, 23, 42, 0.75);
+            border-color: rgba(251, 191, 36, 0.65);
+            color: #fde68a;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        [data-theme="dark"] .theme-toggle-btn:hover {
+            background: rgba(30, 41, 59, 0.95);
+            border-color: #f59e0b;
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+        }
+
+        /* =========================================================
+           DARK MODE STYLES (MODE MALAM)
+        ========================================================= */
+        [data-theme="dark"] {
+            --brand-primary: #10b981;
+            --brand-primary-dark: #059669;
+            --brand-primary-light: #34d399;
+            --brand-accent: #fbbf24;
+            --brand-accent-dark: #f59e0b;
+            --brand-accent-light: #fef08a;
+            --surface-bg: #090d16;
+            --surface-card: rgba(15, 23, 42, 0.94);
+            --surface-border: rgba(51, 65, 85, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-sub: #cbd5e1;
+            --shadow-subtle: 0 4px 14px rgba(0, 0, 0, 0.45);
+            --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
+            --shadow-card-hover: 0 20px 35px -10px rgba(0, 0, 0, 0.75), 0 8px 16px -4px rgba(245, 158, 11, 0.2);
+        }
+
+        [data-theme="dark"] body {
+            background:
+                radial-gradient(1200px circle at 0% 0%, rgba(16, 185, 129, 0.12) 0%, transparent 60%),
+                radial-gradient(1000px circle at 100% 100%, rgba(245, 158, 11, 0.08) 0%, transparent 50%),
+                radial-gradient(800px circle at 50% 50%, rgba(6, 78, 59, 0.15) 0%, transparent 60%),
+                #090d16;
+            color: #f8fafc;
+        }
+
+        /* Topbar & Search in Dark Mode */
+        [data-theme="dark"] .topbar {
+            background: linear-gradient(135deg, rgba(2, 44, 34, 0.98) 0%, rgba(6, 78, 59, 0.96) 55%, rgba(69, 26, 3, 0.96) 100%);
+            border-bottom: 2px solid rgba(245, 158, 11, 0.3);
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        [data-theme="dark"] .search-box {
+            background: rgba(15, 23, 42, 0.88);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        [data-theme="dark"] .search-box:focus-within {
+            background: rgba(15, 23, 42, 0.98);
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25), 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        [data-theme="dark"] #search-input {
+            color: #f8fafc;
+        }
+
+        [data-theme="dark"] #search-input::placeholder {
+            color: #6ee7b7;
+            opacity: 0.85;
+        }
+
+        [data-theme="dark"] .search-icon {
+            color: #34d399;
+        }
+
+        [data-theme="dark"] .search-results {
+            background: rgba(15, 23, 42, 0.98);
+            border-color: #334155;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        [data-theme="dark"] .search-result-item:hover {
+            background: rgba(30, 41, 59, 0.85);
+        }
+
+        [data-theme="dark"] .search-result-name {
+            color: #f8fafc;
+        }
+
+        [data-theme="dark"] .search-result-meta {
+            color: #94a3b8;
+        }
+
+        [data-theme="dark"] .search-empty,
+        [data-theme="dark"] .search-loading {
+            color: #94a3b8;
+        }
+
+        /* Hero & Section Header */
+        [data-theme="dark"] .hero-badge {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(52, 211, 153, 0.35);
+            color: #6ee7b7;
+        }
+
+        [data-theme="dark"] .hero-title,
+        [data-theme="dark"] .section-header h2,
+        [data-theme="dark"] #campus-title,
+        [data-theme="dark"] #building-title,
+        [data-theme="dark"] #floor-title,
+        [data-theme="dark"] #room-title {
+            color: #f8fafc;
+        }
+
+        [data-theme="dark"] .section-header p {
+            color: #94a3b8;
+        }
+
+        /* Buttons */
+        [data-theme="dark"] .btn-light {
+            background: rgba(30, 41, 59, 0.85);
+            color: #e2e8f0;
+            border-color: #334155;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        [data-theme="dark"] .btn-light:hover {
+            background: rgba(51, 65, 85, 0.9);
+            color: #ffffff;
+            border-color: #475569;
+        }
+
+        /* Breadcrumbs */
+        [data-theme="dark"] .breadcrumb {
+            background: rgba(15, 23, 42, 0.85);
+            border-color: rgba(51, 65, 85, 0.7);
+            color: #94a3b8;
+        }
+
+        [data-theme="dark"] .breadcrumb button {
+            color: #34d399;
+        }
+
+        [data-theme="dark"] .breadcrumb button:hover {
+            background: rgba(6, 78, 59, 0.35);
+        }
+
+        [data-theme="dark"] .breadcrumb-separator {
+            color: #64748b;
+        }
+
+        /* Cards & Grids */
+        [data-theme="dark"] .location-card {
+            background: rgba(15, 23, 42, 0.92);
+            border-color: rgba(51, 65, 85, 0.65);
+        }
+
+        [data-theme="dark"] .location-number {
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.45) 0%, rgba(4, 120, 87, 0.55) 100%);
+            border-color: rgba(52, 211, 153, 0.3);
+            color: #34d399;
+        }
+
+        [data-theme="dark"] .location-name {
+            color: #f8fafc;
+        }
+
+        [data-theme="dark"] .location-address {
+            color: #94a3b8;
+        }
+
+        [data-theme="dark"] .location-stat-value {
+            color: #f8fafc;
+        }
+
+        [data-theme="dark"] .location-card-footer {
+            border-top-color: rgba(51, 65, 85, 0.6);
+        }
+
+        /* Map Card & Toolbar */
+        [data-theme="dark"] .map-card {
+            background: rgba(15, 23, 42, 0.92);
+            border-color: rgba(51, 65, 85, 0.65);
+        }
+
+        [data-theme="dark"] .map-toolbar {
+            background: rgba(15, 23, 42, 0.85);
+            border-color: #334155;
+        }
+
+        [data-theme="dark"] .map-toolbar-info {
+            color: #94a3b8;
+        }
+
+        [data-theme="dark"] .legend {
+            background: rgba(15, 23, 42, 0.88);
+            border-color: #334155;
+            color: #cbd5e1;
+        }
+
+        /* Map Canvas */
+        [data-theme="dark"] .campus-map-wrapper,
+        [data-theme="dark"] .floor-map-wrapper,
+        [data-theme="dark"] .start-campus-map-wrapper {
+            background: #090d16;
+            border-color: #1e293b;
+        }
+
+        [data-theme="dark"] .campus-map,
+        [data-theme="dark"] .floor-map,
+        [data-theme="dark"] .start-campus-map,
+        [data-theme="dark"] .navigation-floor-map {
+            background-color: #090d16;
+            background-image:
+                linear-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+        }
+
+        [data-theme="dark"] .map-floating-controls {
+            background: rgba(15, 23, 42, 0.9);
+            border-color: #334155;
+        }
+
+        [data-theme="dark"] .map-ctrl-btn {
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] .map-ctrl-btn:hover {
+            background: rgba(51, 65, 85, 0.65);
+        }
+
+        [data-theme="dark"] .map-zoom-level {
+            color: #94a3b8;
+        }
+
+        /* Floor Cards & Switcher */
+        [data-theme="dark"] .floor-card {
+            background: rgba(15, 23, 42, 0.9);
+            border-color: #334155;
+        }
+
+        [data-theme="dark"] .floor-number {
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.45) 0%, rgba(4, 120, 87, 0.55) 100%);
+            border-color: rgba(52, 211, 153, 0.3);
+            color: #34d399;
+        }
+
+        [data-theme="dark"] .floor-switcher-bar {
+            background: rgba(15, 23, 42, 0.9);
+            border-color: #334155;
+        }
+
+        [data-theme="dark"] .floor-tab-btn {
+            background: rgba(30, 41, 59, 0.85);
+            border-color: #334155;
+            color: #cbd5e1;
+        }
+
+        [data-theme="dark"] .floor-tab-btn:hover {
+            background: rgba(6, 78, 59, 0.45);
+            color: #34d399;
+            border-color: #059669;
+        }
+
+        [data-theme="dark"] .floor-tab-btn.active {
+            background: #059669;
+            color: #ffffff;
+            border-color: #059669;
+        }
+
+        /* Rooms on Canvas & Detail */
+        [data-theme="dark"] .public-room {
+            background: rgba(15, 23, 42, 0.94);
+            border-color: #14b8a6;
+            color: #5eead4;
+        }
+
+        [data-theme="dark"] .public-room:hover {
+            background: rgba(19, 78, 74, 0.9);
+            border-color: #2dd4bf;
+        }
+
+        [data-theme="dark"] .room-description {
+            color: #cbd5e1;
+        }
+
+        /* Navigation & Instructions */
+        [data-theme="dark"] .navigation-panel {
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.28) 0%, rgba(15, 23, 42, 0.9) 100%);
+            border-color: rgba(5, 150, 105, 0.4);
+            color: #f1f5f9;
+        }
+
+        [data-theme="dark"] .navigation-panel h3 {
+            color: #6ee7b7;
+        }
+
+        [data-theme="dark"] .navigation-panel p {
+            color: #cbd5e1;
+        }
+
+        [data-theme="dark"] .start-form {
+            background: rgba(15, 23, 42, 0.9);
+            border-color: #334155;
+            color: #f1f5f9;
+        }
+
+        [data-theme="dark"] .route-step-card,
+        [data-theme="dark"] .transit-switch-card,
+        [data-theme="dark"] .inter-building-journey-header {
+            background: rgba(15, 23, 42, 0.92) !important;
+            border-color: rgba(51, 65, 85, 0.65) !important;
+            color: #f1f5f9 !important;
+        }
+
+        [data-theme="dark"] .route-step-card strong,
+        [data-theme="dark"] .transit-switch-title {
+            color: #f8fafc !important;
+        }
+
+        [data-theme="dark"] .route-step-card p,
+        [data-theme="dark"] .transit-switch-desc {
+            color: #94a3b8 !important;
+        }
+
+        /* =========================================================
+           DARK MODE: NAVIGASI PANEL (STATUS BOX, FORM, STEPPER)
+        ========================================================= */
+
+        /* Status Boxes */
+        [data-theme="dark"] .status-box {
+            color: #f1f5f9;
+        }
+
+        [data-theme="dark"] .status-info {
+            background: rgba(30, 64, 175, 0.25);
+            color: #bfdbfe;
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+
+        [data-theme="dark"] .status-success {
+            background: rgba(6, 78, 59, 0.35);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        [data-theme="dark"] .status-warning {
+            background: rgba(120, 53, 15, 0.35);
+            color: #fde68a;
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        [data-theme="dark"] .status-error {
+            background: rgba(127, 29, 29, 0.35);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        /* Cross Campus Journey Panel */
+        [data-theme="dark"] .cross-campus-journey-panel {
+            background: rgba(15, 23, 42, 0.92);
+            border-color: rgba(51, 65, 85, 0.65);
+            color: #f1f5f9;
+        }
+
+        [data-theme="dark"] .cross-campus-journey-panel h3 {
+            color: #6ee7b7 !important;
+        }
+
+        [data-theme="dark"] .cross-campus-journey-panel p {
+            color: #cbd5e1 !important;
+        }
+
+        /* Journey Stepper Bar */
+        [data-theme="dark"] .journey-stepper-bar {
+            background: rgba(15, 23, 42, 0.7);
+            border-color: rgba(51, 65, 85, 0.65);
+        }
+
+        [data-theme="dark"] .journey-step-cell {
+            color: #94a3b8;
+        }
+
+        [data-theme="dark"] .journey-step-cell.completed {
+            background: rgba(7, 89, 133, 0.35);
+            color: #7dd3fc;
+        }
+
+        /* Floor Stepper (Indoor Multi-Floor) */
+        [data-theme="dark"] .floor-step-item {
+            background: rgba(30, 41, 59, 0.9);
+            border-color: rgba(51, 65, 85, 0.65);
+            color: #cbd5e1;
+        }
+
+        [data-theme="dark"] .floor-step-item:hover {
+            border-color: #10b981;
+        }
+
+        [data-theme="dark"] .floor-step-item.completed {
+            background: rgba(6, 78, 59, 0.35);
+            border-color: rgba(16, 185, 129, 0.5);
+            color: #6ee7b7;
+        }
+
+        [data-theme="dark"] .step-circle {
+            background: rgba(51, 65, 85, 0.8);
+            color: #cbd5e1;
+        }
+
+        /* Stage Instruction Card */
+        [data-theme="dark"] .stage-instruction-card {
+            background: rgba(15, 23, 42, 0.92);
+            border-color: rgba(51, 65, 85, 0.65);
+            color: #f1f5f9;
+        }
+
+        [data-theme="dark"] .instruction-main-text {
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] .instruction-tag {
+            background: rgba(7, 89, 133, 0.4);
+            color: #7dd3fc;
+        }
+
+        [data-theme="dark"] .instruction-tag.stair-direct {
+            background: rgba(120, 53, 15, 0.45);
+            color: #fde68a;
+            border-color: rgba(245, 158, 11, 0.45);
+        }
+
+        [data-theme="dark"] .instruction-callout-direct {
+            background: rgba(120, 53, 15, 0.3);
+            border-color: rgba(245, 158, 11, 0.4);
+            color: #fde68a;
+        }
+
+        /* Outdoor Segments Card */
+        [data-theme="dark"] .outdoor-segments-card {
+            background: rgba(15, 23, 42, 0.92);
+            border-color: rgba(51, 65, 85, 0.65);
+            color: #f1f5f9;
+        }
+
+        [data-theme="dark"] .outdoor-segments-header {
+            border-bottom-color: rgba(51, 65, 85, 0.6);
+        }
+
+        [data-theme="dark"] .outdoor-segments-title {
+            color: #6ee7b7;
+        }
+
+        [data-theme="dark"] .outdoor-segments-total-badge {
+            background: rgba(6, 78, 59, 0.4);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
+        [data-theme="dark"] .outdoor-segment-item {
+            background: rgba(30, 41, 59, 0.7);
+            border-color: rgba(51, 65, 85, 0.5);
+        }
+
+        [data-theme="dark"] .outdoor-segment-item:hover {
+            background: rgba(6, 78, 59, 0.3);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        [data-theme="dark"] .outdoor-segment-endpoints {
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] .outdoor-segment-dist {
+            background: rgba(7, 89, 133, 0.4);
+            color: #7dd3fc;
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        /* Manual Navigation Form */
+        [data-theme="dark"] .manual-navigation-title {
+            color: #6ee7b7;
+        }
+
+        [data-theme="dark"] .manual-navigation-field label {
+            color: #cbd5e1;
+        }
+
+        [data-theme="dark"] .navigation-select {
+            background: rgba(15, 23, 42, 0.9);
+            border-color: rgba(51, 65, 85, 0.8);
+            color: #f1f5f9;
+        }
+
+        [data-theme="dark"] .navigation-select:focus {
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25);
+        }
+
+        [data-theme="dark"] .navigation-select option {
+            background: #0f172a;
+            color: #f1f5f9;
+        }
+
+        /* Start type buttons */
+        [data-theme="dark"] .start-type-button {
+            background: rgba(30, 41, 59, 0.85);
+            border-color: rgba(51, 65, 85, 0.65);
+            color: #cbd5e1;
+        }
+
+        [data-theme="dark"] .start-type-button.active {
+            background: rgba(6, 78, 59, 0.55);
+            border-color: #059669;
+            color: #6ee7b7;
+        }
+
+        /* btn-secondary dark */
+        [data-theme="dark"] .btn-secondary {
+            background: rgba(6, 78, 59, 0.35);
+            color: #6ee7b7;
+            border-color: rgba(5, 150, 105, 0.4);
+        }
+
+        [data-theme="dark"] .btn-secondary:hover {
+            background: rgba(6, 78, 59, 0.55);
+            border-color: #059669;
+            color: #a7f3d0;
+        }
+
+        /* Map toolbar text hardcoded colors in dark */
+        [data-theme="dark"] .map-toolbar span[style*="color:#064e3b"],
+        [data-theme="dark"] .map-toolbar span[style*="color: #064e3b"] {
+            color: #6ee7b7 !important;
+        }
+
+        /* Hardcoded inline-style overrides for nav headings */
+        [data-theme="dark"] h3[style*="color:#064e3b"],
+        [data-theme="dark"] h3[style*="color: #064e3b"] {
+            color: #6ee7b7 !important;
+        }
+
+        [data-theme="dark"] p[style*="color:#475569"],
+        [data-theme="dark"] p[style*="color: #475569"],
+        [data-theme="dark"] p[style*="color:#64748b"],
+        [data-theme="dark"] p[style*="color: #64748b"] {
+            color: #94a3b8 !important;
+        }
+
+        /* Transition switch cards using-stair / using-mixed in dark */
+        [data-theme="dark"] .transit-switch-card.using-stair {
+            background: rgba(120, 53, 15, 0.3) !important;
+            border-color: rgba(245, 158, 11, 0.4) !important;
+        }
+
+        [data-theme="dark"] .transit-switch-card.using-mixed {
+            background: rgba(76, 29, 149, 0.3) !important;
+            border-color: rgba(196, 181, 253, 0.4) !important;
+        }
+
+        [data-theme="dark"] .transit-switch-card.using-stair .transit-switch-title {
+            color: #fde68a !important;
+        }
+
+        [data-theme="dark"] .transit-switch-card.using-stair .transit-switch-desc {
+            color: #fcd34d !important;
+        }
+
+        [data-theme="dark"] .transit-switch-card.using-mixed .transit-switch-title {
+            color: #e9d5ff !important;
+        }
+
+        /* Panel & Detail Row (Room / Building / Floor Info) */
+        [data-theme="dark"] .panel {
+            color: #f1f5f9;
+        }
+
+        [data-theme="dark"] .panel h3 {
+            color: #6ee7b7 !important;
+        }
+
+        [data-theme="dark"] .detail-row {
+            background: rgba(30, 41, 59, 0.85) !important;
+            border-color: rgba(51, 65, 85, 0.6) !important;
+        }
+
+        [data-theme="dark"] .detail-row span {
+            color: #94a3b8 !important;
+        }
+
+        [data-theme="dark"] .detail-row strong {
+            color: #f1f5f9 !important;
+        }
+
+        [data-theme="dark"] .no-image {
+            background: rgba(15, 23, 42, 0.7) !important;
+            color: #64748b !important;
+        }
+
+        [data-theme="dark"] .building-image {
+            background: rgba(15, 23, 42, 0.7) !important;
+        }
+
+        [data-theme="dark"] #room-detail-panel h2,
+        [data-theme="dark"] #room-detail-panel .panel-title,
+        [data-theme="dark"] #room-info-title {
+            color: #6ee7b7 !important;
+        }
+
+        /* Modals */
+        [data-theme="dark"] .modal-content,
+        [data-theme="dark"] .tutorial-modal {
+            background: #0f172a;
+            border-color: #334155;
+            color: #f1f5f9;
+        }
+
+        [data-theme="dark"] .modal-close,
+        [data-theme="dark"] .tutorial-close-btn {
+            background: #1e293b;
+            border-color: #334155;
+            color: #94a3b8;
+        }
+
+        [data-theme="dark"] .modal-close:hover,
+        [data-theme="dark"] .tutorial-close-btn:hover {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #ef4444;
+        }
+
+        [data-theme="dark"] .tutorial-modal-header {
+            background: linear-gradient(135deg, #090d16 0%, #0f172a 100%);
+            border-color: #334155;
+        }
+
+        [data-theme="dark"] .tutorial-header-text h3 {
+            color: #f8fafc;
+        }
+
+        [data-theme="dark"] .tutorial-header-text p {
+            color: #94a3b8;
+        }
+
+        [data-theme="dark"] .tutorial-nav-tabs {
+            background: #090d16;
+            border-color: #1e293b;
+        }
+
+        [data-theme="dark"] .tutorial-tab-pill {
+            background: #1e293b;
+            border-color: #334155;
+            color: #cbd5e1;
+        }
+
+        [data-theme="dark"] .tutorial-step-card {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        [data-theme="dark"] .tutorial-step-title {
+            color: #f8fafc;
+        }
+
+        [data-theme="dark"] .tutorial-step-desc {
+            color: #94a3b8;
+        }
+
+        [data-theme="dark"] .tutorial-modal-footer {
+            background: #090d16;
+            border-color: #1e293b;
+        }
+
+        /* Footer */
+        [data-theme="dark"] .site-footer {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.9) 0%, rgba(9, 13, 22, 0.98) 100%);
+            border-color: rgba(51, 65, 85, 0.6);
+        }
+
+        [data-theme="dark"] .site-footer-brand-text {
+            color: #34d399;
+        }
+
+        [data-theme="dark"] .site-footer-copyright {
+            color: #94a3b8;
+        }
+
+        [data-theme="dark"] .site-footer-copyright strong {
+            color: #f1f5f9;
+        }
+
         @keyframes searchFadeIn {
             from {
                 opacity: 0;
@@ -304,6 +1072,11 @@
             font-weight: 800;
             letter-spacing: 0.05em;
             text-transform: uppercase;
+        }
+
+        .search-result-type.search-result-type-area {
+            background: #fef3c7;
+            color: #b45309;
         }
 
         .search-result-name {
@@ -404,9 +1177,85 @@
            MAIN CONTAINER & HERO SECTION
         ========================================================= */
         .main {
+            flex: 1 0 auto;
             width: min(1240px, calc(100% - 32px));
             margin: 0 auto;
             padding: 28px 0 60px;
+        }
+
+        /* =========================================================
+           FOOTER HAK CIPTA WEB (PUSTIKOM UINSSC)
+        ========================================================= */
+        .site-footer {
+            margin-top: auto;
+            width: 100%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(241, 245, 249, 0.95) 100%);
+            border-top: 1px solid var(--surface-border);
+            padding: 22px 0;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.02);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            position: relative;
+            z-index: 100;
+        }
+
+        .site-footer-inner {
+            width: min(1240px, calc(100% - 32px));
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .site-footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .site-footer-logo {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+        }
+
+        .site-footer-brand-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--brand-primary-dark);
+            letter-spacing: -0.01em;
+        }
+
+        .site-footer-copyright {
+            margin: 0;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .site-footer-copyright strong {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        @media (max-width: 640px) {
+            .site-footer {
+                padding: 18px 0;
+            }
+
+            .site-footer-inner {
+                width: calc(100% - 20px);
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+                gap: 8px;
+            }
+
+            .site-footer-copyright {
+                font-size: 11.5px;
+            }
         }
 
         .hero-section {
@@ -1269,11 +2118,37 @@
             font-size: 11px;
             font-weight: 800;
             text-align: center;
-            pointer-events: none;
+            pointer-events: auto;
+            cursor: pointer;
             z-index: 5;
             box-sizing: border-box;
             transition: all 0.2s ease;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .public-campus-area:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+            z-index: 12 !important;
+        }
+
+        .public-campus-area.target {
+            border: 3px solid #047857 !important;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.4), 0 8px 25px rgba(4, 120, 87, 0.35) !important;
+            animation: areaPulse 2s infinite ease-in-out;
+            z-index: 20 !important;
+        }
+
+        @keyframes areaPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.4), 0 4px 15px rgba(4, 120, 87, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.6), 0 8px 30px rgba(4, 120, 87, 0.5);
+            }
         }
 
         /* Area Tipe: Parkiran (Kotak dengan garis marka bay parkir) */
@@ -2577,22 +3452,86 @@
         /* Mobile Phone & Small Tablet (<= 768px) */
         @media (max-width: 768px) {
             .topbar-inner {
-                padding: 10px 0;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 12px;
-            }
-
-            .search-area {
-                width: 100%;
+                padding: 10px 16px;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px 10px;
             }
 
             .brand {
-                justify-content: center;
+                order: 1;
+                justify-content: flex-start;
+                gap: 10px;
+            }
+
+            .brand-logo-container {
+                width: 42px;
+                height: 42px;
+            }
+
+            .brand-text strong {
+                font-size: 17px;
+            }
+
+            .brand-text span {
+                font-size: 10px;
+            }
+
+            .topbar-actions {
+                order: 2;
+                margin-left: auto;
+            }
+
+            .theme-toggle-btn {
+                padding: 6px 12px;
+                font-size: 11.5px;
+                gap: 6px;
+            }
+
+            .search-area {
+                order: 3;
+                width: 100%;
+                flex: 1 0 100%;
             }
 
             #pannellum-viewer {
                 height: 420px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .topbar-inner {
+                padding: 8px 12px;
+            }
+
+            .brand {
+                gap: 8px;
+            }
+
+            .brand-text strong {
+                font-size: 15px;
+            }
+
+            .brand-text span {
+                display: block;
+                font-size: 9px;
+                letter-spacing: 0.03em;
+                line-height: 1.2;
+                margin-top: 1px;
+                white-space: nowrap;
+            }
+
+            .brand-logo-container {
+                width: 38px;
+                height: 38px;
+            }
+
+            .theme-toggle-btn {
+                padding: 5px 10px;
+                font-size: 11px;
+                gap: 5px;
             }
         }
 
@@ -4122,12 +5061,22 @@
                         🔎
                     </div>
 
-                    <input type="text" id="search-input" placeholder="Cari gedung atau ruangan..." autocomplete="off">
+                    <input type="text" id="search-input" placeholder="Cari gedung, ruangan, atau area..."
+                        autocomplete="off">
 
                 </div>
 
                 <div id="search-results" class="search-results"></div>
 
+            </div>
+
+            <!-- Tombol Mode Siang & Malam (Pojok Kanan Atas) -->
+            <div class="topbar-actions">
+                <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" onclick="toggleTheme()"
+                    title="Ganti Mode Cerah / Malam" aria-label="Ganti Mode Cerah / Malam">
+                    <span class="theme-toggle-icon">☀️</span>
+                    <span class="theme-toggle-label">Mode Cerah</span>
+                </button>
             </div>
 
         </div>
@@ -4522,6 +5471,22 @@
 
 
     <!-- =========================================================
+         FOOTER HAK CIPTA WEB (PUSTIKOM UINSSC)
+    ========================================================== -->
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <div class="site-footer-brand">
+                <img src="{{ asset('images/logo-uinssc_v2.png') }}" alt="Logo UINSSC" class="site-footer-logo">
+                <span class="site-footer-brand-text">SiberMap UINSSC</span>
+            </div>
+            <div class="site-footer-copyright">
+                Hak Cipta &copy; 2026 PUSTIKOM UIN Siber Syekh Nurjati Cirebon. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- =========================================================
          TUTORIAL USER MODAL (PANDUAN INTERAKTIF SIBERMAP)
     ========================================================== -->
     <div id="tutorial-overlay" class="tutorial-overlay" role="dialog" aria-modal="true"
@@ -4625,6 +5590,25 @@
             </button>
 
             <div id="room-modal-content"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         AREA DETAIL MODAL
+    ========================================================== -->
+
+    <div id="area-modal" class="modal" onclick="if(event.target === this) closeAreaModal()">
+
+        <div class="modal-content" style="max-width: 480px;">
+
+            <button type="button" class="modal-close" onclick="closeAreaModal()">
+                ×
+            </button>
+
+            <div id="area-modal-content"></div>
 
         </div>
 
@@ -5618,6 +6602,7 @@
                 html += `
                     <div
                         class="public-campus-area ${meta.className}"
+                        data-area-id="${Number(area.id)}"
                         style="
                             left: ${(x / 1000) * 100}%;
                             top: ${(y / 600) * 100}%;
@@ -5625,7 +6610,10 @@
                             height: ${(height / 600) * 100}%;
                             transform: rotate(${Number(area.rotation || 0)}deg);
                             transform-origin: center center;
+                            pointer-events: auto;
+                            cursor: pointer;
                         "
+                        onclick="event.stopPropagation(); openAreaModal(${Number(area.id)})"
                         title="${escapeAttribute(area.name)}"
                     >
                         <span class="public-campus-area-icon">
@@ -6970,6 +7958,107 @@
 
         /*
         |--------------------------------------------------------------------------
+        | AREA MODAL (TAMPIL NAMA LENGKAP & AKSI NAVIGASI)
+        |--------------------------------------------------------------------------
+        */
+
+        function openAreaModal(areaId) {
+            let areas = [];
+            let locName = currentLocation ? currentLocation.name : '';
+
+            if (currentLocation) {
+                areas = Array.isArray(currentLocation.campus_areas)
+                    ? currentLocation.campus_areas
+                    : (Array.isArray(currentLocation.campusAreas) ? currentLocation.campusAreas : []);
+            }
+
+            if (areas.length === 0 && currentNavigationCampus) {
+                areas = Array.isArray(currentNavigationCampus.campus_areas)
+                    ? currentNavigationCampus.campus_areas
+                    : (Array.isArray(currentNavigationCampus.campusAreas) ? currentNavigationCampus.campusAreas : []);
+                if (!locName) {
+                    locName = currentNavigationCampus.name;
+                }
+            }
+
+            if (areas.length === 0 && Array.isArray(campusData)) {
+                campusData.forEach(function (loc) {
+                    const locAreas = Array.isArray(loc.campus_areas) ? loc.campus_areas : (Array.isArray(loc.campusAreas) ? loc.campusAreas : []);
+                    const found = locAreas.find(function (a) { return Number(a.id) === Number(areaId); });
+                    if (found) {
+                        areas = [found];
+                        if (!locName) locName = loc.name;
+                    }
+                });
+            }
+
+            const area = areas.find(function (item) {
+                return Number(item.id) === Number(areaId);
+            });
+
+            if (!area) {
+                return;
+            }
+
+            const meta = getCampusAreaMeta(area.type);
+            const container = document.getElementById('area-modal-content');
+            if (!container) return;
+
+            container.innerHTML = `
+                <div class="modal-header" style="text-align:center; padding-bottom:14px; border-bottom:1px solid #e2e8f0;">
+                    <div style="font-size:44px; margin-bottom:8px; line-height:1;">${meta.icon}</div>
+                    <span style="display:inline-block; margin-bottom:8px; padding:4px 12px; border-radius:999px; font-size:11px; font-weight:700; background:#ecfdf5; color:#047857; text-transform:uppercase; letter-spacing:0.05em; border:1px solid #a7f3d0;">
+                        ${escapeHtml(meta.label || 'Area Kampus')}
+                    </span>
+                    <h2 style="margin:4px 0 6px; color:#064e3b; font-size:22px; font-weight:800; line-height:1.3; word-break:break-word;">
+                        ${escapeHtml(area.name)}
+                    </h2>
+                    <p style="margin:0; color:#64748b; font-size:13px; font-weight:600;">
+                        📍 ${escapeHtml(locName || 'Kampus UIN SSC')}
+                    </p>
+                </div>
+                <div style="padding:16px 4px 6px;">
+                    ${area.description ? `
+                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; margin-bottom:16px; font-size:13px; color:#334155; line-height:1.5;">
+                            <strong style="display:block; color:#0f172a; margin-bottom:4px; font-size:12px; text-transform:uppercase; letter-spacing:0.03em;">Deskripsi / Keterangan:</strong>
+                            ${escapeHtml(area.description)}
+                        </div>
+                    ` : ''}
+
+                    <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            onclick="closeAreaModal(); startNavigation('area', ${Number(area.id)});"
+                            style="width:100%; justify-content:center; padding:12px 18px; font-size:14px; font-weight:800; background:linear-gradient(135deg, #047857 0%, #064e3b 100%); border:none; box-shadow:0 4px 14px rgba(4,120,87,0.3); border-radius:10px; display:inline-flex; align-items:center; gap:8px;"
+                        >
+                            🧭 Mulai Navigasi ke Area Ini
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-light"
+                            onclick="closeAreaModal();"
+                            style="width:100%; justify-content:center; padding:10px 16px; font-size:13px; font-weight:600; border-radius:10px;"
+                        >
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('area-modal').classList.add('active');
+        }
+
+        function closeAreaModal() {
+            const modal = document.getElementById('area-modal');
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
         | SEARCH
         |--------------------------------------------------------------------------
         */
@@ -7072,7 +8161,7 @@
 
                 searchResults.innerHTML = `
                     <div class="search-empty">
-                        Data gedung atau ruangan tidak ditemukan.
+                        Data gedung, ruangan, atau area tidak ditemukan.
                     </div>
                 `;
 
@@ -7085,12 +8174,14 @@
 
                     const isRoom =
                         item.type === 'room';
+                    const isArea =
+                        item.type === 'area';
 
 
                     const typeName =
                         isRoom
                             ? 'RUANGAN'
-                            : 'GEDUNG';
+                            : (isArea ? 'AREA KAMPUS' : 'GEDUNG');
 
 
                     let information = '';
@@ -7109,6 +8200,18 @@
                             .map(escapeHtml)
                             .join(' • ');
 
+                    } else if (isArea) {
+
+                        const meta = getCampusAreaMeta(item.area_type);
+
+                        information = [
+                            item.location_name,
+                            `${meta.icon} ${meta.label || 'Area'}`
+                        ]
+                            .filter(Boolean)
+                            .map(escapeHtml)
+                            .join(' • ');
+
                     } else {
 
                         information =
@@ -7121,7 +8224,7 @@
                     return `
                         <div class="search-result">
 
-                            <div class="search-result-type">
+                            <div class="search-result-type ${isArea ? 'search-result-type-area' : ''}">
                                 ${typeName}
                             </div>
 
@@ -7238,6 +8341,13 @@
                     return;
                 }
 
+                if (type === 'area') {
+
+                    openPreviewAreaResult(data);
+
+                    return;
+                }
+
 
                 openPreviewBuildingResult(data);
 
@@ -7250,6 +8360,33 @@
                     'Preview gagal dibuka.'
                 );
             }
+        }
+
+
+        function openPreviewAreaResult(data) {
+            const locationId = data.location?.id;
+            const areaId = data.area?.id;
+
+            const location = findLocationById(locationId);
+            if (!location) {
+                return;
+            }
+
+            currentLocation = location;
+            openLocation(locationId);
+
+            setTimeout(function () {
+                openAreaModal(areaId);
+                const areaEl = document.querySelector(`.public-campus-area[data-area-id="${areaId}"]`);
+                if (areaEl) {
+                    areaEl.classList.add('target');
+                    areaEl.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center',
+                        inline: 'center'
+                    });
+                }
+            }, 180);
         }
 
 
@@ -9925,8 +11062,18 @@
                 return;
             }
 
+            if (
+                selectedTarget.type === 'area' &&
+                selectedStartLocation.start_type === 'area' &&
+                selectedStartLocation.campus_area_id &&
+                (Number(selectedStartLocation.campus_area_id) === Number(selectedTarget.area?.id || selectedTarget.id))
+            ) {
+                alert('Anda sudah berada di area tujuan ini.');
+                return;
+            }
+
             console.log(
-                'Skenario: JALUR INTERNAL KAMPUS (ANTAR GEDUNG)'
+                'Skenario: JALUR INTERNAL KAMPUS'
             );
 
             startInterBuildingNavigation();
@@ -9934,7 +11081,7 @@
 
 
         /* =========================================================
-           INTER-BUILDING MULTI-STAGE NAVIGATION (BEDA GEDUNG)
+           INTER-BUILDING MULTI-STAGE NAVIGATION (BEDA GEDUNG / AREA)
            ========================================================= */
 
         let currentInterBuildingState = null;
@@ -9945,22 +11092,31 @@
                 return;
             }
 
+            const isTargetArea = selectedTarget.type === 'area';
+            const targetAreaId = isTargetArea ? Number(selectedTarget.area?.id || selectedTarget.id) : null;
+            const targetAreaName = isTargetArea ? (selectedTarget.area?.name || selectedTarget.name || 'Area Tujuan') : null;
+
             const startBuildingId = selectedStartLocation.building_id ? Number(selectedStartLocation.building_id) : null;
-            const targetBuildingId = selectedTarget.building?.id ? Number(selectedTarget.building.id) : null;
+            const targetBuildingId = !isTargetArea
+                ? Number(selectedTarget.building?.id || selectedTarget.building_id || 0) || null
+                : null;
             const startFloorId = selectedStartLocation.floor_id ? Number(selectedStartLocation.floor_id) : null;
             const startRoomId = selectedStartLocation.room_id ? Number(selectedStartLocation.room_id) : null;
 
-            // Cek apakah posisi awal user berada di dalam gedung (ruangan / lantai)
-            const hasIndoorStart = Boolean(startBuildingId && (startRoomId || startFloorId || selectedStartLocation.start_type === 'building'));
-            const hasIndoorTarget = Boolean(targetBuildingId && (selectedTarget.room?.id || selectedTarget.floor?.id || selectedTarget.type === 'room'));
+            // Cek apakah posisi awal user berada di dalam gedung (ruangan / lantai spesifik)
+            const hasIndoorStart = Boolean(startBuildingId && (startRoomId || startFloorId) && selectedStartLocation.start_type !== 'navigation_point');
+            const hasIndoorTarget = !isTargetArea && Boolean(targetBuildingId && (selectedTarget.room?.id || selectedTarget.room_id || selectedTarget.floor?.id || selectedTarget.floor_id || selectedTarget.type === 'room'));
 
             const startBuilding = findBuildingById(currentNavigationCampus, startBuildingId);
-            const targetBuilding = findBuildingById(currentNavigationCampus, targetBuildingId);
+            const targetBuilding = !isTargetArea ? findBuildingById(currentNavigationCampus, targetBuildingId) : null;
 
-            const startBuildingName = startBuilding?.name || 'Gedung Asal';
-            const targetBuildingName = targetBuilding?.name || selectedTarget.building?.name || 'Gedung Tujuan';
+            const startBuildingName = startBuilding?.name || (selectedStartLocation.start_type === 'area' ? 'Area Asal' : 'Posisi Awal');
+            const targetBuildingName = isTargetArea ? targetAreaName : (targetBuilding?.name || selectedTarget.building?.name || 'Gedung Tujuan');
 
             currentInterBuildingState = {
+                isTargetArea: isTargetArea,
+                targetAreaId: targetAreaId,
+                targetAreaName: targetAreaName,
                 hasIndoorStart: hasIndoorStart,
                 hasIndoorTarget: hasIndoorTarget,
                 step: hasIndoorStart ? 1 : 2,
@@ -9968,8 +11124,10 @@
                 startFloorId: startFloorId,
                 startRoomId: startRoomId,
                 targetBuildingId: targetBuildingId,
-                targetFloorId: selectedTarget.floor?.id ? Number(selectedTarget.floor.id) : null,
-                targetRoomId: selectedTarget.room?.id ? Number(selectedTarget.room.id) : null,
+                targetFloorId: Number(selectedTarget.floor?.id || selectedTarget.floor_id || 0) || null,
+                targetRoomId: (selectedTarget.type === 'room')
+                    ? Number(selectedTarget.room?.id || selectedTarget.room_id || selectedTarget.id || 0) || null
+                    : Number(selectedTarget.room?.id || selectedTarget.room_id || 0) || null,
                 startBuildingName: startBuildingName,
                 targetBuildingName: targetBuildingName,
             };
@@ -9989,13 +11147,22 @@
             const hasTargetRoom = Boolean(s.targetRoomId);
             const indoorTargetLabel = hasTargetRoom ? 'Masuk Gedung & Ruangan' : 'Masuk Gedung';
 
-            if (s.hasIndoorStart) {
-                steps.push({ num: 1, label: '1. Keluar Gedung Asal', icon: '🚪' });
-                steps.push({ num: 2, label: '2. Rute Luar (Outdoor)', icon: '🚶' });
-                steps.push({ num: 3, label: `3. ${indoorTargetLabel}`, icon: '🎯' });
+            if (s.isTargetArea) {
+                if (s.hasIndoorStart) {
+                    steps.push({ num: 1, label: '1. Keluar Gedung Asal', icon: '🚪' });
+                    steps.push({ num: 2, label: '2. Rute Menuju ' + (s.targetAreaName || 'Area'), icon: '🚶' });
+                } else {
+                    steps.push({ num: 2, label: '1. Rute Menuju ' + (s.targetAreaName || 'Area'), icon: '🚶' });
+                }
             } else {
-                steps.push({ num: 2, label: '1. Rute Luar (Outdoor)', icon: '🚶' });
-                steps.push({ num: 3, label: `2. ${indoorTargetLabel}`, icon: '🎯' });
+                if (s.hasIndoorStart) {
+                    steps.push({ num: 1, label: '1. Keluar Gedung Asal', icon: '🚪' });
+                    steps.push({ num: 2, label: '2. Rute Luar (Outdoor)', icon: '🚶' });
+                    steps.push({ num: 3, label: `3. ${indoorTargetLabel}`, icon: '🎯' });
+                } else {
+                    steps.push({ num: 2, label: '1. Rute Luar (Outdoor)', icon: '🚶' });
+                    steps.push({ num: 3, label: `2. ${indoorTargetLabel}`, icon: '🎯' });
+                }
             }
 
             const currentIdx = steps.findIndex(st => st.num === activeStep);
@@ -10006,10 +11173,10 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
                 <div>
                     <h3 style="margin:0 0 4px; font-size:17px; color:#064e3b; font-weight:800;">
-                        🧭 Navigasi Antar Gedung: ${escapeHtml(s.startBuildingName)} ➔ ${escapeHtml(s.targetBuildingName)}
+                        🧭 Navigasi Kampus: ${escapeHtml(s.startBuildingName)} ➔ ${escapeHtml(s.targetBuildingName)}
                     </h3>
                     <p style="margin:0; font-size:12px; color:#64748b;">
-                        ${s.hasIndoorStart ? 'Denah Dalam Gedung Asal ➔ ' : ''}Jalur Outdoor Kampus ➔ ${s.hasIndoorTarget ? 'Denah Gedung Tujuan' : 'Gedung Tujuan'}
+                        ${s.hasIndoorStart ? 'Denah Dalam Gedung Asal ➔ ' : ''}Jalur Denah Kampus ➔ ${s.isTargetArea ? 'Area Tujuan' : (s.hasIndoorTarget ? 'Denah Gedung Tujuan' : 'Gedung Tujuan')}
                     </p>
                 </div>
             </div>
@@ -10072,7 +11239,7 @@
             ${stepperHtml}
             <div class="navigation-panel" style="text-align:center; padding:35px 15px;">
                 <div style="font-size:40px; margin-bottom:12px; animation: bounce 1s infinite;">🧭</div>
-                <h3 style="margin:0 0 8px; color:#064e3b; font-size:18px;">Menghitung Jalur Outdoor Antar Gedung...</h3>
+                <h3 style="margin:0 0 8px; color:#064e3b; font-size:18px;">Menghitung Jalur Navigasi...</h3>
                 <p style="color:#64748b; margin:0; font-size:13px;">SiberMap sedang mencari jalur terdekat dari ${escapeHtml(s.startBuildingName)} menuju ${escapeHtml(s.targetBuildingName)}.</p>
             </div>
         `;
@@ -10084,7 +11251,16 @@
                 if (s.startBuildingId) params.set('start_building_id', s.startBuildingId);
                 if (selectedStartLocation.campus_area_id) params.set('start_campus_area_id', selectedStartLocation.campus_area_id);
                 if (selectedStartLocation.navigation_point_id) params.set('start_navigation_point_id', selectedStartLocation.navigation_point_id);
-                params.set('target_building_id', s.targetBuildingId);
+
+                if (s.isTargetArea) {
+                    params.set('target_type', 'area');
+                    params.set('target_campus_area_id', s.targetAreaId);
+                } else {
+                    params.set('target_type', 'building');
+                    params.set('target_building_id', s.targetBuildingId);
+                    if (s.targetFloorId) params.set('target_floor_id', s.targetFloorId);
+                    if (s.targetRoomId) params.set('target_room_id', s.targetRoomId);
+                }
 
                 try {
                     const response = await fetch(INTERNAL_PATH_URL + '?' + params.toString(), {
@@ -10096,9 +11272,12 @@
                         throw new Error(data.message || 'Gagal menghitung jalur outdoor.');
                     }
 
-                    // Simpan ID pintu masuk gedung tujuan dari hasil routing outdoor
+                    // Simpan ID pintu masuk gedung tujuan dan data rute indoor jika sudah dihitung di awal
                     if (data.target_entrance_point_id) {
                         s.targetEntrancePointId = data.target_entrance_point_id;
+                    }
+                    if (data.indoor_route && data.indoor_route.success) {
+                        s.cachedIndoorData = data.indoor_route;
                     }
 
                     const path = Array.isArray(data.path) ? data.path : [];
@@ -10109,7 +11288,7 @@
                 ${stepperHtml}
                 <div class="navigation-panel">
                     <div style="margin-bottom:16px;">
-                        <h3 style="margin:0 0 4px; color:#064e3b; font-size:18px;">🚶 Jalur Outdoor Menuju ${escapeHtml(s.targetBuildingName)}</h3>
+                        <h3 style="margin:0 0 4px; color:#064e3b; font-size:18px;">🚶 Jalur Navigasi Menuju ${escapeHtml(s.targetBuildingName)}</h3>
                         <p style="margin:0; font-size:13px; color:#64748b;">
                             Dari <strong>${escapeHtml(s.startBuildingName)}</strong> menuju <strong>${escapeHtml(s.targetBuildingName)}</strong>
                         </p>
@@ -10118,8 +11297,8 @@
                     <div class="status-box status-info" style="margin-bottom:18px; text-align:left;">
                         <strong>🚶 Panduan Perjalanan:</strong><br>
                         1. ${s.hasIndoorStart ? `Keluar melalui pintu keluar gedung ${escapeHtml(s.startBuildingName)}.` : 'Berjalan dari posisi awal Anda.'}<br>
-                        2. Ikuti garis biru pada denah peta kampus menuju gedung ${escapeHtml(s.targetBuildingName)}.<br>
-                        3. Setibanya di ${escapeHtml(s.targetBuildingName)}, masuk melalui <strong>Pintu Masuk Gedung</strong> ${s.hasIndoorTarget ? 'untuk menuju ruangan yang dituju' : ''}.
+                        2. Ikuti garis biru pada denah peta kampus menuju <strong>${escapeHtml(s.targetBuildingName)}</strong>.<br>
+                        3. ${s.isTargetArea ? 'Rute berakhir di titik navigasi terdekat tepat di samping/depan area tujuan.' : `Setibanya di ${escapeHtml(s.targetBuildingName)}, masuk melalui <strong>Pintu Masuk Gedung</strong> ${s.hasIndoorTarget ? 'untuk menuju ruangan yang dituju' : ''}.`}
                     </div>
 
                     <!-- Denah Peta Kampus -->
@@ -10164,27 +11343,39 @@
 
                     <!-- Tombol Aksi -->
                     <div class="navigation-actions" style="margin-top:20px; flex-wrap:wrap; gap:10px;">
-                        ${s.hasIndoorTarget
+                        ${s.isTargetArea
                             ? `
                                      <button
                                          type="button"
                                          class="btn btn-primary"
-                                         onclick="renderInterBuildingStep(3)"
-                                         style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); border:none; box-shadow: 0 4px 14px rgba(4,120,87,0.35); font-weight:800; display:inline-flex; align-items:center; gap:8px;"
-                                     >
-                                         🏢 Sudah Sampai di ${escapeHtml(s.targetBuildingName)}? Masuk & Navigasi ke Ruangan (Indoor) →
-                                     </button>
-                                 `
-                            : `
-                                     <button
-                                         type="button"
-                                         class="btn btn-primary"
-                                         onclick="openTargetFromNavigation()"
+                                         onclick="openAreaModal(${Number(s.targetAreaId)})"
                                          style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;"
                                      >
-                                         📍 Tiba di ${escapeHtml(s.targetBuildingName)} (Lihat Info)
+                                         📍 Tiba di ${escapeHtml(s.targetBuildingName)} (Lihat Detail Area)
                                      </button>
-                                 `
+                                  `
+                            : (s.hasIndoorTarget
+                                ? `
+                                         <button
+                                             type="button"
+                                             class="btn btn-primary"
+                                             onclick="renderInterBuildingStep(3)"
+                                             style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); border:none; box-shadow: 0 4px 14px rgba(4,120,87,0.35); font-weight:800; display:inline-flex; align-items:center; gap:8px;"
+                                         >
+                                             🏢 Sudah Sampai di ${escapeHtml(s.targetBuildingName)}? Masuk & Navigasi ke Ruangan (Indoor) →
+                                         </button>
+                                      `
+                                : `
+                                         <button
+                                             type="button"
+                                             class="btn btn-primary"
+                                             onclick="openTargetFromNavigation()"
+                                             style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;"
+                                         >
+                                             📍 Tiba di ${escapeHtml(s.targetBuildingName)} (Lihat Info)
+                                         </button>
+                                      `
+                            )
                         }
 
                         ${s.hasIndoorStart
@@ -10192,7 +11383,7 @@
                                      <button type="button" class="btn btn-secondary" onclick="renderInterBuildingStep(1)">
                                          ← Lihat Kembali Denah Keluar ${escapeHtml(s.startBuildingName)}
                                      </button>
-                                 `
+                                  `
                             : ''
                         }
 
@@ -10279,6 +11470,7 @@
                     mode: 'to_room',
                     fromOutdoor: true,
                     journeyHeaderHtml: stepperHtml,
+                    cachedData: s.cachedIndoorData || null,
                     onBackToOutdoor: function () {
                         renderInterBuildingStep(2);
                     }
@@ -10329,6 +11521,8 @@
             const targetFloorId = selectedTarget.floor?.id ? Number(selectedTarget.floor.id) : null;
             const startRoomId = selectedStartLocation.room_id ? Number(selectedStartLocation.room_id) : null;
             const targetRoomId = selectedTarget.room?.id ? Number(selectedTarget.room.id) : null;
+            const isPointStart = selectedStartLocation.start_type === 'navigation_point';
+            const outdoorPointId = isPointStart ? (Number(selectedStartLocation.navigation_point_id) || null) : null;
 
             // Jalankan Navigasi Multi-Lantai Indoor dengan Algoritma Dijkstra
             startIndoorMultiFloorNavigation({
@@ -10337,8 +11531,9 @@
                 start_room_id: startRoomId,
                 target_floor_id: targetFloorId,
                 target_room_id: targetRoomId,
+                outdoor_point_id: outdoorPointId,
                 mode: 'to_room',
-                fromOutdoor: false
+                fromOutdoor: isPointStart
             });
         }
 
@@ -10986,8 +12181,24 @@
                 const width = Number(area.width || 200);
                 const height = Number(area.height || 100);
                 const areaMeta = getCampusAreaMeta(area.type);
+                const isTargetArea = selectedTarget?.type === 'area' && (Number(selectedTarget.area?.id || selectedTarget.id) === Number(area.id));
                 html += `
-            <div class="public-campus-area ${areaMeta.className}" style="left:${(x / 1000) * 100}%; top:${(y / 600) * 100}%; width:${(width / 1000) * 100}%; height:${(height / 600) * 100}%; transform: rotate(${Number(area.rotation || 0)}deg); transform-origin: center center;">
+            <div
+                class="public-campus-area ${areaMeta.className} ${isTargetArea ? 'target' : ''}"
+                data-area-id="${Number(area.id)}"
+                style="
+                    left:${(x / 1000) * 100}%;
+                    top:${(y / 600) * 100}%;
+                    width:${(width / 1000) * 100}%;
+                    height:${(height / 600) * 100}%;
+                    transform: rotate(${Number(area.rotation || 0)}deg);
+                    transform-origin: center center;
+                    pointer-events: auto;
+                    cursor: pointer;
+                "
+                onclick="event.stopPropagation(); openAreaModal(${Number(area.id)})"
+                title="${escapeAttribute(area.name)}"
+            >
                 <span class="public-campus-area-icon">${areaMeta.icon}</span>
                 <span class="public-campus-area-name">${escapeHtml(area.name)}</span>
             </div>
@@ -11337,14 +12548,16 @@
                 return;
             }
 
-            const buildingId = selectedTarget.building?.id || (selectedTarget.type === 'building' ? selectedTarget.id : null);
+            const buildingId = Number(selectedTarget.building?.id || selectedTarget.building_id || (selectedTarget.type === 'building' ? selectedTarget.id : 0)) || null;
             if (!buildingId) {
                 alert('Gedung tujuan tidak ditemukan.');
                 return;
             }
 
-            const targetRoomId = selectedTarget.room?.id || (selectedTarget.type === 'room' ? selectedTarget.id : null);
-            const targetFloorId = selectedTarget.floor?.id || null;
+            const targetRoomId = (selectedTarget.type === 'room')
+                ? Number(selectedTarget.room?.id || selectedTarget.room_id || selectedTarget.id || 0) || null
+                : Number(selectedTarget.room?.id || selectedTarget.room_id || 0) || null;
+            const targetFloorId = Number(selectedTarget.floor?.id || selectedTarget.floor_id || 0) || null;
 
             if (!targetRoomId && !targetFloorId) {
                 const bName = selectedTarget.building?.name || selectedTarget.name || 'Gedung Tujuan';
@@ -11417,6 +12630,16 @@
 
             const outdoorPointId = options.outdoor_point_id || null;
             const preference = options.preference || 'lift';
+
+            // Jika rute indoor sudah dihitung sebelumnya (misal di awal saat rute outdoor), gunakan langsung tanpa fetch ulang
+            if (options && options.cachedData && options.cachedData.success && Array.isArray(options.cachedData.stages) && options.cachedData.stages.length > 0) {
+                currentMultiFloorData = options.cachedData;
+                currentMultiFloorData._options = options;
+                currentMultiFloorData._options.preference = options.cachedData.preference || preference;
+                currentMultiFloorStageIndex = 0;
+                renderMultiFloorNavigationUI();
+                return;
+            }
 
             const navigationContent = document.getElementById('navigation-content');
             if (navigationContent) {
@@ -11493,8 +12716,15 @@
 
         function switchMultiFloorTransitPreference(newPreference) {
             if (!currentMultiFloorData || !currentMultiFloorData._options) return;
+            const stages = currentMultiFloorData.stages || [];
+            const initialStartPointId = (stages.length > 0 && stages[0].start_point)
+                ? Number(stages[0].start_point.id)
+                : (currentMultiFloorData._options.start_point_id ? Number(currentMultiFloorData._options.start_point_id) : null);
+
             const nextOpts = Object.assign({}, currentMultiFloorData._options, {
-                preference: newPreference
+                preference: newPreference,
+                start_point_id: initialStartPointId,
+                cachedData: null
             });
             startIndoorMultiFloorNavigation(nextOpts);
         }
@@ -11642,6 +12872,11 @@
                     </span>
                 </div>
             </div>
+            ${data.door_switched ? `
+                <div class="status-box status-warning" style="margin-top:14px; margin-bottom:14px; text-align:left; background:#fffbeb; border:1px solid #fef3c7; color:#92400e; padding:12px 16px; border-radius:12px; font-size:13px; line-height:1.5;">
+                    🚪 <strong>Pintu Masuk Dialihkan:</strong> Pintu <em>${escapeHtml(data.original_door_name || 'sebelumnya')}</em> tidak terhubung ke ruangan/lantai yang dituju. SiberMap otomatis mengarahkan Anda masuk melalui <strong>${escapeHtml(data.switched_door_name || 'pintu masuk lain terdekat')}</strong> yang memiliki jalur navigasi ke tujuan.
+                </div>
+            ` : ''}
 
             <!-- KARTU PENGALIH TRANSIT (LIFT / TANGGA) UNTUK NAVIGASI BEDA LANTAI -->
             ${isMultiFloor ? `
@@ -12031,12 +13266,19 @@
         function startCrossCampusNavigation(target, currentCampus, startLoc) {
             console.log('=== MEMULAI NAVIGASI ANTAR KAMPUS ===');
             const startBuildingId = startLoc?.building_id ? Number(startLoc.building_id) : null;
-            const targetCampusId = Number(target.location?.id);
-            const targetBuildingId = Number(target.building?.id);
-            const targetRoomId = target.room?.id ? Number(target.room.id) : null;
+            const targetCampusId = Number(target.location?.id || target.location_id || 0) || null;
+            const targetBuildingId = Number(target.building?.id || target.building_id || 0) || null;
+            const targetRoomId = (target.type === 'room')
+                ? Number(target.room?.id || target.room_id || target.id || 0) || null
+                : Number(target.room?.id || target.room_id || 0) || null;
+            const targetFloorId = Number(target.floor?.id || target.floor_id || 0) || null;
+
+            const isPointStart = startLoc?.start_type === 'navigation_point';
+            const hasIndoorStart = Boolean(startBuildingId && (startLoc?.floor_id || startLoc?.room_id) && !isPointStart);
 
             currentCrossCampusState = {
-                step: startBuildingId ? 1 : 2,
+                hasIndoorStart: hasIndoorStart,
+                step: hasIndoorStart ? 1 : 2,
                 target: target,
                 currentCampus: currentCampus,
                 startLoc: startLoc,
@@ -12045,7 +13287,8 @@
                 startRoomId: startLoc?.room_id ? Number(startLoc.room_id) : null,
                 targetCampusId: targetCampusId,
                 targetBuildingId: targetBuildingId,
-                targetRoomId: targetRoomId
+                targetRoomId: targetRoomId,
+                targetFloorId: targetFloorId
             };
 
             renderCrossCampusStep(currentCrossCampusState.step);
@@ -12062,14 +13305,23 @@
             const targetCampus = findLocationById(s.targetCampusId) || s.target.location;
             const originCampus = s.currentCampus;
 
-            // STEPPER HEADER 5 TAHAP
-            const stepsConfig = [
-                { num: 1, label: '1. Keluar Gedung', icon: '🏢' },
-                { num: 2, label: '2. Gerbang Keluar', icon: '🚶' },
-                { num: 3, label: '3. Google Maps', icon: '🗺️' },
-                { num: 4, label: '4. Menuju Gedung Tujuan', icon: '📍' },
-                { num: 5, label: '5. Ruangan Tujuan', icon: '🪜' }
-            ];
+            // STEPPER HEADER TAHAP (Dinamis: 4 atau 5 Tahap tergantung posisi awal)
+            const stepsConfig = [];
+            if (s.hasIndoorStart) {
+                stepsConfig.push({ num: 1, label: '1. Keluar Gedung', icon: '🏢' });
+                stepsConfig.push({ num: 2, label: '2. Gerbang Keluar', icon: '🚶' });
+                stepsConfig.push({ num: 3, label: '3. Google Maps', icon: '🗺️' });
+                stepsConfig.push({ num: 4, label: '4. Menuju Gedung Tujuan', icon: '📍' });
+                stepsConfig.push({ num: 5, label: '5. Ruangan Tujuan', icon: '🪜' });
+            } else {
+                stepsConfig.push({ num: 2, label: '1. Gerbang Keluar', icon: '🚶' });
+                stepsConfig.push({ num: 3, label: '2. Google Maps', icon: '🗺️' });
+                stepsConfig.push({ num: 4, label: '3. Menuju Gedung Tujuan', icon: '📍' });
+                stepsConfig.push({ num: 5, label: '4. Ruangan Tujuan', icon: '🪜' });
+            }
+
+            const currentStepIdx = stepsConfig.findIndex(c => c.num === stepNumber) + 1;
+            const stageBadgeText = `Tahap ${currentStepIdx > 0 ? currentStepIdx : 1} dari ${stepsConfig.length}`;
 
             let stepperBarHtml = `
         <div class="cross-campus-journey-panel">
@@ -12083,7 +13335,7 @@
                     </p>
                 </div>
                 <div class="stage-pill-badge gold">
-                    Tahap ${stepNumber} dari 5
+                    ${stageBadgeText}
                 </div>
             </div>
 
@@ -12161,8 +13413,17 @@
                     const path = (data.success && Array.isArray(data.path)) ? data.path : [];
                     const dist = data.total_distance || 0;
 
-                    const destination = Number(targetCampus.latitude) + ',' + Number(targetCampus.longitude);
-                    const googleMapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination);
+                    const originLat = Number(originCampus?.latitude || currentNavigationCampus?.latitude || 0);
+                    const originLng = Number(originCampus?.longitude || currentNavigationCampus?.longitude || 0);
+                    const targetLat = Number(targetCampus?.latitude || 0);
+                    const targetLng = Number(targetCampus?.longitude || 0);
+
+                    const originParam = (originLat && originLng) ? `${originLat},${originLng}` : '';
+                    const destinationParam = `${targetLat},${targetLng}`;
+
+                    const googleMapsUrl = originParam
+                        ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(originParam)}&destination=${encodeURIComponent(destinationParam)}`
+                        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destinationParam)}`;
 
                     stepContainer.innerHTML = `
                 <div style="margin-top:10px; display:flex; flex-direction:column; gap:16px;">
@@ -12222,7 +13483,7 @@
                         >
                             🗺️ Sudah di Gerbang? Buka Google Maps ke ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')} →
                         </a>
-                        ${s.startBuildingId
+                        ${s.hasIndoorStart
                             ? `
                                     <button type="button" class="btn btn-secondary" onclick="renderCrossCampusStep(1)">
                                         ← Kembali ke Denah Gedung
@@ -12248,8 +13509,17 @@
 
             /* TAHAP 3: DALAM PERJALANAN VIA GOOGLE MAPS (TRANSIT) */
             if (stepNumber === 3) {
-                const destination = Number(targetCampus.latitude) + ',' + Number(targetCampus.longitude);
-                const googleMapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination);
+                const originLat = Number(originCampus?.latitude || currentNavigationCampus?.latitude || 0);
+                const originLng = Number(originCampus?.longitude || currentNavigationCampus?.longitude || 0);
+                const targetLat = Number(targetCampus?.latitude || 0);
+                const targetLng = Number(targetCampus?.longitude || 0);
+
+                const originParam = (originLat && originLng) ? `${originLat},${originLng}` : '';
+                const destinationParam = `${targetLat},${targetLng}`;
+
+                const googleMapsUrl = originParam
+                    ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(originParam)}&destination=${encodeURIComponent(destinationParam)}`
+                    : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destinationParam)}`;
 
                 stepContainer.innerHTML = `
             <div style="margin-top:14px; text-align:center; padding: 25px 15px;">
@@ -12288,16 +13558,19 @@
                 return;
             }
 
-            /* TAHAP 4: TIBA DI KAMPUS 2 - OUTDOOR MENUJU GEDUNG TUJUAN */
+            /* TAHAP 4: TIBA DI KAMPUS 2 - OUTDOOR MENUJU GEDUNG / AREA TUJUAN */
             if (stepNumber === 4) {
                 currentNavigationCampus = targetCampus;
                 currentLocation = targetCampus;
 
+                const isTargetArea = s.target.type === 'area';
+                const targetName = isTargetArea ? (s.target.area?.name || s.target.name || 'Area Tujuan') : (s.target.building?.name || 'Gedung Tujuan');
+
                 stepContainer.innerHTML = `
             <div style="margin-top:10px;">
                 <div class="status-box status-info">
-                    <strong>Tahap 4: Menuju Gedung Tujuan di ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}</strong><br>
-                    Menghitung jalur Dijkstra dari gerbang masuk menuju ${escapeHtml(s.target.building?.name || 'Gedung Tujuan')}...
+                    <strong>Tahap 4: Menuju ${escapeHtml(targetName)} di ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}</strong><br>
+                    Menghitung jalur dari gerbang masuk menuju ${escapeHtml(targetName)}...
                 </div>
             </div>
         `;
@@ -12310,7 +13583,16 @@
                 params.set('location_id', targetCampus.id);
                 params.set('start_type', 'navigation_point');
                 if (startPoint) params.set('start_navigation_point_id', startPoint.id);
-                params.set('target_building_id', s.targetBuildingId);
+
+                if (isTargetArea) {
+                    params.set('target_type', 'area');
+                    params.set('target_campus_area_id', s.target.area?.id || s.target.id);
+                } else {
+                    params.set('target_type', 'building');
+                    params.set('target_building_id', s.targetBuildingId);
+                    if (s.targetFloorId) params.set('target_floor_id', s.targetFloorId);
+                    if (s.targetRoomId) params.set('target_room_id', s.targetRoomId);
+                }
 
                 try {
                     const res = await fetch(INTERNAL_PATH_URL + '?' + params.toString(), {
@@ -12324,13 +13606,13 @@
                 <div style="margin-top:10px; display:flex; flex-direction:column; gap:16px;">
                     <div class="status-box" style="text-align:left;">
                         <strong>🎉 Selamat Datang di ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}!</strong><br>
-                        Rute menuju gedung <strong>${escapeHtml(s.target.building?.name || 'Tujuan')}</strong>: Jarak <strong>${formatNavigationDistance(dist)}</strong>.<br>
-                        Ikuti garis navigasi pada denah kampus menuju gedung tujuan.
+                        Rute menuju <strong>${escapeHtml(targetName)}</strong>: Jarak <strong>${formatNavigationDistance(dist)}</strong>.<br>
+                        Ikuti garis navigasi pada denah kampus menuju tujuan.
                     </div>
 
                     <div class="map-card">
                         <div class="map-toolbar">
-                            <span style="font-weight:700; color:#064e3b;">Denah ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')} (Gerbang ➔ Gedung)</span>
+                            <span style="font-weight:700; color:#064e3b;">Denah ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')} (Gerbang ➔ ${escapeHtml(targetName)})</span>
                             <button type="button" class="btn btn-light" onclick="if(window.navInstructionPanZoom){window.navInstructionPanZoom.reset();}">↺ Reset</button>
                         </div>
                         <div class="campus-map-wrapper" id="cross-campus-c2-wrapper">
@@ -12368,27 +13650,39 @@
                     </div>
 
                     <div class="navigation-actions" style="flex-wrap:wrap; gap:10px;">
-                        ${s.target.type === 'room' || s.targetRoomId
+                        ${isTargetArea
                             ? `
                                     <button
                                         type="button"
                                         class="btn btn-primary"
-                                        onclick="renderCrossCampusStep(5)"
-                                        style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800; display:inline-flex; align-items:center; gap:8px;"
-                                    >
-                                        🏢 Sudah Sampai di Gedung? Lanjut Navigasi Ruangan (Indoor) →
-                                    </button>
-                                `
-                            : `
-                                    <button
-                                        type="button"
-                                        class="btn btn-primary"
-                                        onclick="openPreviewBuildingResult(s.target)"
+                                        onclick="openAreaModal(${Number(s.target.area?.id || s.target.id)})"
                                         style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;"
                                     >
-                                        🏢 Buka Detail Gedung Tujuan
+                                        📍 Tiba di ${escapeHtml(targetName)} (Lihat Detail Area)
                                     </button>
                                 `
+                            : (s.target.type === 'room' || s.targetRoomId
+                                ? `
+                                        <button
+                                            type="button"
+                                            class="btn btn-primary"
+                                            onclick="renderCrossCampusStep(5)"
+                                            style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800; display:inline-flex; align-items:center; gap:8px;"
+                                        >
+                                            🏢 Sudah Sampai di Gedung? Lanjut Navigasi Ruangan (Indoor) →
+                                        </button>
+                                    `
+                                : `
+                                        <button
+                                            type="button"
+                                            class="btn btn-primary"
+                                            onclick="openPreviewBuildingResult(s.target)"
+                                            style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;"
+                                        >
+                                            🏢 Buka Detail Gedung Tujuan
+                                        </button>
+                                    `
+                            )
                         }
                         <button type="button" class="btn btn-secondary" onclick="renderCrossCampusStep(3)">
                             ← Perjalanan Antar-Kampus
@@ -12599,7 +13893,7 @@
 
             previewSearchTarget(
                 selectedTarget.type,
-                selectedTarget.target?.id || selectedTarget.room?.id || selectedTarget.building?.id
+                selectedTarget.target?.id || selectedTarget.area?.id || selectedTarget.room?.id || selectedTarget.building?.id
             );
         }
 
@@ -12611,6 +13905,8 @@
 
             if (selectedTarget.type === 'room') {
                 openRoomDetailFromTarget(selectedTarget);
+            } else if (selectedTarget.type === 'area') {
+                openPreviewAreaResult(selectedTarget);
             } else {
                 openPreviewBuildingResult(selectedTarget);
             }
@@ -13571,10 +14867,59 @@
         });
 
         /* =========================================================
+           THEME TOGGLE (MODE CERAH & MALAM)
+           ========================================================= */
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            setTheme(nextTheme);
+        }
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            try {
+                localStorage.setItem('sibermap-theme', theme);
+            } catch (e) {
+                console.warn('LocalStorage error:', e);
+            }
+            updateThemeUI(theme);
+        }
+
+        function updateThemeUI(theme) {
+            const btn = document.getElementById('theme-toggle-btn');
+            if (!btn) return;
+            const icon = btn.querySelector('.theme-toggle-icon');
+            const label = btn.querySelector('.theme-toggle-label');
+
+            if (theme === 'dark') {
+                if (icon) icon.textContent = '🌙';
+                if (label) label.textContent = 'Mode Malam';
+                btn.setAttribute('title', 'Beralih ke Mode Cerah');
+            } else {
+                if (icon) icon.textContent = '☀️';
+                if (label) label.textContent = 'Mode Cerah';
+                btn.setAttribute('title', 'Beralih ke Mode Malam');
+            }
+        }
+
+        try {
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+                    if (!localStorage.getItem('sibermap-theme')) {
+                        setTheme(e.matches ? 'dark' : 'light');
+                    }
+                });
+            }
+        } catch (e) { }
+
+        /* =========================================================
            INIT
            ========================================================= */
 
         document.addEventListener('DOMContentLoaded', function () {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            updateThemeUI(currentTheme);
             renderLocations();
         });
     </script>

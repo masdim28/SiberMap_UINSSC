@@ -26,6 +26,11 @@
 
             <!-- Mengapus Logo Laravel bawaan, langsung menampilkan $slot -->
             {{ $slot }}
+
+            <!-- Footer Hak Cipta -->
+            <footer class="mt-8 text-center text-xs text-emerald-200/70 z-10 font-medium">
+                Hak Cipta &copy; 2026 <strong>PUSTIKOM UIN Siber Syekh Nurjati Cirebon</strong>
+            </footer>
         </div>
     </body>
 </html>

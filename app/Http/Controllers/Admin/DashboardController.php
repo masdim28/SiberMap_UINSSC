@@ -35,6 +35,26 @@ class DashboardController extends Controller
         $recentLocations = Location::latest()->take(4)->get();
         $recentBuildings = Building::with('location')->latest()->take(4)->get();
 
+        // Data statistik per lokasi kampus untuk visualisasi chart
+        $locationsStats = Location::with(['buildings.floors.rooms'])
+            ->orderBy('id')
+            ->get()
+            ->map(function ($loc) {
+                $bCount = $loc->buildings->count();
+                $fCount = $loc->buildings->flatMap->floors->count();
+                $rCount = $loc->buildings->flatMap->floors->flatMap->rooms->count();
+
+                return [
+                    'id' => $loc->id,
+                    'name' => $loc->name,
+                    'description' => $loc->description,
+                    'buildings_count' => $bCount,
+                    'floors_count' => $fCount,
+                    'rooms_count' => $rCount,
+                    'total_items' => $bCount + $rCount,
+                ];
+            });
+
         // Tutorial Admin dengan deteksi dinamis foto tahapan
         $tutorials = $this->getAdminTutorials();
 
@@ -50,6 +70,7 @@ class DashboardController extends Controller
             'firstRoom',
             'recentLocations',
             'recentBuildings',
+            'locationsStats',
             'tutorials'
         ));
     }

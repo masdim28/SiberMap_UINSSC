@@ -169,28 +169,62 @@
         }
 
         .brand-logo-container {
+            position: relative;
             width: 48px;
             height: 48px;
             padding: 5px;
             border-radius: 14px;
-            background: rgba(255, 255, 255, 0.18);
-            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: 
+                linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.15) 45%, rgba(203, 213, 225, 0.4) 60%, rgba(255, 255, 255, 0.75) 100%),
+                linear-gradient(145deg, #ffffff 0%, #e2e8f0 20%, #cbd5e1 45%, #94a3b8 55%, #e2e8f0 78%, #ffffff 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12), inset 0 0 10px rgba(255, 255, 255, 0.15);
-            transition: transform 0.2s;
+            box-shadow: 
+                0 4px 10px rgba(0, 0, 0, 0.3),
+                0 8px 18px rgba(0, 0, 0, 0.22),
+                inset 0 2px 2px rgba(255, 255, 255, 1),
+                inset 0 -3px 4px rgba(71, 85, 105, 0.5),
+                inset 2px 0 3px rgba(255, 255, 255, 0.8),
+                inset -2px 0 3px rgba(100, 116, 139, 0.45);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .brand-logo-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 48%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.05) 100%);
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            pointer-events: none;
         }
 
         .brand:hover .brand-logo-container {
-            transform: scale(1.04);
+            transform: translateY(-1px) scale(1.05);
+            border-color: #ffffff;
+            box-shadow: 
+                0 6px 14px rgba(0, 0, 0, 0.35),
+                0 12px 24px rgba(0, 0, 0, 0.28),
+                inset 0 2px 3px rgba(255, 255, 255, 1),
+                inset 0 -3px 5px rgba(51, 65, 85, 0.6),
+                inset 2px 0 3px rgba(255, 255, 255, 0.9),
+                inset -2px 0 3px rgba(71, 85, 105, 0.5);
         }
 
         .brand-logo-img {
+            position: relative;
+            z-index: 1;
             max-width: 100%;
             max-height: 100%;
             object-fit: contain;
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
         }
 
         .brand-text strong {

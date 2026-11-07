@@ -174,14 +174,14 @@
             height: 48px;
             padding: 5px;
             border-radius: 14px;
-            background: 
+            background:
                 linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.15) 45%, rgba(203, 213, 225, 0.4) 60%, rgba(255, 255, 255, 0.75) 100%),
                 linear-gradient(145deg, #ffffff 0%, #e2e8f0 20%, #cbd5e1 45%, #94a3b8 55%, #e2e8f0 78%, #ffffff 100%);
             border: 1.5px solid rgba(255, 255, 255, 0.95);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 
+            box-shadow:
                 0 4px 10px rgba(0, 0, 0, 0.3),
                 0 8px 18px rgba(0, 0, 0, 0.22),
                 inset 0 2px 2px rgba(255, 255, 255, 1),
@@ -209,7 +209,7 @@
         .brand:hover .brand-logo-container {
             transform: translateY(-1px) scale(1.05);
             border-color: #ffffff;
-            box-shadow: 
+            box-shadow:
                 0 6px 14px rgba(0, 0, 0, 0.35),
                 0 12px 24px rgba(0, 0, 0, 0.28),
                 inset 0 2px 3px rgba(255, 255, 255, 1),
@@ -524,30 +524,64 @@
 
         /* Cards & Grids */
         [data-theme="dark"] .location-card {
-            background: rgba(15, 23, 42, 0.92);
-            border-color: rgba(51, 65, 85, 0.65);
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.95) 0%, rgba(10, 16, 30, 0.98) 100%);
+            border-color: rgba(51, 65, 85, 0.7);
+            box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.45);
         }
 
-        [data-theme="dark"] .location-number {
-            background: linear-gradient(135deg, rgba(6, 78, 59, 0.45) 0%, rgba(4, 120, 87, 0.55) 100%);
-            border-color: rgba(52, 211, 153, 0.3);
+        [data-theme="dark"] .location-card::after {
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, transparent 70%);
+        }
+
+        [data-theme="dark"] .location-card:hover {
+            border-color: rgba(52, 211, 153, 0.45);
+            box-shadow: 0 22px 42px -10px rgba(0, 0, 0, 0.6), 0 0 20px rgba(16, 185, 129, 0.15);
+        }
+
+        [data-theme="dark"] .location-icon-box {
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.55) 0%, rgba(4, 120, 87, 0.4) 100%);
+            border-color: rgba(52, 211, 153, 0.35);
             color: #34d399;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(52, 211, 153, 0.3);
         }
 
-        [data-theme="dark"] .location-name {
+        [data-theme="dark"] .location-badge-pill {
+            background: rgba(6, 78, 59, 0.35);
+            border-color: rgba(52, 211, 153, 0.3);
+            color: #6ee7b7;
+        }
+
+        [data-theme="dark"] .location-title-text {
             color: #f8fafc;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
         }
 
-        [data-theme="dark"] .location-address {
+        [data-theme="dark"] .location-card:hover .location-title-text {
+            color: #6ee7b7;
+        }
+
+        [data-theme="dark"] .location-desc {
             color: #94a3b8;
         }
 
-        [data-theme="dark"] .location-stat-value {
-            color: #f8fafc;
+        [data-theme="dark"] .location-card-footer {
+            border-top-color: rgba(51, 65, 85, 0.65);
         }
 
-        [data-theme="dark"] .location-card-footer {
-            border-top-color: rgba(51, 65, 85, 0.6);
+        [data-theme="dark"] .location-stat {
+            color: #cbd5e1;
+        }
+
+        [data-theme="dark"] .location-stat-info strong {
+            color: #f1f5f9;
+        }
+
+        [data-theme="dark"] .location-action-btn {
+            color: #34d399;
+        }
+
+        [data-theme="dark"] .location-card:hover .location-action-btn {
+            color: #fbbf24;
         }
 
         /* Map Card & Toolbar */
@@ -1027,8 +1061,14 @@
         }
 
         [data-theme="dark"] .tutorial-step-card {
-            background: #1e293b;
-            border-color: #334155;
+            background: rgba(15, 23, 42, 0.88);
+            border-color: rgba(51, 65, 85, 0.75);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        [data-theme="dark"] .tutorial-slide-watermark {
+            opacity: 0.20;
+            filter: drop-shadow(0 0 25px rgba(16, 185, 129, 0.35));
         }
 
         [data-theme="dark"] .tutorial-step-title {
@@ -1416,15 +1456,15 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 220px;
-            padding: 24px;
-            background: var(--surface-card);
+            min-height: 235px;
+            padding: 26px;
+            background: linear-gradient(145deg, #ffffff 0%, #fbfdfc 100%);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--surface-border);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-card);
-            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-radius: 22px;
+            box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(5, 150, 105, 0.04);
+            transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
             cursor: pointer;
             overflow: hidden;
         }
@@ -1436,85 +1476,165 @@
             left: 0;
             right: 0;
             height: 4px;
-            background: linear-gradient(90deg, #059669 0%, #f59e0b 100%);
+            background: linear-gradient(90deg, #059669 0%, #10b981 50%, #f59e0b 100%);
             opacity: 0;
-            transition: opacity 0.25s ease;
+            transition: opacity 0.3s ease;
+        }
+
+        .location-card::after {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+            opacity: 0.6;
+            transition: all 0.35s ease;
         }
 
         .location-card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(5, 150, 105, 0.4);
-            box-shadow: var(--shadow-card-hover);
+            transform: translateY(-7px);
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 22px 38px -12px rgba(5, 150, 105, 0.18), 0 8px 16px -6px rgba(0, 0, 0, 0.05);
         }
 
         .location-card:hover::before {
             opacity: 1;
         }
 
-        .location-card-top {
+        .location-card:hover::after {
+            transform: scale(1.3);
+            opacity: 0.9;
+        }
+
+        .location-card-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             margin-bottom: 16px;
         }
 
-        .location-number {
-            width: 46px;
-            height: 46px;
+        .location-icon-box {
+            width: 48px;
+            height: 48px;
             border-radius: 14px;
-            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-            border: 1px solid rgba(5, 150, 105, 0.25);
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 50%, #a7f3d0 100%);
+            border: 1px solid rgba(16, 185, 129, 0.35);
             color: #047857;
-            font-weight: 800;
-            font-size: 18px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12);
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
-        .location-badge {
+        .location-card:hover .location-icon-box {
+            transform: scale(1.08) rotate(-2deg);
+            box-shadow: 0 8px 20px rgba(5, 150, 105, 0.22);
+            color: #065f46;
+        }
+
+        .location-card-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .location-badge-pill {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 4px 10px;
+            gap: 6px;
+            padding: 5px 12px;
             border-radius: 999px;
-            background: #ecfdf5;
+            background: rgba(4, 120, 87, 0.08);
+            border: 1px solid rgba(5, 150, 105, 0.18);
             color: #047857;
             font-size: 11px;
             font-weight: 700;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
         }
 
-        .location-card h3 {
+        .location-badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(0.85);
+            }
+        }
+
+        .location-title-wrap {
+            margin-bottom: 8px;
+        }
+
+        .location-title {
             margin: 0;
-            color: var(--text-main);
-            font-size: 19px;
-            font-weight: 800;
-            line-height: 1.3;
-            transition: color 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
-        .location-card:hover h3 {
+        .location-title-text {
+            color: #064e3b;
+            font-size: 21px;
+            font-weight: 850;
+            letter-spacing: -0.025em;
+            line-height: 1.28;
+            transition: color 0.25s ease, transform 0.25s ease;
+        }
+
+        .location-card:hover .location-title-text {
             color: #047857;
+            transform: translateX(2px);
         }
 
-        .location-card p {
-            margin: 8px 0 0;
-            color: var(--text-muted);
+        .location-title-accent {
+            height: 3px;
+            width: 32px;
+            background: linear-gradient(90deg, #059669 0%, #f59e0b 100%);
+            border-radius: 3px;
+            transition: width 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .location-card:hover .location-title-accent {
+            width: 58px;
+        }
+
+        .location-desc {
+            margin: 0 0 18px 0;
+            color: #64748b;
             font-size: 13.5px;
             line-height: 1.55;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .location-card-footer {
-            margin-top: 20px;
-            padding-top: 14px;
-            border-top: 1px solid #f1f5f9;
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid rgba(226, 232, 240, 0.85);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            color: #047857;
-            font-size: 13px;
-            font-weight: 700;
         }
 
         .location-stat {
@@ -1522,7 +1642,13 @@
             align-items: center;
             gap: 6px;
             color: #475569;
+            font-size: 13px;
             font-weight: 600;
+        }
+
+        .location-stat-info strong {
+            color: #0f172a;
+            font-weight: 800;
         }
 
         .location-action-btn {
@@ -1530,13 +1656,14 @@
             align-items: center;
             gap: 6px;
             color: #047857;
-            font-weight: 700;
-            transition: transform 0.2s ease, color 0.2s ease;
+            font-size: 13px;
+            font-weight: 750;
+            transition: all 0.25s ease;
         }
 
         .location-card:hover .location-action-btn {
-            transform: translateX(4px);
             color: #d97706;
+            transform: translateX(4px);
         }
 
         /* =========================================================
@@ -5709,6 +5836,17 @@
 
         let currentNavigationCampus = null;
 
+        /* Koordinat GPS Terkini User (Real-time / Cached) */
+        let userGpsCoordinates = null;
+        try {
+            const cachedGps = sessionStorage.getItem('sibermap_user_gps');
+            if (cachedGps) {
+                userGpsCoordinates = JSON.parse(cachedGps);
+            }
+        } catch (e) {
+            console.warn('Gagal membaca cache GPS:', e);
+        }
+
         /* State Navigasi Multi-Lantai & Antar Kampus */
         let currentMultiFloorData = null;
         let currentMultiFloorStageIndex = 0;
@@ -6427,32 +6565,47 @@
                                 class="location-card"
                                 onclick="openLocation(${Number(location.id)})"
                             >
-
-                                <div class="location-number">
-                                    ${index + 1}
+                                <div class="location-card-header">
+                                    <div class="location-icon-box">
+                                        <svg class="location-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M2 21h20M4 21V8l8-5 8 5v13M9 21v-5a3 3 0 0 1 6 0v5"/>
+                                            <circle cx="12" cy="7.5" r="1.5" fill="currentColor"/>
+                                        </svg>
+                                    </div>
+                                    <div class="location-badge-pill">
+                                        <span class="location-badge-dot"></span>
+                                        <span>Kampus Terpadu</span>
+                                    </div>
                                 </div>
 
-                                <h3>
-                                    ${escapeHtml(location.name)}
-                                </h3>
+                                <div class="location-title-wrap">
+                                    <h3 class="location-title">
+                                        <span class="location-title-text">${escapeHtml(location.name)}</span>
+                                        <span class="location-title-accent"></span>
+                                    </h3>
+                                </div>
 
-                                <p>
+                                <p class="location-desc">
                                     ${escapeHtml(
                             location.description ||
-                            'Lokasi kampus UINSSC'
+                            'Pusat kegiatan akademik dan fasilitas terpadu UINSSC'
                         )}
                                 </p>
 
                                 <div class="location-card-footer">
+                                    <div class="location-stat">
+                                        <span style="font-size:15px;">🏢</span>
+                                        <span class="location-stat-info">
+                                            <strong>${buildingCount}</strong> Gedung
+                                        </span>
+                                    </div>
 
-                                    <span>
-                                        🏢 ${buildingCount} Gedung
-                                    </span>
-
-                                    <span>
-                                        Lihat Denah →
-                                    </span>
-
+                                    <div class="location-action-btn">
+                                        <span>Lihat Denah</span>
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                                        </svg>
+                                    </div>
                                 </div>
 
                             </article>
@@ -8741,12 +8894,23 @@
                 function (position) {
 
                     const latitude =
-                        position.coords.latitude;
-
+                        Number(position.coords.latitude);
 
                     const longitude =
-                        position.coords.longitude;
+                        Number(position.coords.longitude);
 
+                    const accuracy =
+                        Number(position.coords.accuracy || 0);
+
+                    userGpsCoordinates = {
+                        latitude: latitude,
+                        longitude: longitude,
+                        accuracy: accuracy,
+                        timestamp: Date.now()
+                    };
+                    try {
+                        sessionStorage.setItem('sibermap_user_gps', JSON.stringify(userGpsCoordinates));
+                    } catch (e) { }
 
                     determineUserCampus(
                         latitude,
@@ -8916,7 +9080,10 @@
 
             showOutsideCampus(
                 target,
-                targetCampus
+                targetCampus,
+                latitude,
+                longitude,
+                targetDistance
             );
         }
 
@@ -9367,6 +9534,16 @@
                             Number(
                                 position.coords.accuracy || 0
                             );
+
+                        userGpsCoordinates = {
+                            latitude: latitude,
+                            longitude: longitude,
+                            accuracy: accuracy,
+                            timestamp: Date.now()
+                        };
+                        try {
+                            sessionStorage.setItem('sibermap_user_gps', JSON.stringify(userGpsCoordinates));
+                        } catch (e) { }
 
                         let nearestCampus = null;
                         let nearestDistance = Infinity;
@@ -13447,8 +13624,21 @@
                     const path = (data.success && Array.isArray(data.path)) ? data.path : [];
                     const dist = data.total_distance || 0;
 
-                    const originLat = Number(originCampus?.latitude || currentNavigationCampus?.latitude || 0);
-                    const originLng = Number(originCampus?.longitude || currentNavigationCampus?.longitude || 0);
+                    let originLat = Number(originCampus?.latitude || currentNavigationCampus?.latitude || 0);
+                    let originLng = Number(originCampus?.longitude || currentNavigationCampus?.longitude || 0);
+
+                    // Jika GPS pengguna aktif dan pengguna berada di luar kampus asal (contoh: di Kuningan),
+                    // gunakan koordinat GPS sebenarnya agar titik awal di Google Maps akurat.
+                    if (userGpsCoordinates && userGpsCoordinates.latitude && userGpsCoordinates.longitude) {
+                        const distToOrigin = (originLat && originLng)
+                            ? calculateDistanceMeters(userGpsCoordinates.latitude, userGpsCoordinates.longitude, originLat, originLng)
+                            : Infinity;
+                        if (distToOrigin > 1500 || !originLat) {
+                            originLat = userGpsCoordinates.latitude;
+                            originLng = userGpsCoordinates.longitude;
+                        }
+                    }
+
                     const targetLat = Number(targetCampus?.latitude || 0);
                     const targetLng = Number(targetCampus?.longitude || 0);
 
@@ -13543,8 +13733,21 @@
 
             /* TAHAP 3: DALAM PERJALANAN VIA GOOGLE MAPS (TRANSIT) */
             if (stepNumber === 3) {
-                const originLat = Number(originCampus?.latitude || currentNavigationCampus?.latitude || 0);
-                const originLng = Number(originCampus?.longitude || currentNavigationCampus?.longitude || 0);
+                let originLat = Number(originCampus?.latitude || currentNavigationCampus?.latitude || 0);
+                let originLng = Number(originCampus?.longitude || currentNavigationCampus?.longitude || 0);
+
+                // Jika GPS pengguna aktif dan pengguna berada di luar kampus asal (contoh: di Kuningan),
+                // gunakan koordinat GPS sebenarnya agar titik awal di Google Maps akurat.
+                if (userGpsCoordinates && userGpsCoordinates.latitude && userGpsCoordinates.longitude) {
+                    const distToOrigin = (originLat && originLng)
+                        ? calculateDistanceMeters(userGpsCoordinates.latitude, userGpsCoordinates.longitude, originLat, originLng)
+                        : Infinity;
+                    if (distToOrigin > 1500 || !originLat) {
+                        originLat = userGpsCoordinates.latitude;
+                        originLng = userGpsCoordinates.longitude;
+                    }
+                }
+
                 const targetLat = Number(targetCampus?.latitude || 0);
                 const targetLng = Number(targetCampus?.longitude || 0);
 
@@ -13780,19 +13983,39 @@
 
         function showOutsideCampus(
             target,
-            targetCampus
+            targetCampus,
+            userLat,
+            userLng,
+            targetDistance
         ) {
-            const destination =
-                Number(targetCampus.latitude) +
-                ',' +
-                Number(targetCampus.longitude);
+            const actualLat = (typeof userLat === 'number' && !isNaN(userLat))
+                ? userLat
+                : (userGpsCoordinates?.latitude ? Number(userGpsCoordinates.latitude) : null);
 
+            const actualLng = (typeof userLng === 'number' && !isNaN(userLng))
+                ? userLng
+                : (userGpsCoordinates?.longitude ? Number(userGpsCoordinates.longitude) : null);
 
-            const googleMapsUrl =
-                'https://www.google.com/maps/dir/?api=1' +
-                '&destination=' +
-                encodeURIComponent(destination);
+            const targetLat = Number(targetCampus?.latitude || 0);
+            const targetLng = Number(targetCampus?.longitude || 0);
+            const destinationParam = `${targetLat},${targetLng}`;
 
+            let originParam = '';
+            if (actualLat !== null && actualLng !== null && !isNaN(actualLat) && !isNaN(actualLng)) {
+                originParam = `${actualLat},${actualLng}`;
+            }
+
+            const googleMapsUrl = originParam
+                ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(originParam)}&destination=${encodeURIComponent(destinationParam)}`
+                : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destinationParam)}`;
+
+            let distMeters = targetDistance;
+            if ((!distMeters || isNaN(distMeters)) && actualLat && actualLng && targetLat && targetLng) {
+                distMeters = calculateDistanceMeters(actualLat, actualLng, targetLat, targetLng);
+            }
+
+            const targetName = target?.building?.name || target?.name || targetCampus?.name || 'Kampus Tujuan';
+            const roomDetail = target?.room ? ` • Ruang ${target.room.room_number || target.room.name}` : '';
 
             document.getElementById(
                 'navigation-content'
@@ -13800,39 +14023,36 @@
 
         <div class="navigation-panel">
 
-            <h3>
-                📍 Anda Berada di Luar Wilayah Kampus
-            </h3>
-
-            <p>
-                Tujuan berada di:
-                <strong>
-                    ${escapeHtml(
-                targetCampus.name
-            )}
-                </strong>
-            </p>
-
-
-            <div class="status-box status-info">
-
-                Gunakan Google Maps untuk menuju
-                wilayah kampus tujuan.
-
-                <br><br>
-
-                Setelah sampai, kembali ke SiberMap
-                untuk melanjutkan navigasi internal.
-
+            <div style="margin-bottom:12px;">
+                <h3 style="margin:0 0 6px; font-size:18px;">
+                    📍 Anda Berada di Luar Wilayah Kampus
+                </h3>
+                <p style="margin:0; font-size:13.5px;">
+                    Target: <strong>${escapeHtml(targetName)}${escapeHtml(roomDetail)}</strong> di <strong>${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}</strong>
+                </p>
             </div>
 
+            <div class="status-box status-info">
+                ${originParam
+                    ? `📌 Titik Awal (GPS Anda): <strong>${actualLat.toFixed(5)}, ${actualLng.toFixed(5)}</strong>`
+                    : `⚠️ GPS perangkat belum terhubung.`
+                }
+                ${(typeof distMeters === 'number' && distMeters > 0)
+                    ? `<br>📏 Jarak ke kampus tujuan: <strong>${formatNavigationDistance(distMeters)}</strong>`
+                    : ''
+                }
+                <br><br>
+                Gunakan Google Maps untuk memandu perjalanan langsung dari posisi Anda saat ini menuju wilayah <strong>${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}</strong>.
+                <br><br>
+                Setelah sampai di kawasan kampus tujuan, kembali ke SiberMap dan klik <strong>"✅ Saya Sudah Sampai"</strong> untuk melanjutkan navigasi internal menuju gedung &amp; ruangan.
+            </div>
 
-            <div class="navigation-actions">
+            <div class="navigation-actions" style="flex-wrap:wrap; gap:10px;">
 
                 <a
                     href="${escapeAttribute(
-                googleMapsUrl
-            )}"
+                    googleMapsUrl
+                )}"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="btn btn-primary"
@@ -13840,11 +14060,13 @@
                         text-decoration:none;
                         display:inline-flex;
                         align-items:center;
+                        gap:8px;
+                        font-weight:700;
+                        background:linear-gradient(135deg, #047857 0%, #064e3b 100%);
                     "
                 >
                     🗺️ Navigasi ke Kampus Tujuan
                 </a>
-
 
                 <button
                     type="button"

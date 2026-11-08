@@ -1066,11 +1066,6 @@
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
         }
 
-        [data-theme="dark"] .tutorial-slide-watermark {
-            opacity: 0.20;
-            filter: drop-shadow(0 0 25px rgba(16, 185, 129, 0.35));
-        }
-
         [data-theme="dark"] .tutorial-step-title {
             color: #f8fafc;
         }
@@ -1360,6 +1355,227 @@
             animation: pulseDot 2s infinite;
         }
 
+        /* =========================================================
+           GLOBAL LOADING & SPLASH SCREEN WITH PULSING BADGE
+        ========================================================= */
+        #global-loader,
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at center, rgba(13, 33, 55, 0.95) 0%, rgba(6, 18, 32, 0.97) 60%, rgba(3, 12, 23, 0.99) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s ease;
+        }
+
+        #global-loader.loader-hidden,
+        #splash-screen.splash-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            max-width: 90vw;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #global-loader.loader-hidden .loader-content,
+        #splash-screen.splash-hidden .loader-content {
+            transform: scale(0.92);
+        }
+
+        .loader-logo-wrap,
+        .splash-logo-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            width: 220px;
+            height: 220px;
+        }
+
+        /* Ring denyut luar memancar */
+        .loader-ring,
+        .splash-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(16, 185, 129, 0.55);
+            animation: loaderRingPulse 2s ease-out infinite;
+        }
+
+        .loader-ring:nth-child(1),
+        .splash-ring:nth-child(1) {
+            width: 170px;
+            height: 170px;
+            animation-delay: 0s;
+        }
+
+        .loader-ring:nth-child(2),
+        .splash-ring:nth-child(2) {
+            width: 220px;
+            height: 220px;
+            border-color: rgba(16, 185, 129, 0.35);
+            animation-delay: 0.45s;
+        }
+
+        .loader-ring:nth-child(3),
+        .splash-ring:nth-child(3) {
+            width: 270px;
+            height: 270px;
+            border-color: rgba(16, 185, 129, 0.18);
+            animation-delay: 0.9s;
+        }
+
+        @keyframes loaderRingPulse {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.95;
+            }
+            100% {
+                transform: scale(1.35);
+                opacity: 0;
+            }
+        }
+
+        /* Logo badge berdenyut */
+        .loader-logo-img,
+        .splash-logo-img {
+            width: 140px;
+            height: 140px;
+            object-fit: contain;
+            position: relative;
+            z-index: 2;
+            animation: loaderLogoPulse 1.8s ease-in-out infinite;
+            filter: drop-shadow(0 0 28px rgba(16, 185, 129, 0.55)) drop-shadow(0 0 60px rgba(16, 185, 129, 0.25));
+        }
+
+        @keyframes loaderLogoPulse {
+            0%, 100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 24px rgba(16, 185, 129, 0.5)) drop-shadow(0 0 60px rgba(16, 185, 129, 0.2));
+            }
+            50% {
+                transform: scale(1.08);
+                filter: drop-shadow(0 0 42px rgba(16, 185, 129, 0.8)) drop-shadow(0 0 85px rgba(16, 185, 129, 0.4));
+            }
+        }
+
+        .loader-title,
+        .splash-title {
+            font-family: inherit;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #ffffff;
+            margin: 0 0 6px;
+            text-align: center;
+        }
+
+        .loader-title span,
+        .splash-title span {
+            background: linear-gradient(90deg, #10b981, #34d399, #6ee7b7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .loader-sub,
+        .splash-sub {
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            color: rgba(226, 232, 240, 0.8);
+            margin: 0 0 24px;
+            max-width: 360px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .loader-dots,
+        .splash-dots {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .loader-dot,
+        .splash-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: loaderDotBounce 1.2s ease-in-out infinite;
+        }
+
+        .loader-dot:nth-child(2),
+        .splash-dot:nth-child(2) { animation-delay: 0.15s; }
+        .loader-dot:nth-child(3),
+        .splash-dot:nth-child(3) { animation-delay: 0.30s; }
+
+        @keyframes loaderDotBounce {
+            0%, 80%, 100% {
+                transform: scale(1);
+                opacity: 0.45;
+            }
+            40% {
+                transform: scale(1.4);
+                opacity: 1;
+            }
+        }
+
+        /* Inline pulse loader for panels */
+        .inline-pulse-loader {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 38px 20px;
+            text-align: center;
+        }
+
+        .inline-pulse-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 140px;
+            height: 140px;
+            margin-bottom: 16px;
+        }
+
+        .inline-pulse-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(16, 185, 129, 0.4);
+            animation: loaderRingPulse 2s ease-out infinite;
+            width: 130px;
+            height: 130px;
+        }
+
+        .inline-pulse-img {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+            animation: loaderLogoPulse 1.8s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(16, 185, 129, 0.5));
+        }
+
         @keyframes pulseDot {
 
             0%,
@@ -1564,20 +1780,6 @@
             background: #10b981;
             box-shadow: 0 0 8px #10b981;
             animation: pulseDot 2s infinite;
-        }
-
-        @keyframes pulseDot {
-
-            0%,
-            100% {
-                opacity: 1;
-                transform: scale(1);
-            }
-
-            50% {
-                opacity: 0.4;
-                transform: scale(0.85);
-            }
         }
 
         .location-title-wrap {
@@ -5195,6 +5397,28 @@
 
 <body>
 
+    <!-- =========================================================
+         GLOBAL LOADING & SPLASH SCREEN WITH PULSING BADGE
+    ========================================================== -->
+    <div id="global-loader" class="global-loader" role="status" aria-label="Memuat SiberMap...">
+        <div class="loader-content">
+            <div class="loader-logo-wrap">
+                <!-- Ring-ring denyut memancar -->
+                <div class="loader-ring"></div>
+                <div class="loader-ring"></div>
+                <div class="loader-ring"></div>
+                <!-- Logo badge berdenyut -->
+                <img src="{{ asset('images/sibermap-badge.png') }}" alt="SiberMap" class="loader-logo-img">
+            </div>
+            <h2 class="loader-title" id="loader-title">Siber<span>Map</span></h2>
+            <p class="loader-sub" id="loader-sub">Peta &amp; Navigasi Kampus UINSSC</p>
+            <div class="loader-dots">
+                <span class="loader-dot"></span>
+                <span class="loader-dot"></span>
+                <span class="loader-dot"></span>
+            </div>
+        </div>
+    </div>
 
     <!-- =========================================================
          HEADER (STICKY & MODERN TOPBAR)
@@ -5784,6 +6008,7 @@
         */
 
         const campusData = @json($locations);
+        const SIBERMAP_BADGE_URL = @json(asset('images/sibermap-badge.png'));
 
         /*
         |--------------------------------------------------------------------------
@@ -8751,9 +8976,8 @@
 
         async function startNavigation(type, id) {
             try {
-
+                showGlobalLoader('Menyiapkan Navigasi...', 'Mengambil data target lokasi...');
                 closeSearchResults();
-
 
                 const response =
                     await fetch(
@@ -8769,60 +8993,42 @@
                         }
                     );
 
-
                 const data =
                     await response.json();
 
-
                 if (!response.ok) {
-
                     throw new Error(
                         data.message ||
                         'Target navigasi tidak ditemukan.'
                     );
                 }
 
-
                 selectedTarget = data;
-
-
-                window.siberMapTarget =
-                    data;
-
-
+                window.siberMapTarget = data;
                 localStorage.setItem(
                     'sibermap_target',
                     JSON.stringify(data)
                 );
 
-
                 showView('navigation-view');
-
-
                 showNavigationLoading();
-
-
+                showGlobalLoader('Mencari Posisi Anda...', 'SiberMap sedang mengakses GPS untuk memeriksa lokasi kampus terdekat');
                 requestUserLocation(data);
 
             } catch (error) {
-
+                hideGlobalLoader(true);
                 console.error(error);
-
                 showView('navigation-view');
 
                 document.getElementById(
                     'navigation-content'
                 ).innerHTML = `
-
                     <div class="status-box status-error">
-
                         ${escapeHtml(
                     error.message ||
                     'Terjadi kesalahan saat menyiapkan navigasi.'
                 )}
-
                     </div>
-
                 `;
             }
         }
@@ -8853,21 +9059,20 @@
 
 
         function showNavigationLoading() {
+            const badgeSrc = typeof SIBERMAP_BADGE_URL !== 'undefined' ? SIBERMAP_BADGE_URL : '{{ asset("images/sibermap-badge.png") }}';
             document.getElementById(
                 'navigation-content'
             ).innerHTML = `
-
-                <div class="status-box status-info">
-
-                    📍 Meminta izin lokasi perangkat...
-
-                    <br>
-
-                    SiberMap menggunakan GPS untuk
-                    memeriksa lokasi kampus.
-
+                <div class="navigation-panel inline-pulse-loader">
+                    <div class="inline-pulse-wrap">
+                        <div class="inline-pulse-ring"></div>
+                        <img src="${badgeSrc}" alt="Loading" class="inline-pulse-img">
+                    </div>
+                    <h3 style="margin:0 0 8px; color:#064e3b; font-size:18px;">Mencari Sinyal GPS...</h3>
+                    <p style="color:#64748b; margin:0; font-size:13px; max-width:380px;">
+                        Mohon izinkan akses lokasi pada browser agar SiberMap dapat mendeteksi posisi Anda.
+                    </p>
                 </div>
-
             `;
         }
 
@@ -8880,19 +9085,15 @@
 
         function requestUserLocation(target) {
             if (!navigator.geolocation) {
-
+                hideGlobalLoader(true);
                 showNavigationError(
                     'Browser ini tidak mendukung GPS.'
                 );
-
                 return;
             }
 
-
             navigator.geolocation.getCurrentPosition(
-
                 function (position) {
-
                     const latitude =
                         Number(position.coords.latitude);
 
@@ -8918,33 +9119,26 @@
                         target
                     );
 
+                    hideGlobalLoader();
                 },
 
                 function (error) {
-
+                    hideGlobalLoader(true);
                     let message =
                         'Lokasi perangkat tidak dapat diperoleh.';
 
-
                     if (error.code === 1) {
-
                         message =
                             'Izin lokasi ditolak. Silakan izinkan akses lokasi pada browser.';
-
                     } else if (error.code === 2) {
-
                         message =
                             'Lokasi perangkat tidak tersedia.';
-
                     } else if (error.code === 3) {
-
                         message =
                             'Permintaan lokasi terlalu lama.';
                     }
 
-
                     showNavigationError(message);
-
                 },
 
                 {
@@ -11446,12 +11640,17 @@
                TAHAP 2: RUTE OUTDOOR KAMPUS MENUJU GEDUNG TUJUAN
                ======================================================= */
             if (stepNumber === 2) {
+                showGlobalLoader('Menentukan Rute Navigasi...', 'Mencari rute terdekat menuju ' + (s.targetBuildingName || 'tujuan'));
+                const badgeSrc = typeof SIBERMAP_BADGE_URL !== 'undefined' ? SIBERMAP_BADGE_URL : '{{ asset("images/sibermap-badge.png") }}';
                 navContent.innerHTML = `
             ${stepperHtml}
-            <div class="navigation-panel" style="text-align:center; padding:35px 15px;">
-                <div style="font-size:40px; margin-bottom:12px; animation: bounce 1s infinite;">🧭</div>
+            <div class="navigation-panel inline-pulse-loader">
+                <div class="inline-pulse-wrap">
+                    <div class="inline-pulse-ring"></div>
+                    <img src="${badgeSrc}" alt="Loading" class="inline-pulse-img">
+                </div>
                 <h3 style="margin:0 0 8px; color:#064e3b; font-size:18px;">Menghitung Jalur Navigasi...</h3>
-                <p style="color:#64748b; margin:0; font-size:13px;">SiberMap sedang mencari jalur terdekat dari ${escapeHtml(s.startBuildingName)} menuju ${escapeHtml(s.targetBuildingName)}.</p>
+                <p style="color:#64748b; margin:0; font-size:13px; max-width:380px;">SiberMap sedang mencari jalur terdekat dari ${escapeHtml(s.startBuildingName)} menuju ${escapeHtml(s.targetBuildingName)}.</p>
             </div>
         `;
 
@@ -11605,11 +11804,13 @@
                 </div>
             `;
 
+                    hideGlobalLoader();
                     setTimeout(function () {
                         renderNavInstructionMap('nav-instruction-map', path, dist, segments);
                     }, 60);
 
                 } catch (err) {
+                    hideGlobalLoader(true);
                     console.error('Outdoor route error:', err);
                     navContent.innerHTML = `
                 ${stepperHtml}
@@ -12852,13 +13053,22 @@
                 return;
             }
 
+            showGlobalLoader(
+                'Menghitung Navigasi Gedung...',
+                preference === 'stair' ? 'Menganalisis tangga dan jalur lantai terdekat...' : 'Menganalisis lift dan rute terdekat...'
+            );
+
+            const badgeSrc = typeof SIBERMAP_BADGE_URL !== 'undefined' ? SIBERMAP_BADGE_URL : '{{ asset("images/sibermap-badge.png") }}';
             const navigationContent = document.getElementById('navigation-content');
             if (navigationContent) {
                 navigationContent.innerHTML = `
-            <div class="navigation-panel" style="text-align:center; padding: 45px 20px;">
-                <div style="font-size:44px; margin-bottom:14px; animation: bounce 1s infinite;">${preference === 'stair' ? '🪜' : '🛗'}</div>
+            <div class="navigation-panel inline-pulse-loader">
+                <div class="inline-pulse-wrap">
+                    <div class="inline-pulse-ring"></div>
+                    <img src="${badgeSrc}" alt="Loading" class="inline-pulse-img">
+                </div>
                 <h3 style="margin:0 0 10px; color:#064e3b; font-size:20px;">Menghitung Navigasi Dalam Gedung...</h3>
-                <p style="color:#64748b; margin:0; font-size:14px;">
+                <p style="color:#64748b; margin:0; font-size:14px; max-width:440px;">
                     SiberMap sedang menganalisis denah lantai, mencari jalur ${preference === 'stair' ? 'tangga' : 'lift'}, dan menghitung rute terpendek dengan Dijkstra...
                 </p>
             </div>
@@ -12893,9 +13103,11 @@
                 currentMultiFloorData._options.preference = data.preference || preference;
                 currentMultiFloorStageIndex = 0;
 
+                hideGlobalLoader();
                 renderMultiFloorNavigationUI();
 
             } catch (err) {
+                hideGlobalLoader(true);
                 console.error('Multi floor path error:', err);
                 if (navigationContent) {
                     navigationContent.innerHTML = `
@@ -13597,12 +13809,16 @@
 
             /* TAHAP 2: OUTDOOR MENUJU PINTU KELUAR KAMPUS 1 */
             if (stepNumber === 2) {
+                showGlobalLoader('Menghitung Rute Keluar...', 'Mencari jalur terdekat menuju gerbang keluar ' + (originCampus?.name || 'kampus'));
+                const badgeSrc = typeof SIBERMAP_BADGE_URL !== 'undefined' ? SIBERMAP_BADGE_URL : '{{ asset("images/sibermap-badge.png") }}';
                 stepContainer.innerHTML = `
-            <div style="margin-top:10px;">
-                <div class="status-box status-info">
-                    <strong>Tahap 2: Menuju Pintu Gerbang Keluar ${escapeHtml(originCampus?.name || 'Kampus Asal')}</strong><br>
-                    SiberMap sedang menghitung jalur terdekat menuju gerbang keluar kampus...
+            <div class="navigation-panel inline-pulse-loader" style="margin-top:10px;">
+                <div class="inline-pulse-wrap">
+                    <div class="inline-pulse-ring"></div>
+                    <img src="${badgeSrc}" alt="Loading" class="inline-pulse-img">
                 </div>
+                <h3 style="margin:0 0 6px; color:#064e3b; font-size:18px;">Menghitung Rute Keluar...</h3>
+                <p style="color:#64748b; margin:0; font-size:13px; max-width:380px;">SiberMap sedang mencari jalur terdekat menuju gerbang keluar ${escapeHtml(originCampus?.name || 'kampus')}.</p>
             </div>
         `;
 
@@ -13719,12 +13935,14 @@
                 </div>
             `;
 
+                    hideGlobalLoader();
                     setTimeout(function () {
                         currentNavigationCampus = originCampus;
                         renderNavInstructionMap('cross-campus-outdoor-map', path, dist, data.segments);
                     }, 60);
 
                 } catch (e) {
+                    hideGlobalLoader(true);
                     console.error('Cross campus outdoor step 2 error:', e);
                     renderCrossCampusStep(3);
                 }
@@ -13803,12 +14021,16 @@
                 const isTargetArea = s.target.type === 'area';
                 const targetName = isTargetArea ? (s.target.area?.name || s.target.name || 'Area Tujuan') : (s.target.building?.name || 'Gedung Tujuan');
 
+                showGlobalLoader('Menghubungkan Rute Kampus...', 'Menghitung jalur dari gerbang masuk menuju ' + escapeHtml(targetName));
+                const badgeSrc = typeof SIBERMAP_BADGE_URL !== 'undefined' ? SIBERMAP_BADGE_URL : '{{ asset("images/sibermap-badge.png") }}';
                 stepContainer.innerHTML = `
-            <div style="margin-top:10px;">
-                <div class="status-box status-info">
-                    <strong>Tahap 4: Menuju ${escapeHtml(targetName)} di ${escapeHtml(targetCampus?.name || 'Kampus Tujuan')}</strong><br>
-                    Menghitung jalur dari gerbang masuk menuju ${escapeHtml(targetName)}...
+            <div class="navigation-panel inline-pulse-loader" style="margin-top:10px;">
+                <div class="inline-pulse-wrap">
+                    <div class="inline-pulse-ring"></div>
+                    <img src="${badgeSrc}" alt="Loading" class="inline-pulse-img">
                 </div>
+                <h3 style="margin:0 0 6px; color:#064e3b; font-size:18px;">Menghitung Rute Kampus Tujuan...</h3>
+                <p style="color:#64748b; margin:0; font-size:13px; max-width:380px;">Menghubungkan gerbang masuk dengan ${escapeHtml(targetName)}...</p>
             </div>
         `;
 
@@ -13928,11 +14150,13 @@
                 </div>
             `;
 
+                    hideGlobalLoader();
                     setTimeout(function () {
                         renderNavInstructionMap('cross-campus-c2-map', path, dist, data.segments);
                     }, 60);
 
                 } catch (err) {
+                    hideGlobalLoader(true);
                     console.error('Cross campus step 4 error:', err);
                     if (s.target.type === 'room' || s.targetRoomId) {
                         renderCrossCampusStep(5);
@@ -15178,6 +15402,72 @@
             updateThemeUI(currentTheme);
             renderLocations();
         });
+
+        /* =========================================================
+           GLOBAL LOADER MANAGER (DENGAN ANIMASI BADGE BERDENYUT)
+           ========================================================= */
+        let globalLoaderTimer = null;
+        let globalLoaderStartTime = 0;
+
+        function showGlobalLoader(title, subtitle) {
+            const loader = document.getElementById('global-loader') || document.getElementById('splash-screen');
+            if (!loader) return;
+
+            if (globalLoaderTimer) {
+                clearTimeout(globalLoaderTimer);
+                globalLoaderTimer = null;
+            }
+
+            const titleEl = document.getElementById('loader-title');
+            const subEl = document.getElementById('loader-sub');
+
+            if (titleEl) {
+                titleEl.innerHTML = title || 'Siber<span>Map</span>';
+            }
+            if (subEl) {
+                subEl.textContent = subtitle || 'Memproses navigasi...';
+            }
+
+            loader.classList.remove('loader-hidden');
+            loader.classList.remove('splash-hidden');
+            globalLoaderStartTime = Date.now();
+        }
+
+        function hideGlobalLoader(force = false) {
+            const loader = document.getElementById('global-loader') || document.getElementById('splash-screen');
+            if (!loader) return;
+
+            const elapsed = Date.now() - globalLoaderStartTime;
+            const minDisplay = 650; // Minimal 650ms agar animasi denyut terlihat anggun
+
+            const executeHide = () => {
+                loader.classList.add('loader-hidden');
+                loader.classList.add('splash-hidden');
+            };
+
+            if (!force && elapsed < minDisplay) {
+                if (globalLoaderTimer) clearTimeout(globalLoaderTimer);
+                globalLoaderTimer = setTimeout(executeHide, minDisplay - elapsed);
+            } else {
+                executeHide();
+            }
+        }
+
+        // Inisialisasi: Sembunyikan splash screen awal saat web pertama dimuat
+        (function () {
+            function hideInitialSplash() {
+                setTimeout(function () {
+                    hideGlobalLoader(true);
+                }, 1100);
+            }
+
+            if (document.readyState === 'complete') {
+                hideInitialSplash();
+            } else {
+                window.addEventListener('load', hideInitialSplash);
+                setTimeout(hideInitialSplash, 3500);
+            }
+        })();
     </script>
 </body>
 

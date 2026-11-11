@@ -6886,6 +6886,11 @@
                 return;
             }
 
+            if (typeof campusPanZoom !== 'undefined' && campusPanZoom && typeof campusPanZoom.setBaseBearing === 'function') {
+                const bearing = parseFloat(currentLocation.compass_bearing || 0) || 0;
+                campusPanZoom.setBaseBearing(bearing);
+            }
+
 
             document.getElementById('campus-title')
                 .textContent =
@@ -7692,6 +7697,20 @@
                 !currentFloor
             ) {
                 return;
+            }
+
+            if (typeof floorPanZoom !== 'undefined' && floorPanZoom && typeof floorPanZoom.setBaseBearing === 'function') {
+                let floorBearing = 0;
+                if (currentFloor.compass_bearing !== null && currentFloor.compass_bearing !== undefined) {
+                    floorBearing = parseFloat(currentFloor.compass_bearing) || 0;
+                } else if (currentFloor.effective_compass_bearing !== undefined && currentFloor.effective_compass_bearing !== null) {
+                    floorBearing = parseFloat(currentFloor.effective_compass_bearing) || 0;
+                } else {
+                    const locB = parseFloat(currentLocation.compass_bearing || 0) || 0;
+                    const bldR = parseFloat(currentBuilding.rotation || 0) || 0;
+                    floorBearing = (locB - bldR + 360) % 360;
+                }
+                floorPanZoom.setBaseBearing(floorBearing);
             }
 
 
@@ -10838,6 +10857,9 @@
                             window.startCampusPanZoom.fitView();
                         });
                     }
+                    if (window.startCampusPanZoom && typeof window.startCampusPanZoom.setBaseBearing === 'function') {
+                        window.startCampusPanZoom.setBaseBearing(parseFloat(selectedCampus?.compass_bearing || 0) || 0);
+                    }
 
 
                     buildingTypeButton?.classList.add(
@@ -11166,6 +11188,10 @@
                 'start-campus-zoom-level',
                 'start-campus-gesture-hint'
             );
+            if (window.startCampusPanZoom && typeof window.startCampusPanZoom.setBaseBearing === 'function') {
+                const startBearing = parseFloat(currentLocation?.compass_bearing || (typeof selectedCampus !== 'undefined' ? selectedCampus?.compass_bearing : 0) || 0) || 0;
+                window.startCampusPanZoom.setBaseBearing(startBearing);
+            }
 
             detectCampusFromGPS();
         }
@@ -12350,6 +12376,15 @@
                 labelId,
                 null
             );
+            if (floor && window['_navPZ_' + containerId] && typeof window['_navPZ_' + containerId].setBaseBearing === 'function') {
+                let fb = 0;
+                if (floor.compass_bearing !== null && floor.compass_bearing !== undefined) {
+                    fb = parseFloat(floor.compass_bearing) || 0;
+                } else if (floor.effective_compass_bearing !== undefined && floor.effective_compass_bearing !== null) {
+                    fb = parseFloat(floor.effective_compass_bearing) || 0;
+                }
+                window['_navPZ_' + containerId].setBaseBearing(fb);
+            }
         }
 
 
@@ -12945,6 +12980,9 @@
                 zoomLevelId,
                 gestureHintId
             );
+            if (window.navInstructionPanZoom && typeof window.navInstructionPanZoom.setBaseBearing === 'function') {
+                window.navInstructionPanZoom.setBaseBearing(parseFloat(currentLocation?.compass_bearing || 0) || 0);
+            }
         }
 
 
@@ -13679,6 +13717,23 @@
                 'indoor-multifloor-zoom-level',
                 'indoor-multifloor-gesture-hint'
             );
+            if (window.indoorMultiFloorPanZoom && typeof window.indoorMultiFloorPanZoom.setBaseBearing === 'function') {
+                let stageFloorBearing = 0;
+                const targetFloor = currentFloorObj || (typeof f !== 'undefined' ? f : null);
+                if (targetFloor) {
+                    if (targetFloor.compass_bearing !== null && targetFloor.compass_bearing !== undefined) {
+                        stageFloorBearing = parseFloat(targetFloor.compass_bearing) || 0;
+                    } else if (targetFloor.effective_compass_bearing !== undefined && targetFloor.effective_compass_bearing !== null) {
+                        stageFloorBearing = parseFloat(targetFloor.effective_compass_bearing) || 0;
+                    }
+                }
+                if (!stageFloorBearing && currentBuilding && currentLocation) {
+                    const locB = parseFloat(currentLocation.compass_bearing || 0) || 0;
+                    const bldR = parseFloat(currentBuilding.rotation || 0) || 0;
+                    stageFloorBearing = (locB - bldR + 360) % 360;
+                }
+                window.indoorMultiFloorPanZoom.setBaseBearing(stageFloorBearing);
+            }
         }
 
 
@@ -14652,6 +14707,8 @@
                     resetRotation() { },
                     setRotation() { },
                     getRotation() { return 0; },
+                    setBaseBearing() { },
+                    getBaseBearing() { return 0; },
                     reset() { },
                     fitView() { },
                     exists() { return false; },
@@ -14669,6 +14726,7 @@
             let tx = 0;   // translateX
             let ty = 0;   // translateY
             let rotation = 0; // rotation in degrees (0..360)
+            let baseBearing = 0; // True North bearing in degrees (0..360)
 
             // Drag state
             let isDragging = false;
@@ -14685,16 +14743,27 @@
             // Ensure transform-origin is at the exact center of coordinate plane
             canvas.style.transformOrigin = '500px 300px';
 
+            function setBaseBearing(deg) {
+                baseBearing = (((parseFloat(deg) || 0) % 360) + 360) % 360;
+                updateCompass();
+            }
+
+            function getBaseBearing() {
+                return baseBearing;
+            }
+
             // ---- helpers ----
             function updateCompass() {
                 const compassIcons = wrapper.querySelectorAll('.map-compass-icon');
+                const needleAngle = (baseBearing - rotation);
                 compassIcons.forEach(icon => {
-                    icon.style.transform = `rotate(${-rotation}deg)`;
+                    icon.style.transform = `rotate(${needleAngle}deg)`;
                 });
                 const compassBtns = wrapper.querySelectorAll('.map-compass-btn');
                 const rotDeg = Math.round(rotation);
+                const northDeg = Math.round(baseBearing);
                 compassBtns.forEach(btn => {
-                    btn.title = `Arahkan ke Utara (Saat ini ${rotDeg}°)`;
+                    btn.title = `Arahkan ke Utara (Arah Utara: ${northDeg}°, Putaran: ${rotDeg}°)`;
                 });
             }
 
@@ -14773,7 +14842,11 @@
             }
 
             function resetRotation() {
-                rotation = 0;
+                if (Math.abs(rotation - baseBearing) < 1 && Math.abs(baseBearing) > 0.5) {
+                    rotation = 0;
+                } else {
+                    rotation = baseBearing;
+                }
                 animateTransform(240);
             }
 
@@ -14998,6 +15071,8 @@
                 resetRotation,
                 setRotation,
                 getRotation() { return rotation; },
+                setBaseBearing,
+                getBaseBearing,
                 reset,
                 fitView,
                 destroy,

@@ -54,7 +54,7 @@
                         <a href="{{ url('/') }}" target="_blank"
                             class="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition shadow-xs"
                             title="Buka Halaman Publik SiberMap di tab baru">
-                            <span>🌐</span>
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253" /></svg>
                             <span>Web Publik</span>
                         </a>
 
@@ -87,7 +87,7 @@
                     class="bg-gradient-to-r from-[#84A98C] to-[#52796F] rounded-2xl p-6 mb-8 text-white shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
                         <h3 class="text-xl sm:text-2xl font-bold">
-                            Selamat datang kembali, {{ auth()->user()->name }} 👋
+                            Selamat datang kembali, {{ auth()->user()->name }}
                         </h3>
                         <p class="text-xs sm:text-sm text-[#E9F5EC] mt-1 max-w-2xl leading-relaxed">
                             Kelola lokasi kampus, susun gedung dan lantai pada denah digital interaktif, atur ruangan,
@@ -98,7 +98,7 @@
                     <div class="flex flex-wrap items-center gap-2.5">
                         <a href="{{ route('locations.index') }}"
                             class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#2D3B32] font-semibold text-xs sm:text-sm rounded-xl hover:bg-[#E9F5EC] transition shadow-sm">
-                            <span>📍</span>
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
                             <span>Lihat Semua Lokasi</span>
                         </a>
                         <a href="{{ route('locations.create') }}"
@@ -112,7 +112,7 @@
                 <!-- SECTION TITLE & TOTAL STATISTIK -->
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-base sm:text-lg font-bold text-[#2D3B32] flex items-center gap-2">
-                        <span>📈</span>
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" /></svg>
                         <span>Total Statistik Kampus & Denah</span>
                     </h3>
                 </div>
@@ -131,9 +131,8 @@
                                     {{ $locationsCount }}
                                 </p>
                             </div>
-                            <div
-                                class="w-12 h-12 rounded-xl bg-[#E9F5EC] text-[#52796F] flex items-center justify-center text-2xl">
-                                📍
+                            <div class="w-12 h-12 rounded-xl bg-[#E9F5EC] text-[#52796F] flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
                             </div>
                         </div>
                     </div>
@@ -149,9 +148,8 @@
                                     {{ $buildingsCount }}
                                 </p>
                             </div>
-                            <div
-                                class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl">
-                                🏢
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Z" /></svg>
                             </div>
                         </div>
                     </div>
@@ -167,9 +165,8 @@
                                     {{ $floorsCount }}
                                 </p>
                             </div>
-                            <div
-                                class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl">
-                                🏬
+                            <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.429 9.75 2.25 12l4.179 2.25m0-4.5 5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0 4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0-5.571 3-5.571-3" /></svg>
                             </div>
                         </div>
                     </div>
@@ -185,9 +182,8 @@
                                     {{ $roomsCount }}
                                 </p>
                             </div>
-                            <div
-                                class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">
-                                🚪
+                            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>
                             </div>
                         </div>
                     </div>
@@ -215,7 +211,7 @@
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-gray-100">
                         <div>
                             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E9F5EC] text-[#52796F] text-xs font-semibold mb-2">
-                                <span>📊</span>
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" /></svg>
                                 <span>Analitik & Visualisasi Kampus</span>
                             </div>
                             <h3 class="text-xl sm:text-2xl font-extrabold text-[#2D3B32] tracking-tight flex items-center gap-2.5">
@@ -232,14 +228,14 @@
                                 @click="switchView('per_campus')"
                                 :class="chartView === 'per_campus' ? 'bg-white text-[#2D3B32] shadow-sm font-bold' : 'text-gray-500 hover:text-gray-800 font-medium'"
                                 class="px-4 py-2 rounded-xl text-xs sm:text-sm transition-all duration-200 flex items-center gap-2 focus:outline-none">
-                                <span>🏢</span>
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Z" /></svg>
                                 <span>Per Lokasi Kampus</span>
                             </button>
                             <button type="button"
                                 @click="switchView('overview')"
                                 :class="chartView === 'overview' ? 'bg-white text-[#2D3B32] shadow-sm font-bold' : 'text-gray-500 hover:text-gray-800 font-medium'"
                                 class="px-4 py-2 rounded-xl text-xs sm:text-sm transition-all duration-200 flex items-center gap-2 focus:outline-none">
-                                <span>🌐</span>
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253" /></svg>
                                 <span>Perbandingan Antar Kampus</span>
                             </button>
                         </div>
@@ -254,7 +250,7 @@
 
                         @if ($locationsStats->isEmpty())
                             <div class="text-center py-12 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
-                                <span class="text-4xl block mb-2">📍</span>
+                                <span class="flex justify-center mb-3 text-gray-300"><svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg></span>
                                 <p class="text-sm font-bold text-gray-700">Belum Ada Lokasi Kampus</p>
                                 <p class="text-xs text-gray-400 mt-1">Tambahkan lokasi kampus terlebih dahulu untuk melihat visualisasi data.</p>
                             </div>
@@ -265,8 +261,8 @@
                                         <!-- Card Header -->
                                         <div class="flex items-start justify-between gap-3 pb-4 border-b border-gray-100">
                                             <div class="flex items-center gap-3 min-w-0">
-                                                <div class="w-10 h-10 rounded-xl bg-[#E9F5EC] text-[#52796F] flex items-center justify-center font-bold text-lg shrink-0 group-hover:scale-105 transition-transform border border-emerald-100">
-                                                    📍
+                                                <div class="w-10 h-10 rounded-xl bg-[#E9F5EC] text-[#52796F] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform border border-emerald-100">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
                                                 </div>
                                                 <div class="min-w-0">
                                                     <h4 class="font-extrabold text-[#2D3B32] text-base leading-snug truncate" title="{{ $loc['name'] }}">
@@ -303,7 +299,9 @@
                                             <div class="flex items-center justify-between text-xs bg-white px-3 py-2 rounded-xl border border-gray-200/60 shadow-2xs">
                                                 <div class="flex items-center gap-2">
                                                     <span class="w-3 h-3 rounded-full bg-[#52796F] shadow-xs"></span>
-                                                    <span class="font-bold text-gray-700">🏢 Jumlah Gedung</span>
+                                                    <span class="font-bold text-gray-700 flex items-center gap-1.5">
+                                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Z" /></svg>
+                                                        Jumlah Gedung</span>
                                                 </div>
                                                 <div class="font-extrabold text-[#2D3B32]">
                                                     {{ $loc['buildings_count'] }} <span class="text-[11px] font-semibold text-gray-400">({{ $loc['total_items'] > 0 ? round(($loc['buildings_count'] / $loc['total_items']) * 100) : 0 }}%)</span>
@@ -314,7 +312,9 @@
                                             <div class="flex items-center justify-between text-xs bg-white px-3 py-2 rounded-xl border border-gray-200/60 shadow-2xs">
                                                 <div class="flex items-center gap-2">
                                                     <span class="w-3 h-3 rounded-full bg-[#F4A261] shadow-xs"></span>
-                                                    <span class="font-bold text-gray-700">🚪 Jumlah Ruangan</span>
+                                                    <span class="font-bold text-gray-700 flex items-center gap-1.5">
+                                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>
+                                                        Jumlah Ruangan</span>
                                                 </div>
                                                 <div class="font-extrabold text-[#2D3B32]">
                                                     {{ $loc['rooms_count'] }} <span class="text-[11px] font-semibold text-gray-400">({{ $loc['total_items'] > 0 ? round(($loc['rooms_count'] / $loc['total_items']) * 100) : 0 }}%)</span>
@@ -324,7 +324,8 @@
                                             <!-- Lantai Pill (Info Pelengkap) -->
                                             <div class="flex items-center justify-between text-xs bg-gray-50/80 px-3 py-1.5 rounded-xl text-gray-500">
                                                 <div class="flex items-center gap-2">
-                                                    <span class="text-sm">🏬</span>
+                                                    <span class="text-sm flex items-center gap-1 text-gray-500">
+                                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.429 9.75 2.25 12l4.179 2.25m0-4.5 5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0 4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0-5.571 3-5.571-3" /></svg>
                                                     <span class="font-medium">Total Lantai Terkait</span>
                                                 </div>
                                                 <span class="font-bold text-gray-700">{{ $loc['floors_count'] }} Lantai</span>
@@ -363,8 +364,8 @@
                             <div class="bg-gradient-to-b from-gray-50/70 to-white rounded-2xl border border-gray-200/80 p-6 sm:p-7 shadow-xs">
                                 <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-6">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold">
-                                            🏢
+                                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Z" /></svg>
                                         </div>
                                         <div>
                                             <h4 class="font-extrabold text-[#2D3B32] text-base sm:text-lg">
@@ -418,8 +419,8 @@
                             <div class="bg-gradient-to-b from-gray-50/70 to-white rounded-2xl border border-gray-200/80 p-6 sm:p-7 shadow-xs">
                                 <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-6">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl font-bold">
-                                            🚪
+                                        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>
                                         </div>
                                         <div>
                                             <h4 class="font-extrabold text-[#2D3B32] text-base sm:text-lg">
@@ -474,7 +475,11 @@
                         <!-- HIGHLIGHT INSIGHT BOX -->
                         <div class="mt-6 p-4 sm:p-5 bg-gradient-to-r from-[#F4F6F4] via-emerald-50/50 to-teal-50/40 rounded-2xl border border-gray-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
                             <div class="flex items-center gap-3">
-                                <span class="text-2xl">💡</span>
+                                <div class="w-10 h-10 rounded-xl bg-white text-[#52796F] flex items-center justify-center shrink-0 shadow-2xs border border-gray-200/60">
+                                    <svg class="w-5 h-5 text-[#52796F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                    </svg>
+                                </div>
                                 <div>
                                     <span class="font-bold text-[#2D3B32] text-sm block">Wawasan Data Kampus</span>
                                     <p class="text-gray-600 mt-0.5 leading-relaxed">
@@ -515,8 +520,10 @@
                     <!-- SECTION HEADER -->
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-gray-100">
                         <div>
-                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E9F5EC] text-[#52796F] text-xs font-semibold mb-2">
-                                <span>📖</span>
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9F5EC] text-[#52796F] text-xs font-semibold mb-2">
+                                <svg class="w-4 h-4 text-[#52796F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                </svg>
                                 <span>Panduan Praktis Administrator</span>
                             </div>
                             <h3 class="text-xl sm:text-2xl font-extrabold text-[#2D3B32] tracking-tight flex items-center gap-2.5">
@@ -669,7 +676,9 @@
 
                                                 <!-- Hint Text -->
                                                 <p class="text-[11px] text-gray-400 mt-2 text-center flex items-center justify-center gap-1.5">
-                                                    <span>💡</span>
+                                                    <svg class="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                                    </svg>
                                                     <span>Klik gambar di atas untuk membuka tampilan resolusi penuh dengan mode lightbox.</span>
                                                 </p>
                                             </div>
@@ -691,7 +700,9 @@
 
                                                     @if(isset($img['info']['tips']))
                                                         <div class="mt-4 p-3.5 bg-amber-50/80 rounded-xl border border-amber-200/60 text-xs text-amber-900 flex items-start gap-2.5">
-                                                            <span class="text-base shrink-0">💡</span>
+                                                            <svg class="w-4 h-4 text-amber-700 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                                            </svg>
                                                             <div class="leading-relaxed">
                                                                 <span class="font-bold text-amber-950">Tips Praktis:</span>
                                                                 {{ $img['info']['tips'] }}
@@ -762,8 +773,11 @@
                                     <div class="bg-gradient-to-r from-emerald-50 via-[#E9F5EC] to-teal-50 rounded-2xl p-6 border border-emerald-200/70 text-emerald-900 shadow-xs">
                                         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                                             <div class="flex items-start gap-3.5">
-                                                <div class="w-12 h-12 rounded-xl bg-white text-emerald-700 flex items-center justify-center text-2xl shadow-xs shrink-0 border border-emerald-100">
-                                                    📸
+                                                <div class="w-12 h-12 rounded-xl bg-white text-emerald-700 flex items-center justify-center shadow-xs shrink-0 border border-emerald-100">
+                                                    <svg class="w-6 h-6 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                    </svg>
                                                 </div>
                                                 <div>
                                                     <h5 class="font-bold text-base text-emerald-950">
@@ -773,8 +787,11 @@
                                                         Silakan letakkan file tangkapan layar panduan ke dalam folder:
                                                         <code class="px-2 py-0.5 rounded bg-white font-mono text-emerald-900 font-semibold border border-emerald-200">public/{{ $tut['folder'] }}</code>
                                                     </p>
-                                                    <p class="text-[11px] text-emerald-700 mt-1">
-                                                        💡 Beri nama file secara berurutan seperti <span class="font-bold font-mono">1.png</span>, <span class="font-bold font-mono">2.png</span>, <span class="font-bold font-mono">3.png</span>, dst. Foto akan otomatis terdeteksi dan langsung tampil di sini!
+                                                    <p class="text-[11px] text-emerald-700 mt-1 flex items-center gap-1">
+                                                        <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                                        </svg>
+                                                        <span>Beri nama file secara berurutan seperti <span class="font-bold font-mono">1.png</span>, <span class="font-bold font-mono">2.png</span>, <span class="font-bold font-mono">3.png</span>, dst. Foto akan otomatis terdeteksi dan langsung tampil di sini!</span>
                                                     </p>
                                                 </div>
                                             </div>
@@ -790,7 +807,9 @@
                                     <!-- ROADMAP PREVIEW CARDS (ALUR LANGKAH KERJA) -->
                                     <div>
                                         <h5 class="text-sm font-bold text-[#2D3B32] uppercase tracking-wider mb-3 flex items-center gap-2">
-                                            <span>📋</span>
+                                            <svg class="w-4 h-4 text-[#52796F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                            </svg>
                                             <span>Ringkasan Alur Kerja {{ $tut['title'] }}</span>
                                         </h5>
 
@@ -813,7 +832,9 @@
                                                     </p>
                                                     @if(isset($stInfo['tips']))
                                                         <div class="mt-3 pt-3 border-t border-gray-100 text-[11px] text-amber-800 flex items-start gap-1.5">
-                                                            <span class="shrink-0">💡</span>
+                                                            <svg class="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                                            </svg>
                                                             <span class="leading-snug">{{ $stInfo['tips'] }}</span>
                                                         </div>
                                                     @endif
@@ -846,7 +867,9 @@
                             <!-- MODAL TOP BAR -->
                             <div class="px-5 py-3.5 bg-gray-900/90 border-b border-white/10 flex items-center justify-between text-white">
                                 <div class="flex items-center gap-2.5 truncate">
-                                    <span class="text-lg">🔍</span>
+                                    <svg class="w-5 h-5 text-gray-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                                    </svg>
                                     <h4 class="font-bold text-sm sm:text-base truncate" x-text="lightboxTitle"></h4>
                                 </div>
                                 <button type="button"

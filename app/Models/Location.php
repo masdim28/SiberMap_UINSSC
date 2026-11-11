@@ -16,6 +16,7 @@ class Location extends Model
         'latitude',
         'longitude',
         'radius',
+        'compass_bearing',
         'status',
     ];
 
@@ -23,6 +24,7 @@ class Location extends Model
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
         'radius' => 'integer',
+        'compass_bearing' => 'float',
         'status' => 'boolean',
     ];
 

@@ -37,10 +37,12 @@ class LocationController extends Controller
             'latitude' => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
             'radius' => 'required|integer|min:1|max:10000',
+            'compass_bearing' => 'nullable|numeric|between:0,360',
             'status' => 'nullable|boolean',
         ]);
 
         $validated['status'] = $request->boolean('status', true);
+        $validated['compass_bearing'] = $request->input('compass_bearing', 0) ?? 0;
 
         Location::create($validated);
 
@@ -83,16 +85,38 @@ class LocationController extends Controller
             'latitude' => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
             'radius' => 'required|integer|min:1|max:10000',
+            'compass_bearing' => 'nullable|numeric|between:0,360',
             'status' => 'nullable|boolean',
         ]);
 
         $validated['status'] = $request->boolean('status', true);
+        $validated['compass_bearing'] = $request->input('compass_bearing', 0) ?? 0;
 
         $location->update($validated);
 
         return redirect()
             ->route('locations.index')
             ->with('success', 'Lokasi kampus berhasil diperbarui.');
+    }
+
+    /**
+     * Memperbarui arah kompas (derajat utara) via AJAX.
+     */
+    public function updateCompass(Request $request, Location $location)
+    {
+        $validated = $request->validate([
+            'compass_bearing' => 'required|numeric|between:0,360',
+        ]);
+
+        $location->update([
+            'compass_bearing' => $validated['compass_bearing'],
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Arah kompas kampus berhasil diperbarui.',
+            'compass_bearing' => (float) $location->compass_bearing,
+        ]);
     }
 
     /**

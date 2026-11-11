@@ -1106,7 +1106,9 @@
                                 </div>
                                 <div
                                     class="w-10 h-10 rounded-xl bg-[#E9F5EC] text-[#52796F] flex items-center justify-center">
-                                    <span class="text-lg">🏢</span>
+                                    <svg class="w-5 h-5 text-[#52796F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
                                 </div>
                             </div>
 
@@ -1119,7 +1121,9 @@
                                 </div>
                                 <div
                                     class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                                    <span class="text-lg">🏬</span>
+                                    <svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                                    </svg>
                                 </div>
                             </div>
 
@@ -1132,7 +1136,9 @@
                                 </div>
                                 <div
                                     class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-                                    <span class="text-lg">🚪</span>
+                                    <svg class="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                                    </svg>
                                 </div>
                             </div>
                         </div>
@@ -1158,12 +1164,19 @@
                             <div
                                 class="inline-flex p-1 bg-gray-100/90 rounded-xl border border-gray-200/80 self-start sm:self-auto shrink-0 shadow-2xs">
                                 <button type="button" id="tab-btn-layout" onclick="switchMapToolbarTab('layout')"
-                                    class="tab-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition active bg-white text-[#2D3B32] shadow-xs">
-                                    🏢 Tata Letak
+                                    class="tab-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition active bg-white text-[#2D3B32] shadow-xs flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5 text-[#52796F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                    <span>Tata Letak</span>
                                 </button>
                                 <button type="button" id="tab-btn-nav" onclick="switchMapToolbarTab('nav')"
-                                    class="tab-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-gray-600 hover:text-gray-900">
-                                    🧭 Navigasi & Rute
+                                    class="tab-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-gray-600 hover:text-gray-900 flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <circle cx="12" cy="12" r="10" stroke-width="1.8"/>
+                                        <polygon points="12,4 14.5,12 12,10 9.5,12" fill="currentColor"/>
+                                    </svg>
+                                    <span>Navigasi & Rute</span>
                                 </button>
                             </div>
                         </div>
@@ -1187,11 +1200,11 @@
                                     class="inline-flex items-center rounded-xl border border-gray-300 overflow-hidden bg-white shadow-2xs">
                                     <select id="campus-area-type"
                                         class="px-2.5 py-2 text-xs font-semibold bg-white border-none focus:ring-0 text-gray-700 cursor-pointer">
-                                        <option value="parking">🅿️ Parkiran</option>
-                                        <option value="garden">🌳 Taman</option>
-                                        <option value="field">⚽ Lapangan</option>
-                                        <option value="open_area">⬜ Area Terbuka</option>
-                                        <option value="other">📍 Area Lainnya</option>
+                                        <option value="parking">Parkiran</option>
+                                        <option value="garden">Taman</option>
+                                        <option value="field">Lapangan</option>
+                                        <option value="open_area">Area Terbuka</option>
+                                        <option value="other">Area Lainnya</option>
                                     </select>
                                     <button type="button" id="add-campus-area"
                                         class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs transition border-l border-amber-600/30">
@@ -1201,21 +1214,45 @@
 
                                 {{-- Simpan Area --}}
                                 <button type="button" id="save-campus-areas"
-                                    class="inline-flex items-center gap-1 px-3 py-2 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition text-xs shadow-xs">
-                                    💾 Simpan Area
+                                    class="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition text-xs shadow-xs">
+                                    <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                                    </svg>
+                                    <span>Simpan Area</span>
                                 </button>
 
                                 {{-- Bentuk Manual Gedung --}}
                                 <button type="button" id="toggle-building-shape-btn"
-                                    class="inline-flex items-center gap-1 px-3 py-2 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 transition text-xs shadow-xs"
+                                    class="inline-flex items-center gap-1.5 px-3 py-2 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 transition text-xs shadow-xs"
                                     title="Ubah bentuk fisik gedung secara manual (L-Shape, U-Shape, Poligon Bebas)">
-                                    📐 Bentuk Gedung
+                                    <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+                                    </svg>
+                                    <span>Bentuk Gedung</span>
                                 </button>
 
                                 {{-- Simpan Layout Gedung --}}
                                 <button type="button" id="save-positions"
-                                    class="inline-flex items-center gap-1 px-3 py-2 bg-[#84A98C] text-white font-semibold rounded-xl hover:bg-[#52796F] transition text-xs shadow-xs">
-                                    💾 Simpan Layout Gedung
+                                    class="inline-flex items-center gap-1.5 px-3 py-2 bg-[#84A98C] text-white font-semibold rounded-xl hover:bg-[#52796F] transition text-xs shadow-xs">
+                                    <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                                    </svg>
+                                    <span>Simpan Layout Gedung</span>
+                                </button>
+
+                                {{-- Atur Arah Kompas Kampus --}}
+                                <button type="button" id="toggle-compass-panel-btn"
+                                    class="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-700 hover:bg-slate-800 text-white font-semibold rounded-xl transition text-xs shadow-xs"
+                                    title="Atur arah mata angin Utara yang sebenarnya untuk denah kampus ini">
+                                    <svg class="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="none">
+                                        <polygon points="12,2 8,12 12,9" fill="#ef4444" />
+                                        <polygon points="12,2 16,12 12,9" fill="#dc2626" />
+                                        <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
+                                        <polygon points="12,22 16,12 12,15" fill="#64748b" />
+                                        <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1" />
+                                    </svg>
+                                    <span>Kompas Utara:</span>
+                                    <span id="toolbar-compass-badge" class="font-bold font-mono text-emerald-300">{{ round($location->compass_bearing ?? 0) }}°</span>
                                 </button>
                             </div>
 
@@ -1223,7 +1260,9 @@
                             <div id="building-shape-tool-panel" class="hidden p-3 sm:p-4 bg-indigo-50/90 border border-indigo-200/90 rounded-xl space-y-3 transition shadow-xs">
                                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 border-b border-indigo-200/70 pb-2.5">
                                     <div class="flex items-start gap-2 min-w-0">
-                                        <span class="text-lg shrink-0 mt-0.5">📐</span>
+                                        <svg class="w-5 h-5 text-indigo-700 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+                                        </svg>
                                         <div class="min-w-0">
                                             <p class="text-xs sm:text-sm font-bold text-indigo-950 leading-snug">
                                                 Bentuk Manual Gedung:
@@ -1245,22 +1284,22 @@
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="text-[11px] font-bold text-indigo-900 mr-1">Preset Bentuk:</span>
                                     <button type="button" class="building-preset-btn px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-semibold shadow-2xs transition" data-preset="rect">
-                                        🟦 Persegi
+                                        Persegi
                                     </button>
                                     <button type="button" class="building-preset-btn px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-semibold shadow-2xs transition" data-preset="l-shape-r">
-                                        🟧 Bentuk L (Kanan)
+                                        Bentuk L (Kanan)
                                     </button>
                                     <button type="button" class="building-preset-btn px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-semibold shadow-2xs transition" data-preset="l-shape-l">
-                                        🟧 Bentuk L (Kiri)
+                                        Bentuk L (Kiri)
                                     </button>
                                     <button type="button" class="building-preset-btn px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-semibold shadow-2xs transition" data-preset="u-shape">
-                                        🟨 Bentuk U
+                                        Bentuk U
                                     </button>
                                     <button type="button" class="building-preset-btn px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-semibold shadow-2xs transition" data-preset="t-shape">
-                                        🟩 Bentuk T
+                                        Bentuk T
                                     </button>
                                     <button type="button" class="building-preset-btn px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-semibold shadow-2xs transition" data-preset="h-shape">
-                                        🟪 Bentuk H
+                                        Bentuk H
                                     </button>
 
                                     <span class="mx-1 text-indigo-300 hidden sm:inline">|</span>
@@ -1268,17 +1307,104 @@
                                     <button type="button" id="add-building-vertex-btn"
                                         class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition flex items-center gap-1"
                                         title="Tambah titik sudut baru untuk membuat sudut bangunan baru">
-                                        ➕ Tambah Sudut
+                                        + Tambah Sudut
                                     </button>
                                     <button type="button" id="remove-building-vertex-btn"
                                         class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition flex items-center gap-1"
                                         title="Hapus titik sudut yang sedang dipilih">
-                                        ➖ Hapus Sudut
+                                        − Hapus Sudut
                                     </button>
                                     <button type="button" id="reset-building-shape-btn"
                                         class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold shadow-2xs transition">
-                                        🔄 Reset Persegi
+                                        ↺ Reset Persegi
                                     </button>
+                                </div>
+                            </div>
+
+                            {{-- TOOL PANEL: ORIENTASI KOMPAS (ARAH UTARA) --}}
+                            <div id="compass-tool-panel" class="hidden p-4 bg-slate-900 text-white rounded-2xl space-y-4 transition shadow-lg border border-slate-700">
+                                <div class="flex items-center justify-between border-b border-slate-700/80 pb-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center">
+                                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                                                <polygon points="12,2 8,12 12,9" fill="#ef4444" />
+                                                <polygon points="12,2 16,12 12,9" fill="#dc2626" />
+                                                <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
+                                                <polygon points="12,22 16,12 12,15" fill="#64748b" />
+                                                <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <h4 class="text-sm font-bold text-white">Atur Arah Kompas (Arah Mata Angin Utara)</h4>
+                                            <p class="text-[11px] text-slate-400">Putar jarum atau geser slider agar sesuai orientasi medan kampus nyata.</p>
+                                        </div>
+                                    </div>
+                                    <button type="button" id="close-compass-panel-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition text-xs">
+                                        ✕ Tutup
+                                    </button>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                                    {{-- Visual Dial --}}
+                                    <div class="md:col-span-5 flex flex-col items-center justify-center p-3 rounded-xl bg-slate-800/80 border border-slate-700">
+                                        <div class="relative w-36 h-36 select-none cursor-grab active:cursor-grabbing flex items-center justify-center" id="editor-compass-dial" title="Tarik atau klik untuk mengarahkan jarum Utara">
+                                            <svg class="w-full h-full" viewBox="0 0 160 160">
+                                                <circle cx="80" cy="80" r="74" fill="#1e293b" stroke="#475569" stroke-width="2" />
+                                                <circle cx="80" cy="80" r="66" fill="#0f172a" stroke="#334155" stroke-width="1" />
+                                                <text x="80" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#ef4444">U</text>
+                                                <text x="142" y="84" text-anchor="middle" font-size="11" font-weight="bold" fill="#94a3b8">T</text>
+                                                <text x="80" y="146" text-anchor="middle" font-size="11" font-weight="bold" fill="#94a3b8">S</text>
+                                                <text x="18" y="84" text-anchor="middle" font-size="11" font-weight="bold" fill="#94a3b8">B</text>
+                                                <line x1="80" y1="12" x2="80" y2="18" stroke="#ef4444" stroke-width="2" />
+                                                <line x1="148" y1="80" x2="142" y2="80" stroke="#64748b" stroke-width="2" />
+                                                <line x1="80" y1="148" x2="80" y2="142" stroke="#64748b" stroke-width="2" />
+                                                <line x1="12" y1="80" x2="18" y2="80" stroke="#64748b" stroke-width="2" />
+                                            </svg>
+                                            <div id="editor-compass-needle" class="absolute inset-0 flex items-center justify-center pointer-events-none transition-transform duration-100" style="transform: rotate({{ $location->compass_bearing ?? 0 }}deg);">
+                                                <svg class="w-24 h-24 drop-shadow-md" viewBox="0 0 24 24" fill="none">
+                                                    <polygon points="12,2 8.5,12 12,9.5" fill="#ef4444" />
+                                                    <polygon points="12,2 15.5,12 12,9.5" fill="#dc2626" />
+                                                    <polygon points="12,22 8.5,12 12,14.5" fill="#94a3b8" />
+                                                    <polygon points="12,22 15.5,12 12,14.5" fill="#64748b" />
+                                                    <circle cx="12" cy="12" r="2.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2" />
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <span class="text-[10px] text-slate-400 mt-2 text-center">Klik / geser jarum putar</span>
+                                    </div>
+
+                                    {{-- Controls --}}
+                                    <div class="md:col-span-7 space-y-3">
+                                        <div class="flex items-center gap-3">
+                                            <div class="flex-1">
+                                                <label class="block text-xs font-semibold text-slate-300 mb-1">Sudut Derajat (0° - 360°)</label>
+                                                <input type="number" id="editor-compass-input" min="0" max="360" step="0.5" value="{{ $location->compass_bearing ?? 0 }}" class="w-full text-xs font-mono font-bold bg-slate-800 border border-slate-700 text-white rounded-xl px-3 py-2 focus:ring-rose-500 focus:border-rose-500">
+                                            </div>
+                                            <div class="pt-5">
+                                                <button type="button" id="save-compass-btn" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5 shrink-0">
+                                                    <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                                                    </svg>
+                                                    <span>Simpan Kompas</span>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <input type="range" id="editor-compass-slider" min="0" max="360" step="1" value="{{ $location->compass_bearing ?? 0 }}" class="w-full accent-rose-500 cursor-pointer">
+                                        </div>
+
+                                        <div class="flex flex-wrap gap-1.5">
+                                            <button type="button" onclick="setEditorCompassBearing(0)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[11px] font-medium border border-slate-700">0° (Utara Atas)</button>
+                                            <button type="button" onclick="setEditorCompassBearing(90)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[11px] font-medium border border-slate-700">90° (Kanan / Timur)</button>
+                                            <button type="button" onclick="setEditorCompassBearing(180)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[11px] font-medium border border-slate-700">180° (Bawah / Selatan)</button>
+                                            <button type="button" onclick="setEditorCompassBearing(270)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[11px] font-medium border border-slate-700">270° (Kiri / Barat)</button>
+                                        </div>
+
+                                        <div class="text-[11px] text-emerald-400 bg-emerald-950/40 border border-emerald-800/50 p-2 rounded-lg">
+                                            ✓ Denah lantai setiap gedung otomatis tersinkronisasi mengikuti rumus: <strong>(Arah Kampus − Rotasi Gedung)</strong>.
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1286,10 +1412,18 @@
                         {{-- TAB 2: NAVIGASI & RUTE --}}
                         <div id="toolbar-panel-nav" class="hidden space-y-3">
                             <div class="flex flex-wrap items-center gap-2 navigation-toolbar">
-                                <button type="button" id="add-campus-entrance" class="nav-tool-btn">🟢 Pintu
-                                    Masuk</button>
-                                <button type="button" id="add-campus-exit" class="nav-tool-btn">🔴 Pintu Keluar</button>
-                                <button type="button" id="add-junction" class="nav-tool-btn">🟡 Persimpangan</button>
+                                <button type="button" id="add-campus-entrance" class="nav-tool-btn flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+                                    <span>Pintu Masuk</span>
+                                </button>
+                                <button type="button" id="add-campus-exit" class="nav-tool-btn flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
+                                    <span>Pintu Keluar</span>
+                                </button>
+                                <button type="button" id="add-junction" class="nav-tool-btn flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+                                    <span>Persimpangan</span>
+                                </button>
 
                                 {{-- Compact Building Entrance Picker --}}
                                 <div
@@ -1310,18 +1444,26 @@
                                         <option value="Pintu Masuk">Pintu Masuk</option>
                                     </select>
                                     <button type="button" id="add-building-entrance"
-                                        class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition border-l border-blue-700/30">
-                                        🔵 Pintu Masuk Gedung
+                                        class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition border-l border-blue-700/30 flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-blue-300 inline-block"></span>
+                                        <span>Pintu Masuk Gedung</span>
                                     </button>
                                 </div>
 
-                                <button type="button" id="connect-navigation" class="nav-tool-btn">🔗 Buat
-                                    Jalur</button>
+                                <button type="button" id="connect-navigation" class="nav-tool-btn flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                                    </svg>
+                                    <span>Buat Jalur</span>
+                                </button>
 
                                 {{-- Simpan Posisi Titik Navigasi --}}
                                 <button type="button" id="save-navigation-positions"
-                                    class="nav-tool-btn !bg-emerald-600 !text-white !border-emerald-600 hover:!bg-emerald-700">
-                                    💾 Simpan Titik Navigasi
+                                    class="nav-tool-btn !bg-emerald-600 !text-white !border-emerald-600 hover:!bg-emerald-700 flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                                    </svg>
+                                    <span>Simpan Titik Navigasi</span>
                                 </button>
                             </div>
 
@@ -1342,7 +1484,12 @@
                         <div id="selection-action-bar" style="display:none;"
                             class="items-center justify-between p-2.5 sm:p-3 bg-red-50/90 border border-red-200/80 rounded-xl transition shadow-xs">
                             <div class="flex items-center gap-2 min-w-0 pr-2">
-                                <span id="selection-icon" class="text-base sm:text-lg shrink-0">📍</span>
+                                <span id="selection-icon" class="text-base sm:text-lg shrink-0 flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </span>
                                 <div class="min-w-0">
                                     <p id="selection-title" class="text-xs font-bold text-gray-800 truncate">Elemen
                                         Terpilih</p>
@@ -1354,15 +1501,25 @@
                             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                                 <button type="button" id="selection-shape-btn" style="display:none;"
                                     class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold transition shadow-2xs flex items-center gap-1">
-                                    📐 Bentuk Gedung
+                                    <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+                                    </svg>
+                                    <span>Bentuk Gedung</span>
                                 </button>
                                 <button type="button" id="selection-gps-btn" style="display:none;"
-                                    class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition shadow-2xs">
-                                    📍 GPS
+                                    class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition shadow-2xs flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>GPS</span>
                                 </button>
                                 <button type="button" id="smart-delete-btn"
                                     class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold transition shadow-2xs flex items-center gap-1">
-                                    🗑️ Hapus
+                                    <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                    <span>Hapus</span>
                                 </button>
                                 <button type="button" id="cancel-selection-btn"
                                     class="px-2 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-xs font-semibold transition"
@@ -1392,7 +1549,31 @@
 
                     {{-- CANVAS AREA (PAN-ZOOM RESPONSIVE) --}}
                     <div class="p-4 sm:p-6">
-                        <div id="campus-map-outer">
+                        <div id="campus-map-outer" class="relative">
+                            {{-- FLOATING COMPASS INDICATOR ON CANVAS --}}
+                            <div id="canvas-floating-compass"
+                                 class="absolute top-4 right-4 z-20 bg-white/95 backdrop-blur-xs p-2 rounded-2xl shadow-md border border-gray-200 cursor-pointer hover:bg-white hover:scale-105 transition group"
+                                 title="Arah Utara Kampus: {{ round($location->compass_bearing ?? 0) }}°. Klik untuk mengatur arah kompas.">
+                                <div class="w-10 h-10 relative flex items-center justify-center">
+                                    <svg class="w-full h-full" viewBox="0 0 48 48">
+                                        <circle cx="24" cy="24" r="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                                        <text x="24" y="9" text-anchor="middle" font-size="7" font-weight="bold" fill="#ef4444">U</text>
+                                    </svg>
+                                    <div id="canvas-floating-needle" class="absolute inset-0 flex items-center justify-center pointer-events-none transition-transform duration-200" style="transform: rotate({{ $location->compass_bearing ?? 0 }}deg);">
+                                        <svg class="w-7 h-7 drop-shadow-xs" viewBox="0 0 24 24" fill="none">
+                                            <polygon points="12,2 8.5,12 12,9.5" fill="#ef4444" />
+                                            <polygon points="12,2 15.5,12 12,9.5" fill="#dc2626" />
+                                            <polygon points="12,22 8.5,12 12,14.5" fill="#94a3b8" />
+                                            <polygon points="12,22 15.5,12 12,14.5" fill="#64748b" />
+                                            <circle cx="12" cy="12" r="2" fill="#0f172a" stroke="#ffffff" stroke-width="1" />
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="text-[9px] font-bold text-center text-gray-700 font-mono mt-0.5" id="canvas-floating-deg">
+                                    {{ round($location->compass_bearing ?? 0) }}°
+                                </div>
+                            </div>
+
                             <div id="campus-map-inner">
                                 <div id="campus-map-wrapper">
                                     <div id="campus-map">
@@ -1424,15 +1605,15 @@
                                                 <div>
                                                     <span class="campus-area-type">
                                                         @if($area->type === 'parking')
-                                                            🅿️
+                                                            <span class="font-bold font-mono text-blue-700 bg-white/80 rounded px-1 text-[10px]">P</span>
                                                         @elseif($area->type === 'garden')
-                                                            🌳
+                                                            <svg class="w-3.5 h-3.5 inline text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
                                                         @elseif($area->type === 'field')
-                                                            ⚽
+                                                            <svg class="w-3.5 h-3.5 inline text-emerald-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="9" stroke-width="2"/></svg>
                                                         @elseif($area->type === 'open_area')
-                                                            ⬜
+                                                            <svg class="w-3.5 h-3.5 inline text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="4" y="4" width="16" height="16" stroke-width="2" rx="2"/></svg>
                                                         @else
-                                                            📍
+                                                            <svg class="w-3.5 h-3.5 inline text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                                                         @endif
                                                     </span>
 
@@ -1494,7 +1675,7 @@
                                                     @elseif($point->type === 'junction')
                                                         +
                                                     @elseif($point->type === 'building_entrance')
-                                                        🚪
+                                                        <svg class="w-3.5 h-3.5 mx-auto inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" /></svg>
                                                     @endif
 
                                                     <span class="navigation-point-label">
@@ -1505,7 +1686,10 @@
                                                                         event.stopPropagation();
                                                                         openCoordinateMap({{ $point->id }});
                                                                     " title="Atur koordinat GPS">
-                                                        📍
+                                                        <svg class="w-3 h-3 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                        </svg>
                                                     </button>
 
                                                     @if($point->type !== 'building_entrance')
@@ -1513,7 +1697,7 @@
                                                                             event.stopPropagation();
                                                                             openNavigationPanoramaModal({{ $point->id }});
                                                                         " title="Kelola panorama">
-                                                            🌀
+                                                            <span class="text-[9px] font-bold text-purple-700">360°</span>
                                                         </button>
                                                     @endif
                                                 </div>
@@ -1552,7 +1736,11 @@
                                             <div class="absolute inset-0 flex items-center justify-center" id="empty-denah">
                                                 <div
                                                     class="text-center p-6 bg-white/80 backdrop-blur-xs rounded-2xl border border-gray-200">
-                                                    <div class="text-4xl mb-2">🏢</div>
+                                                    <div class="w-14 h-14 mx-auto mb-2 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400">
+                                                        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                                        </svg>
+                                                    </div>
                                                     <h3 class="text-base font-bold text-gray-700">Belum Ada Gedung</h3>
                                                     <p class="text-xs text-gray-500 mt-1">Tambahkan gedung untuk mulai
                                                         memplot layout denah kampus.</p>
@@ -1575,25 +1763,40 @@
                             </div>
 
                             {{-- TOUCH HINT --}}
-                            <div id="campus-map-touch-hint">✌️ Cubit untuk zoom · Geser untuk pan</div>
+                            <div id="campus-map-touch-hint">Cubit untuk zoom · Geser untuk pan</div>
                         </div>{{-- end #campus-map-outer --}}
 
                         {{-- PETUNJUK USE --}}
                         <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
                             <div class="bg-[#E9F5EC] border border-[#84A98C]/30 rounded-xl p-3.5">
-                                <p class="font-semibold text-xs text-[#2D3B32]">🖱️ Geser Posisi</p>
+                                <p class="font-semibold text-xs text-[#2D3B32] flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-[#52796F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                                    </svg>
+                                    <span>Geser Posisi</span>
+                                </p>
                                 <p class="text-[11px] text-[#52796F] mt-0.5">Klik & tahan gedung/titik navigasi untuk
                                     menggeser koordinatnya.</p>
                             </div>
 
                             <div class="bg-amber-50 border border-amber-200/60 rounded-xl p-3.5">
-                                <p class="font-semibold text-xs text-amber-800">↔️ Dimensi Gedung</p>
+                                <p class="font-semibold text-xs text-amber-800 flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                                    </svg>
+                                    <span>Dimensi Gedung</span>
+                                </p>
                                 <p class="text-[11px] text-amber-700 mt-0.5">Tarik titik kuning di pojok bawah gedung
                                     untuk mengubah ukuran.</p>
                             </div>
 
                             <div class="bg-blue-50 border border-blue-200/60 rounded-xl p-3.5">
-                                <p class="font-semibold text-xs text-blue-800">🔗 Hubungkan Jalur</p>
+                                <p class="font-semibold text-xs text-blue-800 flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                                    </svg>
+                                    <span>Hubungkan Jalur</span>
+                                </p>
                                 <p class="text-[11px] text-blue-700 mt-0.5">Klik modul 'Buat Jalur', lalu klik titik
                                     asal dan titik tujuan.</p>
                             </div>
@@ -1693,8 +1896,12 @@
                     @csrf
 
                     <div class="navigation-panorama-upload">
-                        <label for="navigation-panorama-file" class="navigation-panorama-file-label">
-                            📷 Pilih Panorama 360°
+                        <label for="navigation-panorama-file" class="navigation-panorama-file-label flex items-center gap-2">
+                            <svg class="w-4 h-4 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span>Pilih Panorama 360°</span>
                         </label>
                         <input type="file" id="navigation-panorama-file" name="panorama" accept=".jpg,.jpeg,.png,.webp">
                         <small>
@@ -1706,11 +1913,14 @@
 
                     <div class="navigation-panorama-actions">
                         <button type="submit" class="btn btn-primary" id="navigation-panorama-upload-button">
-                            ⬆ Upload Panorama
+                            Upload Panorama
                         </button>
-                        <button type="button" class="btn btn-danger" id="navigation-panorama-delete-button"
+                        <button type="button" class="btn btn-danger flex items-center gap-1.5" id="navigation-panorama-delete-button"
                             onclick="deleteNavigationPanorama()" style="display:none;">
-                            🗑 Hapus Panorama
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            <span>Hapus Panorama</span>
                         </button>
                         <button type="button" class="btn btn-light" onclick="closeNavigationPanoramaModal()">
                             Tutup
@@ -1728,7 +1938,13 @@
         <div class="navigation-panorama-modal-content" style="max-width: 900px;">
             <div class="navigation-panorama-header">
                 <div>
-                    <h3>📍 Tentukan Koordinat Titik Navigasi</h3>
+                    <h3 class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-[#52796F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>Tentukan Koordinat Titik Navigasi</span>
+                    </h3>
                     <p class="navigation-panorama-subtitle">Klik lokasi sebenarnya pada peta untuk menentukan latitude
                         dan longitude titik navigasi.</p>
                 </div>
@@ -1764,9 +1980,12 @@
                         Batal
                     </button>
                     <button type="button"
-                        class="px-4 py-2 bg-[#52796F] text-white font-semibold rounded-xl text-xs hover:bg-[#3E4E43] transition"
+                        class="px-4 py-2 bg-[#52796F] text-white font-semibold rounded-xl text-xs hover:bg-[#3E4E43] transition flex items-center gap-1.5"
                         onclick="saveSelectedPointCoordinate()">
-                        💾 Simpan Koordinat
+                        <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                        </svg>
+                        <span>Simpan Koordinat</span>
                     </button>
                 </div>
             </div>
@@ -2121,6 +2340,153 @@
             }
         });
 
+        /* =========================================================
+           KOMPAS DENAH KAMPUS (ORIENTASI UTARA)
+           ========================================================= */
+        const compassPanel = document.getElementById('compass-tool-panel');
+        const toggleCompassBtn = document.getElementById('toggle-compass-panel-btn');
+        const closeCompassBtn = document.getElementById('close-compass-panel-btn');
+        const editorCompassInput = document.getElementById('editor-compass-input');
+        const editorCompassSlider = document.getElementById('editor-compass-slider');
+        const editorCompassNeedle = document.getElementById('editor-compass-needle');
+        const editorCompassDial = document.getElementById('editor-compass-dial');
+        const saveCompassBtn = document.getElementById('save-compass-btn');
+        const toolbarCompassBadge = document.getElementById('toolbar-compass-badge');
+        const canvasFloatingCompass = document.getElementById('canvas-floating-compass');
+        const canvasFloatingNeedle = document.getElementById('canvas-floating-needle');
+        const canvasFloatingDeg = document.getElementById('canvas-floating-deg');
+
+        let currentCampusBearing = parseFloat("{{ $location->compass_bearing ?? 0 }}") || 0;
+
+        window.setEditorCompassBearing = function (deg) {
+            deg = Math.round((((parseFloat(deg) || 0) % 360) + 360) % 360 * 10) / 10;
+            currentCampusBearing = deg;
+            if (editorCompassInput) editorCompassInput.value = deg;
+            if (editorCompassSlider) editorCompassSlider.value = Math.round(deg);
+            if (editorCompassNeedle) editorCompassNeedle.style.transform = `rotate(${deg}deg)`;
+            if (toolbarCompassBadge) toolbarCompassBadge.textContent = `${deg}°`;
+            if (canvasFloatingNeedle) canvasFloatingNeedle.style.transform = `rotate(${deg}deg)`;
+            if (canvasFloatingDeg) canvasFloatingDeg.textContent = `${deg}°`;
+            if (canvasFloatingCompass) canvasFloatingCompass.title = `Arah Utara Kampus: ${deg}°. Klik untuk mengatur arah kompas.`;
+        };
+
+        if (toggleCompassBtn) {
+            toggleCompassBtn.addEventListener('click', function () {
+                if (compassPanel) compassPanel.classList.toggle('hidden');
+            });
+        }
+
+        if (closeCompassBtn) {
+            closeCompassBtn.addEventListener('click', function () {
+                if (compassPanel) compassPanel.classList.add('hidden');
+            });
+        }
+
+        if (canvasFloatingCompass) {
+            canvasFloatingCompass.addEventListener('click', function () {
+                if (compassPanel) {
+                    compassPanel.classList.remove('hidden');
+                    compassPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+        }
+
+        if (editorCompassInput) {
+            editorCompassInput.addEventListener('input', function () {
+                setEditorCompassBearing(this.value);
+            });
+        }
+
+        if (editorCompassSlider) {
+            editorCompassSlider.addEventListener('input', function () {
+                setEditorCompassBearing(this.value);
+            });
+        }
+
+        if (editorCompassDial) {
+            let isDraggingEditorDial = false;
+
+            function updateAngleFromDialEvent(e) {
+                const rect = editorCompassDial.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const dx = clientX - centerX;
+                const dy = clientY - centerY;
+                let angle = Math.atan2(dx, -dy) * (180 / Math.PI);
+                if (angle < 0) angle += 360;
+                setEditorCompassBearing(angle);
+            }
+
+            editorCompassDial.addEventListener('mousedown', function (e) {
+                isDraggingEditorDial = true;
+                updateAngleFromDialEvent(e);
+            });
+
+            window.addEventListener('mousemove', function (e) {
+                if (isDraggingEditorDial) {
+                    updateAngleFromDialEvent(e);
+                }
+            });
+
+            window.addEventListener('mouseup', function () {
+                isDraggingEditorDial = false;
+            });
+
+            editorCompassDial.addEventListener('touchstart', function (e) {
+                isDraggingEditorDial = true;
+                updateAngleFromDialEvent(e);
+            }, { passive: true });
+
+            window.addEventListener('touchmove', function (e) {
+                if (isDraggingEditorDial) {
+                    updateAngleFromDialEvent(e);
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchend', function () {
+                isDraggingEditorDial = false;
+            });
+        }
+
+        if (saveCompassBtn) {
+            saveCompassBtn.addEventListener('click', async function () {
+                const prevText = saveCompassBtn.innerHTML;
+                saveCompassBtn.disabled = true;
+                saveCompassBtn.innerHTML = '<span>⏳ Menyimpan...</span>';
+
+                try {
+                    const response = await fetch("{{ route('locations.compass.update', $location) }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            compass_bearing: currentCampusBearing
+                        })
+                    });
+
+                    const result = await response.json();
+                    if (!response.ok || !result.success) {
+                        throw new Error(result.message || 'Gagal menyimpan arah kompas.');
+                    }
+
+                    saveCompassBtn.innerHTML = '<span>✓ Tersimpan!</span>';
+                    setTimeout(() => {
+                        saveCompassBtn.disabled = false;
+                        saveCompassBtn.innerHTML = prevText;
+                    }, 1800);
+                } catch (err) {
+                    alert('Gagal menyimpan kompas: ' + err.message);
+                    saveCompassBtn.disabled = false;
+                    saveCompassBtn.innerHTML = prevText;
+                }
+            });
+        }
+
         buildings.forEach(function (building) {
             updateBuildingStyle(building);
 
@@ -2358,7 +2724,7 @@
                 }
 
                 saveButton.disabled = false;
-                saveButton.innerText = '💾 Simpan Layout Gedung';
+                saveButton.innerHTML = '<svg class="w-3.5 h-3.5 text-white inline mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>Simpan Layout Gedung';
 
                 setTimeout(function () {
                     saveMessage.classList.remove('show');
@@ -2465,7 +2831,7 @@
 
             if (selectedBuilding) {
                 bar.style.display = 'flex';
-                if (icon) icon.textContent = '🏢';
+                if (icon) icon.innerHTML = '<svg class="w-4 h-4 text-indigo-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>';
                 if (title) title.textContent = `Gedung: ${selectedBuilding.dataset.name || 'Gedung'}`;
                 if (subtitle) subtitle.textContent = 'Klik tombol "Bentuk Gedung" untuk mengubah bentuk poligon atau memilih preset.';
                 if (shapeBtn) {
@@ -2476,7 +2842,7 @@
                 if (deleteBtn) deleteBtn.style.display = 'none';
             } else if (selectedNavigationPoint) {
                 bar.style.display = 'flex';
-                if (icon) icon.textContent = '📍';
+                if (icon) icon.innerHTML = '<svg class="w-4 h-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>';
                 const name = selectedNavigationPoint.querySelector('.navigation-point-label')?.textContent?.trim() || 'Titik Navigasi';
                 if (title) title.textContent = name;
                 if (subtitle) subtitle.textContent = 'Klik tombol hapus untuk menghapus titik ini dari denah.';
@@ -2488,7 +2854,7 @@
                 }
             } else if (selectedNavigationPath) {
                 bar.style.display = 'flex';
-                if (icon) icon.textContent = '🛣️';
+                if (icon) icon.innerHTML = '<svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>';
                 if (title) title.textContent = 'Jalur Navigasi Terpilih';
                 if (subtitle) subtitle.textContent = 'Klik tombol hapus untuk menghapus jalur ini dari denah.';
                 if (shapeBtn) shapeBtn.style.display = 'none';
@@ -2496,7 +2862,7 @@
                 if (gpsBtn) gpsBtn.style.display = 'none';
             } else if (typeof selectedCampusArea !== 'undefined' && selectedCampusArea) {
                 bar.style.display = 'flex';
-                if (icon) icon.textContent = '🌳';
+                if (icon) icon.innerHTML = '<svg class="w-4 h-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>';
                 if (title) title.textContent = selectedCampusArea.dataset.name ? `Area: ${selectedCampusArea.dataset.name}` : 'Area Kampus Terpilih';
                 if (subtitle) subtitle.textContent = 'Klik tombol hapus untuk menghapus area ini.';
                 if (shapeBtn) shapeBtn.style.display = 'none';
@@ -2563,7 +2929,7 @@
                 pathElement :
                 (pathElement.querySelector?.('.navigation-path') || pathElement);
 
-            setNavigationInfo('Jalur dipilih (warna merah). Klik "🗑️ Hapus Jalur" untuk menghapus.');
+            setNavigationInfo('Jalur dipilih (warna merah). Klik "Hapus" pada bilah aksi untuk menghapus.');
             if (typeof updateContextualBar === 'function') {
                 updateContextualBar();
             }
@@ -2928,7 +3294,7 @@
             });
         });
 
-        /* EVENT LISTENER KHUSUS UNTUK TOMBOL PANORAMA 🌀 */
+        /* EVENT LISTENER KHUSUS UNTUK TOMBOL PANORAMA 360° */
         document.querySelectorAll('.navigation-point-panorama-button').forEach(btn => {
             btn.addEventListener('click', function (event) {
                 event.stopPropagation();
@@ -3093,11 +3459,11 @@
         }
 
         function getAdminNavigationPointTypeName(type) {
-            if (type === 'campus_entrance') return '🟢 Pintu Masuk Kampus';
-            if (type === 'campus_exit') return '🔴 Pintu Keluar Kampus';
-            if (type === 'building_entrance') return '🔵 Pintu Masuk Gedung';
-            if (type === 'junction') return '🟡 Persimpangan';
-            return '📍 Titik Navigasi';
+            if (type === 'campus_entrance') return 'Pintu Masuk Kampus';
+            if (type === 'campus_exit') return 'Pintu Keluar Kampus';
+            if (type === 'building_entrance') return 'Pintu Masuk Gedung';
+            if (type === 'junction') return 'Persimpangan';
+            return 'Titik Navigasi';
         }
 
         function renderNavigationPanoramaInfo() {
@@ -3129,11 +3495,11 @@
             if (status) {
                 if (panorama) {
                     status.className = 'navigation-panorama-status available';
-                    status.innerHTML = `🟢 Panorama sudah tersedia.`;
+                    status.innerHTML = `✓ Panorama sudah tersedia.`;
                     if (deleteButton) deleteButton.style.display = 'inline-flex';
                 } else {
                     status.className = 'navigation-panorama-status empty';
-                    status.innerHTML = `🟡 Panorama belum tersedia.`;
+                    status.innerHTML = `Panorama belum tersedia.`;
                     if (deleteButton) deleteButton.style.display = 'none';
                 }
             }
@@ -3554,19 +3920,19 @@
         function getCampusAreaIcon(type) {
             switch (type) {
                 case 'parking':
-                    return '🅿️';
+                    return '<span class="font-bold font-mono text-blue-700 bg-white/80 rounded px-1 text-[10px]">P</span>';
 
                 case 'garden':
-                    return '🌳';
+                    return '<svg class="w-3.5 h-3.5 inline text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>';
 
                 case 'field':
-                    return '⚽';
+                    return '<svg class="w-3.5 h-3.5 inline text-emerald-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="9" stroke-width="2"/></svg>';
 
                 case 'open_area':
-                    return '⬜';
+                    return '<svg class="w-3.5 h-3.5 inline text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="4" y="4" width="16" height="16" stroke-width="2" rx="2"/></svg>';
 
                 default:
-                    return '📍';
+                    return '<svg class="w-3.5 h-3.5 inline text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>';
             }
         }
 

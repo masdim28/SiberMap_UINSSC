@@ -76,7 +76,9 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                     <div>
                         <h3 class="text-lg font-bold text-[#2D3B32] flex items-center gap-2">
-                            <span>🏢</span>
+                            <svg class="w-5 h-5 text-[#52796F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            </svg>
                             <span>Semua Gedung</span>
                             <span class="text-sm font-normal text-gray-400 ml-1">({{ $totalBuildings }} total)</span>
                         </h3>
@@ -142,7 +144,11 @@
                 @if(!$hasAnyBuilding)
                     <!-- EMPTY STATE -->
                     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-16 text-center">
-                        <div class="text-6xl mb-4">🏢</div>
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400">
+                            <svg class="w-10 h-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            </svg>
+                        </div>
                         @if($search)
                             <h4 class="text-lg font-bold text-gray-700 mb-2">Gedung tidak ditemukan</h4>
                             <p class="text-sm text-gray-500 mb-4">Tidak ada gedung yang cocok dengan kata kunci <strong>"{{ $search }}"</strong>.</p>
@@ -168,8 +174,11 @@
                                 <!-- HEADER LOKASI -->
                                 <div class="flex items-center justify-between mb-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 rounded-xl bg-[#E9F5EC] flex items-center justify-center text-lg flex-shrink-0">
-                                            📍
+                                        <div class="w-9 h-9 rounded-xl bg-[#E9F5EC] flex items-center justify-center text-[#52796F] flex-shrink-0">
+                                            <svg class="w-5 h-5 text-[#52796F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            </svg>
                                         </div>
                                         <div>
                                             <h4 class="font-bold text-[#2D3B32] text-base leading-tight">
@@ -208,7 +217,9 @@
                                                 </div>
                                             @else
                                                 <div class="h-40 bg-gradient-to-br from-[#E9F5EC] to-[#CAD2C5] flex items-center justify-center">
-                                                    <span class="text-5xl opacity-30">🏢</span>
+                                                    <svg class="w-12 h-12 text-[#52796F] opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                                    </svg>
                                                 </div>
                                             @endif
 

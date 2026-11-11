@@ -63,6 +63,11 @@ Route::middleware(['auth', 'admin'])
             LocationController::class
         );
 
+        Route::post(
+            '/locations/{location}/compass',
+            [LocationController::class, 'updateCompass']
+        )->name('locations.compass.update');
+
         /*
         |--------------------------------------------------------------------------
         | Campus Areas (Area Kampus)
@@ -180,6 +185,11 @@ Route::middleware(['auth', 'admin'])
             '/floors/{floor}/boundary',
             [FloorController::class, 'updateBoundary']
         )->name('floors.boundary.update');
+
+        Route::post(
+            '/floors/{floor}/compass',
+            [FloorController::class, 'updateCompass']
+        )->name('floors.compass.update');
         Route::post(
             '/floors/{floor}/navigation-points',
             [FloorNavigationPointController::class, 'store']

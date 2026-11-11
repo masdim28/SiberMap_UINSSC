@@ -263,6 +263,137 @@
                         </div>
                     </div>
 
+                    {{-- ORIENTASI KOMPAS DENAH (ARAH UTARA) --}}
+                    <div class="bg-white rounded-2xl shadow-xs border border-gray-200/70 p-5 sm:p-6 mb-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-[#2D3B32] flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-[#52796F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <polygon points="12,2 8,12 12,9" fill="#ef4444" />
+                                        <polygon points="12,2 16,12 12,9" fill="#dc2626" />
+                                        <polygon points="12,22 8,12 12,15" fill="#94a3b8" />
+                                        <polygon points="12,22 16,12 12,15" fill="#64748b" />
+                                        <circle cx="12" cy="12" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1" />
+                                    </svg>
+                                    <span>Orientasi Kompas Denah (Arah Utara)</span>
+                                </h2>
+                                <p class="text-xs text-gray-500 mt-1">
+                                    Tentukan arah mata angin Utara yang sebenarnya pada denah kampus ini (0° - 360°). Denah setiap lantai gedung akan otomatis menyesuaikan orientasi kompasnya sesuai rotasi gedung.
+                                </p>
+                            </div>
+                            <span id="compass-badge-val" class="px-3 py-1 rounded-full text-xs font-bold bg-[#E9F5EC] text-[#52796F] border border-emerald-200 self-start sm:self-auto shrink-0">
+                                {{ round($location->compass_bearing ?? 0) }}°
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                            {{-- Visual Interactive Dial --}}
+                            <div class="md:col-span-5 flex flex-col items-center justify-center p-4 rounded-2xl bg-gradient-to-b from-gray-50 to-emerald-50/30 border border-gray-200/80">
+                                <div class="relative w-44 h-44 select-none cursor-grab active:cursor-grabbing flex items-center justify-center" id="compass-dial-container" title="Putar atau klik untuk mengarahkan jarum Utara">
+                                    <!-- Dial Background Circle with Compass Rose & Degree Marks -->
+                                    <svg class="w-full h-full" viewBox="0 0 160 160">
+                                        <circle cx="80" cy="80" r="74" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+                                        <circle cx="80" cy="80" r="66" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+                                        
+                                        <!-- Cardinal directions -->
+                                        <text x="80" y="24" text-anchor="middle" font-size="12" font-weight="bold" fill="#ef4444">U</text>
+                                        <text x="142" y="84" text-anchor="middle" font-size="11" font-weight="bold" fill="#475569">T</text>
+                                        <text x="80" y="146" text-anchor="middle" font-size="11" font-weight="bold" fill="#475569">S</text>
+                                        <text x="18" y="84" text-anchor="middle" font-size="11" font-weight="bold" fill="#475569">B</text>
+
+                                        <!-- Minor tick marks -->
+                                        <line x1="80" y1="12" x2="80" y2="18" stroke="#ef4444" stroke-width="2" />
+                                        <line x1="148" y1="80" x2="142" y2="80" stroke="#94a3b8" stroke-width="2" />
+                                        <line x1="80" y1="148" x2="80" y2="142" stroke="#94a3b8" stroke-width="2" />
+                                        <line x1="12" y1="80" x2="18" y2="80" stroke="#94a3b8" stroke-width="2" />
+                                    </svg>
+
+                                    <!-- Rotating Compass Needle -->
+                                    <div id="compass-visual-needle" class="absolute inset-0 flex items-center justify-center pointer-events-none transition-transform duration-100" style="transform: rotate({{ $location->compass_bearing ?? 0 }}deg);">
+                                        <svg class="w-28 h-28 drop-shadow-md" viewBox="0 0 24 24" fill="none">
+                                            <polygon points="12,2 8.5,12 12,9.5" fill="#ef4444" />
+                                            <polygon points="12,2 15.5,12 12,9.5" fill="#dc2626" />
+                                            <polygon points="12,22 8.5,12 12,14.5" fill="#94a3b8" />
+                                            <polygon points="12,22 15.5,12 12,14.5" fill="#64748b" />
+                                            <circle cx="12" cy="12" r="2.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2" />
+                                        </svg>
+                                    </div>
+                                </div>
+                                <span class="text-[11px] text-gray-400 mt-2 text-center">
+                                    Putar / klik jarum kompas atau gunakan slider di samping
+                                </span>
+                            </div>
+
+                            {{-- Numeric Input, Slider & Presets --}}
+                            <div class="md:col-span-7 space-y-4">
+                                <div>
+                                    <label for="compass_bearing" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                                        Sudut Derajat Arah Utara (0° - 360°)
+                                    </label>
+                                    <div class="relative max-w-xs">
+                                        <input type="number"
+                                               id="compass_bearing"
+                                               name="compass_bearing"
+                                               min="0"
+                                               max="360"
+                                               step="0.5"
+                                               value="{{ old('compass_bearing', $location->compass_bearing ?? 0) }}"
+                                               class="w-full pr-12 text-xs sm:text-sm font-mono rounded-xl border-gray-300 focus:border-[#84A98C] focus:ring-[#84A98C] transition">
+                                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">
+                                            derajat (°)
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {{-- Slider --}}
+                                <div>
+                                    <div class="flex items-center justify-between text-[11px] font-semibold text-gray-400 mb-1">
+                                        <span>0° (Atas)</span>
+                                        <span>90° (Kanan)</span>
+                                        <span>180° (Bawah)</span>
+                                        <span>270° (Kiri)</span>
+                                        <span>360°</span>
+                                    </div>
+                                    <input type="range"
+                                           id="compass_bearing_slider"
+                                           min="0"
+                                           max="360"
+                                           step="1"
+                                           value="{{ old('compass_bearing', $location->compass_bearing ?? 0) }}"
+                                           class="w-full accent-[#52796F] cursor-pointer">
+                                </div>
+
+                                {{-- Preset Buttons --}}
+                                <div>
+                                    <p class="text-xs font-semibold text-gray-600 mb-2">Preset Cepat:</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="button" onclick="setCompassBearing(0)" class="compass-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-100 hover:bg-[#E9F5EC] hover:text-[#52796F] text-gray-700 border border-gray-200 transition">
+                                            0° (Utara Atas)
+                                        </button>
+                                        <button type="button" onclick="setCompassBearing(90)" class="compass-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-100 hover:bg-[#E9F5EC] hover:text-[#52796F] text-gray-700 border border-gray-200 transition">
+                                            90° (Utara Kanan / Timur)
+                                        </button>
+                                        <button type="button" onclick="setCompassBearing(180)" class="compass-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-100 hover:bg-[#E9F5EC] hover:text-[#52796F] text-gray-700 border border-gray-200 transition">
+                                            180° (Utara Bawah / Selatan)
+                                        </button>
+                                        <button type="button" onclick="setCompassBearing(270)" class="compass-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-100 hover:bg-[#E9F5EC] hover:text-[#52796F] text-gray-700 border border-gray-200 transition">
+                                            270° (Utara Kiri / Barat)
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="p-3 bg-emerald-50/70 border border-emerald-200/70 rounded-xl text-[11px] text-emerald-900 leading-relaxed flex items-start gap-2">
+                                    <svg class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>
+                                        <strong>Sinkronisasi Otomatis ke Lantai:</strong> Setiap lantai gedung di kampus ini akan otomatis mengkalkulasi arah Utaranya sendiri berdasarkan rumus: <code>(Arah Kampus − Rotasi Gedung)</code> sehingga denah indoor selalu akurat terhadap medan nyata.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     {{-- STATUS --}}
                     <div class="bg-white rounded-2xl shadow-xs border border-gray-200/70 p-5 sm:p-6 mb-6">
                         <label class="flex items-center gap-3 cursor-pointer">
@@ -548,6 +679,80 @@
                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
             );
         });
+
+        // Interactive Compass Dial Logic
+        const compassInput = document.getElementById('compass_bearing');
+        const compassSlider = document.getElementById('compass_bearing_slider');
+        const compassNeedle = document.getElementById('compass-visual-needle');
+        const compassBadge = document.getElementById('compass-badge-val');
+        const compassContainer = document.getElementById('compass-dial-container');
+
+        window.setCompassBearing = function(deg) {
+            deg = Math.round((((parseFloat(deg) || 0) % 360) + 360) % 360 * 10) / 10;
+            if (compassInput) compassInput.value = deg;
+            if (compassSlider) compassSlider.value = Math.round(deg);
+            if (compassNeedle) compassNeedle.style.transform = `rotate(${deg}deg)`;
+            if (compassBadge) compassBadge.textContent = `${deg}°`;
+        };
+
+        if (compassInput) {
+            compassInput.addEventListener('input', function() {
+                setCompassBearing(this.value);
+            });
+        }
+
+        if (compassSlider) {
+            compassSlider.addEventListener('input', function() {
+                setCompassBearing(this.value);
+            });
+        }
+
+        if (compassContainer) {
+            let isDraggingDial = false;
+
+            function updateAngleFromEvent(e) {
+                const rect = compassContainer.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const dx = clientX - centerX;
+                const dy = clientY - centerY;
+                let angle = Math.atan2(dx, -dy) * (180 / Math.PI);
+                if (angle < 0) angle += 360;
+                setCompassBearing(angle);
+            }
+
+            compassContainer.addEventListener('mousedown', function(e) {
+                isDraggingDial = true;
+                updateAngleFromEvent(e);
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (isDraggingDial) {
+                    updateAngleFromEvent(e);
+                }
+            });
+
+            window.addEventListener('mouseup', function() {
+                isDraggingDial = false;
+            });
+
+            compassContainer.addEventListener('touchstart', function(e) {
+                isDraggingDial = true;
+                updateAngleFromEvent(e);
+            }, { passive: true });
+
+            window.addEventListener('touchmove', function(e) {
+                if (isDraggingDial) {
+                    updateAngleFromEvent(e);
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchend', function() {
+                isDraggingDial = false;
+            });
+        }
     </script>
 
 </body>

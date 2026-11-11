@@ -123,7 +123,9 @@
                                     class="h-56 sm:h-64 bg-[#F8FAFC] flex flex-col items-center justify-center p-6 text-gray-400 my-auto">
                                     <div
                                         class="w-14 h-14 rounded-2xl bg-[#E9F5EC] text-[#52796F] flex items-center justify-center mb-2">
-                                        <span class="text-2xl">🏢</span>
+                                        <svg class="w-7 h-7 text-[#52796F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                        </svg>
                                     </div>
                                     <p class="text-xs font-medium">Belum ada foto gedung</p>
                                 </div>
@@ -262,7 +264,9 @@
                             <div class="py-12 text-center max-w-sm mx-auto">
                                 <div
                                     class="w-12 h-12 bg-[#E9F5EC] text-[#52796F] rounded-xl flex items-center justify-center mx-auto mb-3">
-                                    <span class="text-xl">🏢</span>
+                                    <svg class="w-6 h-6 text-[#52796F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
                                 </div>
                                 <h3 class="text-base font-bold text-[#2D3B32]">Belum Ada Lantai</h3>
                                 <p class="text-xs text-gray-500 mt-1 mb-5">Tambahkan lantai pertama untuk mulai memetakan

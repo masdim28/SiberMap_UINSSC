@@ -239,11 +239,62 @@
 
     </div>
 </div>
-                            <div class="mt-2 p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+
+                            {{-- ORIENTASI KOMPAS LANTAI (ARAH UTARA) --}}
+                            <div class="mt-4 pt-4 border-t border-gray-100">
+                                <div class="flex items-center justify-between mb-2">
+                                    <label class="block text-xs font-semibold text-gray-700">
+                                        Orientasi Kompas Lantai (Arah Utara)
+                                    </label>
+                                    @php
+                                        $autoBearing = round($floor->effective_compass_bearing, 1);
+                                    @endphp
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        Otomatis saat ini: {{ $autoBearing }}°
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-gray-400 leading-relaxed mb-3">
+                                    Secara default, arah kompas lantai ini dihitung <strong>otomatis</strong> dari orientasi kampus ({{ round($floor->building->location->compass_bearing ?? 0) }}°) dikurangi rotasi gedung ({{ round($floor->building->rotation ?? 0) }}°). Kosongkan jika ingin tetap otomatis, atau tentukan derajat khusus jika denah lantai memiliki arah berbeda.
+                                </p>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                                    <div>
+                                        <div class="relative">
+                                            <input type="number"
+                                                   name="compass_bearing"
+                                                   id="compass_bearing"
+                                                   value="{{ old('compass_bearing', $floor->compass_bearing) }}"
+                                                   min="0"
+                                                   max="360"
+                                                   step="0.5"
+                                                   placeholder="Otomatis ({{ $autoBearing }}°)"
+                                                   class="w-full pr-14 text-xs sm:text-sm rounded-xl border-gray-300 focus:border-[#84A98C] focus:ring-[#84A98C] transition">
+                                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">
+                                                derajat (°)
+                                            </span>
+                                        </div>
+                                        @error('compass_bearing')
+                                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" onclick="document.getElementById('compass_bearing').value = '';" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold transition border border-gray-200">
+                                            ↺ Set Otomatis
+                                        </button>
+                                        <span class="text-[11px] text-gray-500">
+                                            {{ $floor->compass_bearing !== null ? 'Menggunakan nilai manual' : 'Menggunakan perhitungan otomatis' }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 p-4 rounded-xl bg-amber-50/70 border border-amber-200">
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div>
                                         <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5 mb-1">
-                                            <span>📐</span>
+                                            <svg class="w-4 h-4 text-amber-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+                                            </svg>
                                             <span>Batas Bentuk Denah Lantai (Floor Outline / Contour)</span>
                                         </div>
                                         <p class="text-[11px] text-amber-800 leading-relaxed">
@@ -251,8 +302,11 @@
                                         </p>
                                     </div>
                                     <a href="{{ route('floors.show', $floor) }}"
-                                       class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs transition">
-                                        <span>Buka Editor Denah</span> ➔
+                                       class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs transition">
+                                        <span>Buka Editor Denah</span>
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                        </svg>
                                     </a>
                                 </div>
                             </div>

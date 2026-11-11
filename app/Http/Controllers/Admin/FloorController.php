@@ -59,6 +59,12 @@ class FloorController extends Controller
                 'min:0.01',
                 'max:10000',
             ],
+
+            'compass_bearing' => [
+                'nullable',
+                'numeric',
+                'between:0,360',
+            ],
         ]);
 
         $floor = Floor::create($validated);
@@ -144,6 +150,12 @@ class FloorController extends Controller
                 'numeric',
                 'min:0.01',
                 'max:10000',
+            ],
+
+            'compass_bearing' => [
+                'nullable',
+                'numeric',
+                'between:0,360',
             ],
 
             'boundary' => 'nullable',
@@ -289,5 +301,29 @@ class FloorController extends Controller
             'success',
             'Batas bentuk denah lantai berhasil diperbarui.'
         );
+    }
+
+    /**
+     * Memperbarui arah kompas kustom lantai via AJAX.
+     * Jika compass_bearing null, lantai akan kembali mengikuti perhitungan otomatis kampus & rotasi gedung.
+     */
+    public function updateCompass(Request $request, Floor $floor)
+    {
+        $validated = $request->validate([
+            'compass_bearing' => 'nullable|numeric|between:0,360',
+        ]);
+
+        $floor->update([
+            'compass_bearing' => $validated['compass_bearing'] ?? null,
+        ]);
+
+        $floor->load('building.location');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Arah kompas lantai berhasil diperbarui.',
+            'compass_bearing' => $floor->compass_bearing,
+            'effective_compass_bearing' => $floor->effective_compass_bearing,
+        ]);
     }
 }

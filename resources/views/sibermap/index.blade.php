@@ -2675,6 +2675,31 @@
             border-width: 2px;
         }
 
+        .navigation-point.type-junction.has-360 {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+            color: #ffffff !important;
+            width: 28px !important;
+            height: 28px !important;
+            font-size: 10px !important;
+            font-weight: 900 !important;
+            letter-spacing: -0.5px !important;
+            border: 2px solid #ffffff !important;
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.45), 0 3px 10px rgba(0, 0, 0, 0.35) !important;
+            animation: point360Pulse 2.5s infinite ease-in-out !important;
+            z-index: 45 !important;
+        }
+
+        @keyframes point360Pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.45), 0 3px 10px rgba(0, 0, 0, 0.35);
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.6), 0 4px 14px rgba(2, 132, 199, 0.5);
+                transform: translate(-50%, -50%) scale(1.08);
+            }
+        }
+
         .navigation-point-label {
             position: absolute;
             top: 32px;
@@ -3137,15 +3162,18 @@
         }
 
         .floor-junction-point.has-panorama {
-            width: 26px;
-            height: 26px;
-            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
             border: 2px solid #ffffff;
-            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.4), 0 4px 10px rgba(99, 102, 241, 0.4);
-            font-size: 13px;
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.45), 0 3px 10px rgba(0, 0, 0, 0.35);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            color: #ffffff;
             cursor: pointer;
             z-index: 40;
-            animation: junctionPulse 2s infinite ease-in-out;
+            animation: point360Pulse 2.5s infinite ease-in-out;
         }
 
         @keyframes junctionPulse {
@@ -3511,6 +3539,17 @@
             background: #eab308;
             font-size: 10px;
             color: #1e293b;
+        }
+
+        .start-map-point.type-junction.has-360 {
+            width: 26px;
+            height: 26px;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.45), 0 3px 8px rgba(0, 0, 0, 0.3);
         }
 
         .start-map-point.is-selected {
@@ -6608,19 +6647,21 @@
             if (!graphic) {
                 if (pt.type === 'junction') {
                     const hasPanorama = !!(pt.panorama);
-                    const panoramaUrl = hasPanorama ? imageUrl(pt.panorama) : null;
-                    const clickAttr = hasPanorama
-                        ? `onclick="event.stopPropagation(); openMediaPreview('${escapeAttribute(panoramaUrl)}', '${escapeAttribute((pt.name || 'Persimpangan') + ' - Panorama 360°')}')"`
-                        : '';
+                    if (!hasPanorama) {
+                        return '';
+                    }
+
+                    const panoramaUrl = imageUrl(pt.panorama);
+                    const clickAttr = `onclick="event.stopPropagation(); openMediaPreview('${escapeAttribute(panoramaUrl)}', '${escapeAttribute((pt.name || 'Persimpangan') + ' - Panorama 360°')}')"`;
 
                     return `
                         <div
                             ${clickAttr}
-                            class="floor-junction-point ${hasPanorama ? 'has-panorama' : ''} ${isOnRoute ? 'on-route' : ''}"
+                            class="floor-junction-point has-panorama ${isOnRoute ? 'on-route' : ''}"
                             style="left: ${(x / 1000) * 100}%; top: ${(y / 600) * 100}%;"
-                            title="${escapeAttribute((pt.name || 'Persimpangan') + (hasPanorama ? ' (Klik untuk Panorama 360°)' : ''))}"
+                            title="${escapeAttribute((pt.name || 'Persimpangan') + ' (Klik untuk Panorama 360°)')}"
                         >
-                            ${hasPanorama ? '🌀' : '<span style="color:#ffffff; font-weight:900; line-height:1; font-size:7px;">✦</span>'}
+                            <span>360°</span>
                         </div>
                     `;
                 }
@@ -7161,6 +7202,14 @@
             */
 
             navigationPoints.forEach(function (point) {
+                const isJunction = (point.type === 'junction');
+                const isBuildingEntrance = (point.type === 'building_entrance');
+                const hasPanorama = !isBuildingEntrance && !!(point.panorama || point.image || point.photo);
+
+                // Jika titik adalah persimpangan dan BELUM ADA 360, jangan render bulet point (jadikan jalan biasa)
+                if (isJunction && !hasPanorama) {
+                    return;
+                }
 
                 const x =
                     Number(point.position_x || 0);
@@ -7168,16 +7217,12 @@
                 const y =
                     Number(point.position_y || 0);
 
-                const icon =
-                    getNavigationPointIcon(point.type);
+                let icon = getNavigationPointIcon(point.type);
 
-                const isJunction = (point.type === 'junction');
-                const isBuildingEntrance = (point.type === 'building_entrance');
-                const hasPanorama = !isBuildingEntrance && !!(point.panorama || point.image || point.photo);
-
-                // Label persimpangan dihapus agar tidak menumpuk; label pintu gedung muncul saat tersentuh
                 let labelHtml = '';
-                if (!isJunction) {
+                if (isJunction && hasPanorama) {
+                    icon = '360°';
+                } else if (!isJunction) {
                     labelHtml = `
                         <span class="navigation-point-label ${isBuildingEntrance ? 'interactive-label' : ''}">
                             ${escapeHtml(point.name)}
@@ -7185,8 +7230,6 @@
                     `;
                 }
 
-                // Titik persimpangan tanpa upload 360 tidak memicu modal 360 saat diklik
-                const isJunctionWithoutPanorama = isJunction && !hasPanorama;
                 let clickAction = '';
                 let cursorStyle = 'cursor: pointer;';
                 let pointTitle = '';
@@ -7194,10 +7237,9 @@
                 if (isBuildingEntrance) {
                     pointTitle = escapeHtml(point.name || 'Pintu Masuk Gedung');
                     clickAction = `onclick="event.stopPropagation(); openNavigationPoint(${Number(point.id)})"`;
-                } else if (isJunctionWithoutPanorama) {
-                    pointTitle = escapeHtml(point.name || 'Persimpangan');
-                    cursorStyle = 'cursor: default; pointer-events: none;';
-                    clickAction = '';
+                } else if (isJunction && hasPanorama) {
+                    pointTitle = escapeHtml((point.name || 'Persimpangan') + ' (Klik untuk Panorama 360°)');
+                    clickAction = `onclick="event.stopPropagation(); this.classList.toggle('is-active'); openNavigationPoint(${Number(point.id)})"`;
                 } else {
                     pointTitle = escapeHtml((point.name || 'Titik Navigasi') + (hasPanorama ? ' (Klik untuk Panorama 360°)' : ''));
                     clickAction = `onclick="event.stopPropagation(); this.classList.toggle('is-active'); openNavigationPoint(${Number(point.id)})"`;
@@ -7208,7 +7250,7 @@
                         class="
                             navigation-point
                             type-${escapeAttribute(point.type)}
-                            ${isJunctionWithoutPanorama ? 'no-panorama' : ''}
+                            ${isJunction && hasPanorama ? 'has-360' : ''}
                         "
                         style="
                             left: ${(x / 1000) * 100}%;
@@ -7239,7 +7281,7 @@
         }
 
 
-        function getNavigationPointIcon(type) {
+        function getNavigationPointIcon(type, point = null) {
             if (type === 'campus_entrance') {
                 return '↪';
             }
@@ -7253,6 +7295,9 @@
             }
 
             if (type === 'junction') {
+                if (point && !!(point.panorama || point.image || point.photo)) {
+                    return '360°';
+                }
                 return '+';
             }
 
@@ -7400,10 +7445,26 @@
         */
 
         function openBuilding(buildingId) {
-            if (!currentLocation) {
+            if (!buildingId) {
                 return;
             }
 
+            // Pastikan currentLocation terisi dan sesuai dengan kampus pemilik gedung
+            if (!currentLocation || !findBuildingById(currentLocation, buildingId)) {
+                if (Array.isArray(campusData)) {
+                    for (const loc of campusData) {
+                        const b = findBuildingById(loc, buildingId);
+                        if (b) {
+                            currentLocation = loc;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!currentLocation) {
+                return;
+            }
 
             const building =
                 findBuildingById(
@@ -7411,16 +7472,13 @@
                     buildingId
                 );
 
-
             if (!building) {
                 return;
             }
 
-
             currentBuilding = building;
             currentFloor = null;
             currentRoom = null;
-
 
             renderBuildingView();
 
@@ -8822,47 +8880,25 @@
 
 
         function openPreviewBuildingResult(data) {
-            const locationId =
-                data.location?.id;
-
+            if (!data) return;
 
             const buildingId =
-                data.building?.id;
+                data.building?.id ||
+                data.building_id ||
+                (data.type === 'building' ? (data.target?.id || data.id) : null);
 
-
-            const location =
-                findLocationById(locationId);
-
-
-            if (!location) {
+            if (buildingId) {
+                openBuilding(buildingId);
                 return;
             }
 
+            const locationId =
+                data.location?.id ||
+                data.location_id;
 
-            currentLocation = location;
-
-
-            const building =
-                findBuildingById(
-                    location,
-                    buildingId
-                );
-
-
-            if (!building) {
-
+            if (locationId) {
                 openLocation(locationId);
-
-                return;
             }
-
-
-            currentBuilding = building;
-
-
-            renderBuildingView();
-
-            showView('building-view');
         }
 
 
@@ -10374,6 +10410,13 @@
                 */
 
                 navigationPoints.forEach(function (point) {
+                    const isJunction = (point.type === 'junction');
+                    const hasPanorama = !!(point.panorama || point.image || point.photo);
+
+                    // Jika persimpangan dan belum ada 360, jangan render bulet point (jadikan jalan biasa)
+                    if (isJunction && !hasPanorama) {
+                        return;
+                    }
 
                     const element =
                         document.createElement('div');
@@ -10384,10 +10427,8 @@
                     const y =
                         Number(point.position_y) || 0;
 
-
                     element.className =
-                        'start-map-point' + (point.type === 'junction' ? ' type-junction' : '');
-
+                        'start-map-point' + (isJunction ? ' type-junction' + (hasPanorama ? ' has-360' : '') : '');
 
                     element.style.left =
                         `${(x / 1000) * 100}%`;
@@ -10395,10 +10436,11 @@
                     element.style.top =
                         `${(y / 600) * 100}%`;
 
-
                     let icon = '📍';
 
-                    if (
+                    if (isJunction && hasPanorama) {
+                        icon = '360°';
+                    } else if (
                         point.type ===
                         'campus_entrance'
                     ) {
@@ -10420,7 +10462,7 @@
                         point.type ===
                         'junction'
                     ) {
-                        icon = '↪';
+                        icon = '+';
                     }
 
 
@@ -11815,15 +11857,22 @@
                                          >
                                              🏢 Sudah Sampai di ${escapeHtml(s.targetBuildingName)}? Masuk & Navigasi ke Ruangan (Indoor) →
                                          </button>
+                                         <button
+                                             type="button"
+                                             class="btn btn-secondary"
+                                             onclick="openBuilding(${Number(s.targetBuildingId)})"
+                                         >
+                                             🏢 Buka Detail Gedung
+                                         </button>
                                       `
                                 : `
                                          <button
                                              type="button"
                                              class="btn btn-primary"
-                                             onclick="openTargetFromNavigation()"
+                                             onclick="openBuilding(${Number(s.targetBuildingId)})"
                                              style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;"
                                          >
-                                             📍 Tiba di ${escapeHtml(s.targetBuildingName)} (Lihat Info)
+                                             🏢 Buka Detail Gedung ${escapeHtml(s.targetBuildingName)}
                                          </button>
                                       `
                             )
@@ -11901,6 +11950,14 @@
                                 <p style="margin:0 0 20px; color:#64748b; font-size:14px; line-height:1.6;">
                                     Silakan masuk ke gedung melalui pintu masuk yang terdekat.
                                 </p>
+                                <button
+                                    type="button"
+                                    class="btn btn-primary"
+                                    onclick="openBuilding(${Number(s.targetBuildingId)})"
+                                    style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800; margin-top:4px;"
+                                >
+                                    🏢 Buka Detail Gedung
+                                </button>
                                 <button
                                     type="button"
                                     class="btn btn-secondary"
@@ -12538,6 +12595,19 @@
                     : ''
                 }
 
+                ${selectedTarget?.building?.id
+                    ? `
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                onclick="openBuilding(${Number(selectedTarget.building.id)})"
+                            >
+                                🏢 Buka Detail Gedung
+                            </button>
+                        `
+                    : ''
+                }
+
                 <button
                     type="button"
                     class="btn btn-light"
@@ -12677,7 +12747,9 @@
                 const navFloors = getBuildingFloorCount(building);
                 const navExtrusionH = Math.min(navFloors * 12, 48);
                 html += `
-            <div class="public-building ${isTarget ? 'selected' : ''}" style="left:${(x / 1000) * 100}%; top:${(y / 600) * 100}%; width:${(width / 1000) * 100}%; height:${(height / 600) * 100}%; transform: rotate(${Number(building.rotation || 0)}deg); transform-origin: center center; --extrusion-h: ${navExtrusionH}px; --floor-count: ${navFloors}; z-index: ${5 + navFloors};">
+            <div class="public-building ${isTarget ? 'selected' : ''}" style="left:${(x / 1000) * 100}%; top:${(y / 600) * 100}%; width:${(width / 1000) * 100}%; height:${(height / 600) * 100}%; transform: rotate(${Number(building.rotation || 0)}deg); transform-origin: center center; --extrusion-h: ${navExtrusionH}px; --floor-count: ${navFloors}; z-index: ${5 + navFloors}; cursor: pointer; pointer-events: auto;"
+                 onclick="event.stopPropagation(); openBuilding(${Number(building.id)})"
+                 title="${escapeAttribute(building.name)} (Klik untuk Buka Detail Gedung)">
                 ${getBuilding3dInnerHtml(building, isTarget)}
             </div>
         `;
@@ -12685,16 +12757,23 @@
 
             // Render Titik Navigasi Dasar
             navigationPoints.forEach(function (point) {
-                const x = Number(point.position_x || 0);
-                const y = Number(point.position_y || 0);
-                const icon = getNavigationPointIcon(point.type);
                 const isJunction = (point.type === 'junction');
                 const isBuildingEntrance = (point.type === 'building_entrance');
                 const hasPanorama = !isBuildingEntrance && !!(point.panorama || point.image || point.photo);
-                const isJunctionWithoutPanorama = isJunction && !hasPanorama;
+
+                // Jika titik persimpangan belum ada 360, jangan render bulet point (jadikan jalan biasa)
+                if (isJunction && !hasPanorama) {
+                    return;
+                }
+
+                const x = Number(point.position_x || 0);
+                const y = Number(point.position_y || 0);
+                let icon = getNavigationPointIcon(point.type);
 
                 let labelHtml = '';
-                if (!isJunction) {
+                if (isJunction && hasPanorama) {
+                    icon = '360°';
+                } else if (!isJunction) {
                     labelHtml = `<span class="navigation-point-label ${isBuildingEntrance ? 'interactive-label' : ''}">${escapeHtml(point.name)}</span>`;
                 }
 
@@ -12705,10 +12784,9 @@
                 if (isBuildingEntrance) {
                     pointTitle = escapeHtml(point.name || 'Pintu Masuk Gedung');
                     clickAction = `onclick="event.stopPropagation(); openNavigationPoint(${Number(point.id)})"`;
-                } else if (isJunctionWithoutPanorama) {
-                    pointTitle = escapeHtml(point.name || 'Persimpangan');
-                    cursorStyle = 'pointer-events: none; cursor: default;';
-                    clickAction = '';
+                } else if (isJunction && hasPanorama) {
+                    pointTitle = escapeHtml((point.name || 'Persimpangan') + ' (Klik untuk Panorama 360°)');
+                    clickAction = `onclick="event.stopPropagation(); this.classList.toggle('is-active'); openNavigationPoint(${Number(point.id)})"`;
                 } else {
                     pointTitle = escapeHtml((point.name || 'Titik Navigasi') + (hasPanorama ? ' (Klik untuk Panorama 360°)' : ''));
                     clickAction = `onclick="event.stopPropagation(); this.classList.toggle('is-active'); openNavigationPoint(${Number(point.id)})"`;
@@ -12716,7 +12794,7 @@
 
                 html += `
             <div
-                class="navigation-point type-${escapeAttribute(point.type)} ${isJunctionWithoutPanorama ? 'no-panorama' : ''}"
+                class="navigation-point type-${escapeAttribute(point.type)} ${isJunction && hasPanorama ? 'has-360' : ''}"
                 style="left:${(x / 1000) * 100}%; top:${(y / 600) * 100}%; ${cursorStyle}"
                 title="${pointTitle}"
                 ${clickAction}
@@ -13337,7 +13415,7 @@
                 <div class="multi-stage-header-title">
                     <div style="font-size:32px;">🏢</div>
                     <div>
-                        <h3>Navigasi Dalam Gedung: ${escapeHtml(data.building?.name || 'Gedung')}</h3>
+                        <h3>Navigasi Dalam Gedung: <button type="button" onclick="openBuilding(${Number(data.building?.id)})" style="background:none; border:none; padding:0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer;" title="Klik untuk Buka Detail Gedung">${escapeHtml(data.building?.name || 'Gedung')}</button></h3>
                         <p>
                             ${escapeHtml(data.building?.location_name || 'Kampus')} • 
                             ${options.mode === 'to_exit' ? 'Rute Menuju Pintu Keluar Gedung' : (selectedTarget?.room ? 'Menuju ' + escapeHtml(selectedTarget.room.room_number || selectedTarget.room.name) : 'Menuju Tujuan')}
@@ -13537,6 +13615,15 @@
                 }
 
 
+
+                ${data.building?.id
+                    ? `
+                            <button type="button" class="btn btn-secondary" onclick="openBuilding(${Number(data.building.id)})">
+                                🏢 Buka Detail Gedung
+                            </button>
+                        `
+                    : ''
+                }
 
                 ${typeof options.onBackToOutdoor === 'function'
                     ? `
@@ -14226,12 +14313,19 @@
                                         >
                                             🏢 Sudah Sampai di Gedung? Lanjut Navigasi Ruangan (Indoor) →
                                         </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-secondary"
+                                            onclick="openBuilding(${Number(s.targetBuildingId || s.target?.building?.id)})"
+                                        >
+                                            🏢 Buka Detail Gedung
+                                        </button>
                                     `
                                 : `
                                         <button
                                             type="button"
                                             class="btn btn-primary"
-                                            onclick="openPreviewBuildingResult(s.target)"
+                                            onclick="openBuilding(${Number(s.targetBuildingId || s.target?.building?.id || s.target?.id)})"
                                             style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;"
                                         >
                                             🏢 Buka Detail Gedung Tujuan

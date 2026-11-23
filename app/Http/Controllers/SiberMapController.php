@@ -11,6 +11,7 @@ use App\Models\Location;
 use App\Models\NavigationPath;
 use App\Models\NavigationPoint;
 use App\Models\Room;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
@@ -539,7 +540,7 @@ class SiberMapController extends Controller
      * - campus_area
      * - navigation_point
      */
-    public function internalPath(Request $request)
+    public function internalPath(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'location_id' => [
@@ -864,15 +865,11 @@ class SiberMapController extends Controller
                 if ($startPoints->count() > 1 && ($startFloorId || $startRoomId)) {
                     try {
                         $indoorExitRoute = $this->computeMultiFloorRoute(
-                            $startBuildingId,
-                            $startFloorId,
-                            $startRoomId,
-                            null,
-                            null,
-                            'stair',
-                            'to_exit',
-                            null,
-                            null
+                            buildingId: (int) $startBuildingId,
+                            startFloorId: $startFloorId,
+                            startRoomId: $startRoomId,
+                            mode: 'to_exit',
+                            preference: 'stair'
                         );
 
                         if (! empty($indoorExitRoute['exit_outdoor_point_id'])) {
@@ -1181,12 +1178,19 @@ class SiberMapController extends Controller
                         // Fallback: match via keyword in name across ALL floors
                         if (! $indoorPt) {
                             $outName = strtolower($outdoorPt->name);
+                            $isOutdoorMain = str_contains($outName, 'utama') || str_contains($outName, 'depan') || str_contains($outName, 'lobby') || str_contains($outName, 'masuk');
                             foreach ($targetBuildingFloors as $floor) {
-                                $pt = $floor->floorNavigationPoints->first(function ($p) use ($outName) {
+                                $pt = $floor->floorNavigationPoints->first(function ($p) use ($outName, $isOutdoorMain) {
                                     if ($p->type !== 'building_entrance') {
                                         return false;
                                     }
                                     $inName = strtolower($p->name);
+                                    if ($isOutdoorMain && (str_contains($inName, 'kiri') || str_contains($inName, 'kanan') || str_contains($inName, 'samping') || str_contains($inName, 'belakang') || str_contains($inName, 'darurat'))) {
+                                        return false;
+                                    }
+                                    if ($isOutdoorMain && (str_contains($inName, 'utama') || str_contains($inName, 'masuk') || str_contains($inName, 'depan') || str_contains($inName, 'lobby'))) {
+                                        return true;
+                                    }
                                     foreach (['kanan', 'kiri', 'utama', 'depan', 'belakang', 'barat', 'timur', 'utara', 'selatan', 'lobby', 'side'] as $kw) {
                                         if (str_contains($outName, $kw) && str_contains($inName, $kw)) {
                                             return true;
@@ -1855,6 +1859,31 @@ class SiberMapController extends Controller
 
         // 1. Tentukan Start Floor & Target Floor
         $outdoorFloor = $outdoorPointId ? $allFloors->first(fn ($f) => $f->floorNavigationPoints->contains('outdoor_point_id', $outdoorPointId)) : null;
+        if ($outdoorPointId && ! $outdoorFloor) {
+            $outdoorPtObj = NavigationPoint::find($outdoorPointId);
+            if ($outdoorPtObj) {
+                $outName = strtolower($outdoorPtObj->name);
+                foreach ($allFloors as $fl) {
+                    $matchedPt = $fl->floorNavigationPoints->first(function ($p) use ($outName) {
+                        if ($p->type !== 'building_entrance') {
+                            return false;
+                        }
+                        $inName = strtolower($p->name);
+                        foreach (['kanan', 'kiri', 'utama', 'depan', 'belakang', 'barat', 'timur', 'utara', 'selatan', 'lobby', 'side'] as $kw) {
+                            if (str_contains($outName, $kw) && str_contains($inName, $kw)) {
+                                return true;
+                            }
+                        }
+
+                        return false;
+                    });
+                    if ($matchedPt) {
+                        $outdoorFloor = $fl;
+                        break;
+                    }
+                }
+            }
+        }
         $entranceFloor = $outdoorFloor ?: $allFloors->first(fn ($f) => $f->floorNavigationPoints->contains('type', 'building_entrance'));
 
         if ($mode === 'to_exit') {
@@ -1972,63 +2001,98 @@ class SiberMapController extends Controller
 
         if (! $startPoint) {
             if ($outdoorPointId) {
+                // 1. Cari pertama pada lantai start
                 $candidate = $startFloor->floorNavigationPoints->firstWhere('outdoor_point_id', $outdoorPointId);
+
+                // 2. Jika belum ditemukan di startFloor, cari di seluruh lantai gedung
+
+                // 2. Jika belum ditemukan di startFloor, cari di seluruh lantai gedung
+                if (! $candidate) {
+                    foreach ($allFloors as $fl) {
+                        $pt = $fl->floorNavigationPoints->firstWhere('outdoor_point_id', $outdoorPointId);
+                        if ($pt) {
+                            $candidate = $pt;
+                            $startFloor = $fl;
+                            break;
+                        }
+                    }
+                }
+
+                // 3. Fallback pencocokan kata kunci nama pintu outdoor vs indoor
+                if (! $candidate) {
+                    foreach ($allFloors as $fl) {
+                        $pt = $fl->floorNavigationPoints->firstWhere('outdoor_point_id', $outdoorPointId);
+                        if ($pt) {
+                            $candidate = $pt;
+                            $startFloor = $fl;
+                            break;
+                        }
+                    }
+                }
+
+                // 3. Fallback pencocokan kata kunci nama pintu outdoor vs indoor di semua lantai
                 if (! $candidate) {
                     $outdoorPt = NavigationPoint::find($outdoorPointId);
                     if ($outdoorPt) {
                         $outName = strtolower($outdoorPt->name);
-                        $candidate = $startFloor->floorNavigationPoints->first(function ($p) use ($outName) {
-                            if ($p->type !== 'building_entrance') {
-                                return false;
-                            }
-                            $inName = strtolower($p->name);
-                            foreach (['kanan', 'kiri', 'utama', 'depan', 'belakang', 'barat', 'timur', 'utara', 'selatan', 'lobby', 'side'] as $kw) {
-                                if (str_contains($outName, $kw) && str_contains($inName, $kw)) {
+                        $isOutdoorMain = str_contains($outName, 'utama') || str_contains($outName, 'depan') || str_contains($outName, 'lobby') || str_contains($outName, 'masuk');
+
+                        foreach ($allFloors as $fl) {
+                            $pt = $fl->floorNavigationPoints->first(function ($p) use ($outName, $isOutdoorMain) {
+                                if ($p->type !== 'building_entrance') {
+                                    return false;
+                                }
+                                $inName = strtolower($p->name);
+
+                                // Jika pintu outdoor utama, hindari mencocokkan ke pintu samping/kiri/kanan/belakang
+                                if ($isOutdoorMain && (str_contains($inName, 'kiri') || str_contains($inName, 'kanan') || str_contains($inName, 'samping') || str_contains($inName, 'belakang') || str_contains($inName, 'darurat'))) {
+                                    return false;
+                                }
+
+                                if ($isOutdoorMain && (str_contains($inName, 'utama') || str_contains($inName, 'masuk') || str_contains($inName, 'depan') || str_contains($inName, 'lobby'))) {
                                     return true;
                                 }
-                            }
 
-                            return false;
-                        });
+                                foreach (['kanan', 'kiri', 'utama', 'depan', 'belakang', 'barat', 'timur', 'utara', 'selatan', 'lobby', 'side'] as $kw) {
+                                    if (str_contains($outName, $kw) && str_contains($inName, $kw)) {
+                                        return true;
+                                    }
+                                }
+
+                                return false;
+                            });
+
+                            if ($pt) {
+                                $candidate = $pt;
+                                $startFloor = $fl;
+                                break;
+                            }
+                        }
                     }
                 }
 
                 if ($candidate) {
-                    $originalDoorName = $candidate->name ?: ('Pintu #'.$candidate->id);
-                    $isConnected = $this->isEntranceConnectedToTarget($candidate, $startFloor, $targetFloor, $allFloors, $targetPoint, $preference)
-                        || $this->isEntranceConnectedToTarget($candidate, $startFloor, $targetFloor, $allFloors, $targetPoint, 'lift')
-                        || $this->isEntranceConnectedToTarget($candidate, $startFloor, $targetFloor, $allFloors, $targetPoint, 'stair');
-
-                    if ($isConnected) {
-                        $startPoint = $candidate;
-                    } else {
-                        $otherEntrances = $startFloor->floorNavigationPoints
-                            ->where('type', 'building_entrance')
-                            ->where('id', '!=', $candidate->id);
-
-                        $startPoint = $this->resolveSmartEntrancePoint(
-                            $otherEntrances,
-                            $startFloor,
-                            $targetFloor,
-                            $allFloors,
-                            $targetPoint,
-                            $preference,
-                            $candidate
-                        );
-
-                        if ($startPoint && $startPoint->id !== $candidate->id) {
-                            $doorSwitched = true;
-                            $switchedDoorName = $startPoint->name ?: ('Pintu #'.$startPoint->id);
-                        }
-                    }
+                    // PENGUNCIAN TITIK AWAL (LOCKED):
+                    // Pintu masuk gedung yang dicapai saat navigasi outdoor MUTLAK menjadi titik awal
+                    // navigasi indoor. Pintu ini tidak boleh ditukar/di-override ke pintu lain!
+                    $startPoint = $candidate;
                 }
             }
 
             if (! $startPoint) {
                 $allEntrances = $startFloor->floorNavigationPoints->where('type', 'building_entrance');
                 if ($allEntrances->isNotEmpty()) {
+                    // Prioritaskan pintu utama jika tidak ada pintu spesifik dari outdoor
+                    $mainEntrances = $allEntrances->filter(function ($p) {
+                        $inName = strtolower($p->name);
+
+                        return ! (str_contains($inName, 'kiri') || str_contains($inName, 'kanan') || str_contains($inName, 'samping') || str_contains($inName, 'belakang') || str_contains($inName, 'darurat'));
+                    });
+
+                    $candidatesToResolve = $mainEntrances->isNotEmpty() ? $mainEntrances : $allEntrances;
+
                     $startPoint = $this->resolveSmartEntrancePoint(
-                        $allEntrances,
+                        $candidatesToResolve,
                         $startFloor,
                         $targetFloor,
                         $allFloors,

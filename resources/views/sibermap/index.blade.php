@@ -3536,27 +3536,26 @@
         .start-map-point.type-junction {
             width: 18px;
             height: 18px;
-            background: #eab308;
-            font-size: 10px;
-            color: #1e293b;
+            background: #10b981;
+            border: 2.5px solid #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.45), 0 1px 3px rgba(0, 0, 0, 0.25);
+            font-size: 0;
+            color: transparent;
         }
 
-        .start-map-point.type-junction.has-360 {
-            width: 26px;
-            height: 26px;
-            background: linear-gradient(135deg, #0284c7, #0369a1);
-            font-size: 9px;
-            font-weight: 900;
-            letter-spacing: -0.5px;
-            color: #ffffff;
-            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.45), 0 3px 8px rgba(0, 0, 0, 0.3);
+        .start-map-point.type-junction:hover {
+            transform: translate(-50%, -50%) scale(1.3);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35), 0 4px 10px rgba(0, 0, 0, 0.3);
         }
 
         .start-map-point.is-selected {
-            background: #1d4ed8 !important;
-            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.5), 0 6px 18px rgba(0, 0, 0, 0.3) !important;
-            transform: translate(-50%, -50%) scale(1.4) !important;
+            background: #ef4444 !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+            transform: translate(-50%, -50%) scale(1.35) !important;
             z-index: 60 !important;
+            color: #ffffff !important;
+            border-color: #ffffff !important;
         }
 
         .start-map-user-marker {
@@ -10413,11 +10412,6 @@
                     const isJunction = (point.type === 'junction');
                     const hasPanorama = !!(point.panorama || point.image || point.photo);
 
-                    // Jika persimpangan dan belum ada 360, jangan render bulet point (jadikan jalan biasa)
-                    if (isJunction && !hasPanorama) {
-                        return;
-                    }
-
                     const element =
                         document.createElement('div');
 
@@ -10438,8 +10432,8 @@
 
                     let icon = '📍';
 
-                    if (isJunction && hasPanorama) {
-                        icon = '360°';
+                    if (isJunction) {
+                        icon = ''; // Marker hijau bulat polos tanpa teks/simbol
                     } else if (
                         point.type ===
                         'campus_entrance'
@@ -10458,21 +10452,13 @@
                     ) {
                         icon = '🏢';
                     }
-                    else if (
-                        point.type ===
-                        'junction'
-                    ) {
-                        icon = '+';
-                    }
-
 
                     element.textContent =
                         icon;
 
-
                     element.title =
                         point.name ||
-                        'Titik Navigasi';
+                        (isJunction ? 'Titik Persimpangan' : 'Titik Navigasi');
 
 
                     element.dataset.pointId =
@@ -11603,6 +11589,8 @@
                     : Number(selectedTarget.room?.id || selectedTarget.room_id || 0) || null,
                 startBuildingName: startBuildingName,
                 targetBuildingName: targetBuildingName,
+                targetEntrancePointId: null,
+                cachedIndoorData: null
             };
 
             renderInterBuildingStep(currentInterBuildingState.step);
@@ -11768,6 +11756,16 @@
                     // Simpan ID pintu masuk gedung tujuan dan data rute indoor jika sudah dihitung di awal
                     if (data.target_entrance_point_id) {
                         s.targetEntrancePointId = data.target_entrance_point_id;
+                        window.lastOutdoorTargetEntrancePointId = data.target_entrance_point_id;
+                    }
+                    if (Array.isArray(data.path) && data.path.length > 0) {
+                        const lastPt = data.path[data.path.length - 1];
+                        if (lastPt && lastPt.id) {
+                            if (!s.targetEntrancePointId) {
+                                s.targetEntrancePointId = lastPt.id;
+                            }
+                            window.lastOutdoorTargetEntrancePointId = lastPt.id;
+                        }
                     }
                     if (data.indoor_route && data.indoor_route.success) {
                         s.cachedIndoorData = data.indoor_route;
@@ -13129,10 +13127,16 @@
                 return;
             }
 
+            const resolvedOutdoorPointId = (currentInterBuildingState && currentInterBuildingState.targetEntrancePointId)
+                || window.lastOutdoorTargetEntrancePointId
+                || (selectedStartLocation?.start_type === 'navigation_point' ? Number(selectedStartLocation.navigation_point_id) : null)
+                || null;
+
             startIndoorMultiFloorNavigation({
                 building_id: buildingId,
                 target_room_id: targetRoomId,
                 target_floor_id: targetFloorId,
+                outdoor_point_id: resolvedOutdoorPointId,
                 mode: 'to_room',
                 fromOutdoor: true
             });
@@ -13171,7 +13175,13 @@
             const targetPointId = options.target_point_id || null;
             const mode = options.mode || 'auto';
 
-            const outdoorPointId = options.outdoor_point_id || null;
+            const outdoorPointId = options.outdoor_point_id
+                || (isFromOutdoor && currentInterBuildingState?.targetEntrancePointId)
+                || (isFromOutdoor && window.lastOutdoorTargetEntrancePointId)
+                || null;
+            if (outdoorPointId) {
+                window.lastOutdoorTargetEntrancePointId = outdoorPointId;
+            }
             const preference = options.preference || 'lift';
 
             // Jika rute indoor sudah dihitung sebelumnya (misal di awal saat rute outdoor), gunakan langsung tanpa fetch ulang

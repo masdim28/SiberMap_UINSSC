@@ -1,0 +1,8 @@
+[33mcommit 12930ae5321cd1706603f4989ade1b57643125ea[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: dimas adriansah <dimasadriansah28@gmail.com>
+Date:   Mon Nov 23 14:07:32 2026 +0700
+
+    perbaikan titik point persimpangan
+
+ resources/views/sibermap/index.blade.php | 266 [32m+++++++++++++++++++++[m[31m----------[m
+ 1 file changed, 180 insertions(+), 86 deletions(-)

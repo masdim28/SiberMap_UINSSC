@@ -11655,7 +11655,15 @@
                     mode: 'to_exit',
                     fromOutdoor: false,
                     journeyHeaderHtml: stepperHtml,
-                    onExitDone: function () {
+                    onExitResolved: function (exitOutdoorId) {
+                        if (exitOutdoorId) {
+                            s.exitOutdoorPointId = exitOutdoorId;
+                        }
+                    },
+                    onExitDone: function (exitOutdoorId) {
+                        if (exitOutdoorId) {
+                            s.exitOutdoorPointId = exitOutdoorId;
+                        }
                         renderInterBuildingStep(2);
                     }
                 });
@@ -11683,10 +11691,17 @@
                 const locationId = Number(selectedStartLocation.location_id || currentNavigationCampus.id);
                 const params = new URLSearchParams();
                 params.set('location_id', locationId);
-                params.set('start_type', selectedStartLocation.start_type || 'building');
-                if (s.startBuildingId) params.set('start_building_id', s.startBuildingId);
-                if (selectedStartLocation.campus_area_id) params.set('start_campus_area_id', selectedStartLocation.campus_area_id);
-                if (selectedStartLocation.navigation_point_id) params.set('start_navigation_point_id', selectedStartLocation.navigation_point_id);
+                if (s.exitOutdoorPointId) {
+                    params.set('start_type', 'navigation_point');
+                    params.set('start_navigation_point_id', s.exitOutdoorPointId);
+                } else {
+                    params.set('start_type', selectedStartLocation.start_type || 'building');
+                    if (s.startBuildingId) params.set('start_building_id', s.startBuildingId);
+                    if (selectedStartLocation.campus_area_id) params.set('start_campus_area_id', selectedStartLocation.campus_area_id);
+                    if (selectedStartLocation.navigation_point_id) params.set('start_navigation_point_id', selectedStartLocation.navigation_point_id);
+                }
+                if (s.startFloorId) params.set('start_floor_id', s.startFloorId);
+                if (s.startRoomId) params.set('start_room_id', s.startRoomId);
 
                 if (s.isTargetArea) {
                     params.set('target_type', 'area');
@@ -13087,6 +13102,11 @@
                 currentMultiFloorData._options = options;
                 currentMultiFloorData._options.preference = options.cachedData.preference || preference;
                 currentMultiFloorStageIndex = 0;
+                if (options.mode === 'to_exit' && options.cachedData.exit_outdoor_point_id) {
+                    if (typeof options.onExitResolved === 'function') {
+                        options.onExitResolved(options.cachedData.exit_outdoor_point_id, options.cachedData.exit_point);
+                    }
+                }
                 renderMultiFloorNavigationUI();
                 return;
             }
@@ -13140,6 +13160,12 @@
                 currentMultiFloorData._options = options;
                 currentMultiFloorData._options.preference = data.preference || preference;
                 currentMultiFloorStageIndex = 0;
+
+                if (options.mode === 'to_exit' && data.exit_outdoor_point_id) {
+                    if (typeof options.onExitResolved === 'function') {
+                        options.onExitResolved(data.exit_outdoor_point_id, data.exit_point);
+                    }
+                }
 
                 hideGlobalLoader();
                 renderMultiFloorNavigationUI();
@@ -13469,7 +13495,7 @@
                             </button>
                             ${options.mode === 'to_exit' && typeof currentMultiFloorData._options?.onExitDone === 'function'
                         ? `
-                                        <button type="button" class="btn btn-secondary" onclick="currentMultiFloorData._options.onExitDone()">
+                                        <button type="button" class="btn btn-secondary" onclick="currentMultiFloorData._options.onExitDone(currentMultiFloorData.exit_outdoor_point_id)">
                                             🚶 Lewati Langsung ke Rute Outdoor →
                                         </button>
                                     `
@@ -13479,7 +13505,7 @@
                     : (
                         options.mode === 'to_exit'
                             ? `
-                                    <button type="button" class="btn btn-primary" onclick="if(typeof currentMultiFloorData._options?.onExitDone === 'function'){ currentMultiFloorData._options.onExitDone(); } else { returnFromNavigation(); }" style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;">
+                                    <button type="button" class="btn btn-primary" onclick="if(typeof currentMultiFloorData._options?.onExitDone === 'function'){ currentMultiFloorData._options.onExitDone(currentMultiFloorData.exit_outdoor_point_id); } else { returnFromNavigation(); }" style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); font-weight:800;">
                                         🚶 Sudah di Luar Gedung? Lanjut Navigasi Kampus →
                                     </button>
                                 `
@@ -13855,7 +13881,15 @@
                     start_floor_id: s.startFloorId,
                     start_room_id: s.startRoomId,
                     mode: 'to_exit',
-                    onExitDone: function () {
+                    onExitResolved: function (exitOutdoorId) {
+                        if (exitOutdoorId) {
+                            s.exitOutdoorPointId = exitOutdoorId;
+                        }
+                    },
+                    onExitDone: function (exitOutdoorId) {
+                        if (exitOutdoorId) {
+                            s.exitOutdoorPointId = exitOutdoorId;
+                        }
                         renderCrossCampusStep(2);
                     }
                 });
@@ -13880,10 +13914,17 @@
                 // Ambil jalur outdoor menuju campus_exit
                 const params = new URLSearchParams();
                 params.set('location_id', originCampus.id);
-                params.set('start_type', s.startLoc?.start_type || (s.startBuildingId ? 'building' : 'area'));
-                if (s.startBuildingId) params.set('start_building_id', s.startBuildingId);
-                if (s.startLoc?.campus_area_id) params.set('start_campus_area_id', s.startLoc.campus_area_id);
-                if (s.startLoc?.navigation_point_id) params.set('start_navigation_point_id', s.startLoc.navigation_point_id);
+                if (s.exitOutdoorPointId) {
+                    params.set('start_type', 'navigation_point');
+                    params.set('start_navigation_point_id', s.exitOutdoorPointId);
+                } else {
+                    params.set('start_type', s.startLoc?.start_type || (s.startBuildingId ? 'building' : 'area'));
+                    if (s.startBuildingId) params.set('start_building_id', s.startBuildingId);
+                    if (s.startLoc?.campus_area_id) params.set('start_campus_area_id', s.startLoc.campus_area_id);
+                    if (s.startLoc?.navigation_point_id) params.set('start_navigation_point_id', s.startLoc.navigation_point_id);
+                }
+                if (s.startFloorId) params.set('start_floor_id', s.startFloorId);
+                if (s.startRoomId) params.set('start_room_id', s.startRoomId);
                 params.set('target_type', 'campus_exit');
 
                 try {
